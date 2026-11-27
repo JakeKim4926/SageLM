@@ -388,6 +388,7 @@ constexpr LPCWSTR SAGE_UI_INPUT_REQUIRED = L"파일을 선택하세요.";
 constexpr LPCWSTR SAGE_UI_OUTPUT_REQUIRED = L"저장 위치 폴더를 지정하세요.";
 constexpr LPCWSTR SAGE_UI_WORKFLOW_EXCEPTION = L"작업 처리 중 예기치 못한 오류가 발생했습니다.";
 constexpr LPCWSTR SAGE_UI_WORKFLOW_ALREADY_RUNNING = L"이미 처리 중입니다.";
+constexpr LPCWSTR SAGE_UI_CLOSE_BLOCKED_WHILE_RUNNING = L"처리 중에는 닫을 수 없습니다.\n작업이 끝난 뒤 다시 닫아 주세요.";
 constexpr LPCWSTR SAGE_UI_WORKFLOW_NOT_FOUND = L"등록된 업무가 없습니다.";
 constexpr LPCWSTR SAGE_UI_WORKFLOW_START_FAILED = L"작업을 시작할 수 없습니다.";
 constexpr LPCWSTR SAGE_ERROR_CODE_WORKFLOW_EXCEPTION = L"SNX_SAGE_WORKFLOW_001";

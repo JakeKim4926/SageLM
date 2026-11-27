@@ -7,6 +7,12 @@
 
 ## 열린 항목
 
+### [2026-11-27] 기존부채 — 윈도우 강제 종료 때는 워커가 해제된 객체를 쓸 수 있다
+- 위치: MFC `CFrameWnd::OnEndSession` → `CSageLMApp::ExitInstance` · `SageLedgerPanel::OnDestroy`
+- 설명: 처리 중에는 WM_QUERYENDSESSION에 FALSE를 돌려 종료를 막지만, 사용자가 윈도우의 「강제 종료」를 고르면 WM_ENDSESSION이 오고 MFC가 창을 파괴하지 않은 채 ExitInstance를 부른다. 업무 워커와 원장 조회 워커(OnDestroy 대기를 거치지 않음)가 해제된 저장소·닫힌 DB를 쓸 수 있다. 종료를 막는 이유(ShutdownBlockReasonCreate)도 표시하지 않는다
+- 위험도: 낮음 — 로그오프·종료 중 강제 종료를 고른 경우만
+- 후속: 종료 처리를 한 곳(CMainFrame)으로 모을 때 OnEndSession에서 워커 완료를 기다리고 종료 이유를 등록한다
+
 ### [2026-11-27] 동시성 — 원장 조회 워커와 엑셀 이관이 같은 SQLite 연결을 쓴다
 - 위치: `app/infra/db/SageLedgerRepository.cpp` · `SageLedgerImportRepository` · `SqlContext`
 - 설명: 연결 하나를 여러 워커가 쓴다(SQLite serialized 모드). 이관 중(트랜잭션)에 원장 화면을 조회하면 커밋 전 데이터가 보이거나 조회가 이관을 기다릴 수 있다. 지금은 두 화면을 동시에 쓰지 않는다는 전제다
@@ -54,12 +60,6 @@
 - 설명: SPEC은 「3,000,000 ~ 3,500,000」이라고만 한다. 엔진은 300만 이상·350만 이하(양 끝 포함)를 확인 대상으로, 350만 초과를 바로 분할로 둔다
 - 위험도: 낮음
 - 후속: Step 7 화면 착수 시 사용자에게 확인하고 SPEC에 경계를 명시한다
-
-### [2026-11-27] 기존부채 — 작업 중 앱을 닫으면 워커가 해제된 객체와 닫힌 DB를 쓴다
-- 위치: `SageLM.cpp` (`ExitInstance` → `DisconnectLedgerImport` · `sageDBMgr.Finalize`) · `app/ui/workflow/SageWorkflowController`
-- 설명: 종료 시 실행 중인 워커를 기다리거나 막지 않는다. 이관(약 37초) 도중 창을 닫으면 해제된 리더·저장소에 접근해 크래시할 수 있다. 커밋 전이라 데이터는 롤백된다
-- 위험도: 높음
-- 후속: 실행 중에는 창 닫기를 막고 안내하거나, 종료 시 워커 완료를 기다린다 (모든 업무 공통)
 
 ### [2026-11-27] 구조불일치 — 이관 재실행 확인을 UI 스레드에서 DB 조회로 한다
 - 위치: `SageLedgerImportWorkflowHandler::BuildRunConfirmation` → `SageLedgerImportRepository::HasLedgerData`
@@ -119,6 +119,13 @@
 - 추가 (2026-11-27): 본문이 「DEBT_LOG에 기록되어 있다」·「DESIGN_PLAN R1」처럼 이 저장소에 없는 SageTaechang 문서 항목을 가리킨다. 스킬 「참조」 절에 그 사실을 적어 두었다. 랩마스터 디자인(`DESIGN_PLAN`)이 생기면 해당 문단을 새 근거로 바꾼다
 
 ## 해결됨
+
+### [2026-11-27] 기존부채 — 작업 중 앱을 닫으면 워커가 해제된 객체와 닫힌 DB를 쓴다
+- 위치: `SageLM.cpp` (`ExitInstance` → `DisconnectLedgerImport` · `sageDBMgr.Finalize`) · `app/ui/workflow/SageWorkflowController`
+- 설명: 종료 시 실행 중인 워커를 기다리거나 막지 않는다. 이관(약 37초) 도중 창을 닫으면 해제된 리더·저장소에 접근해 크래시할 수 있다. 커밋 전이라 데이터는 롤백된다
+- 위험도: 높음
+- 후속: 실행 중에는 창 닫기를 막고 안내하거나, 종료 시 워커 완료를 기다린다 (모든 업무 공통)
+- 해결 (2026-11-27): 처리 중에는 `CMainFrame::OnClose`가 안내 후 닫기를 막고 `OnQueryEndSession`이 FALSE를 돌려준다 (모든 업무 공통). 원본 이관 중 X·Alt+F4·로그오프 질의가 막히고 완료 후 정상 종료되는 것을 앱에서 확인했다
 
 ### [2026-11-27] 잔재 — DB 파일 이름이 `estimate.db`다
 - 위치: `app/infra/db/SqlContext.cpp` (`SQL_CONTEXT_DB_FILE_NAME`)

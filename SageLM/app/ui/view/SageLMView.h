@@ -19,6 +19,7 @@ protected:
 
 public:
     CSageLMDoc* GetDocument() const;
+    BOOL IsWorkflowRunning() const;
 
 public:
     virtual void OnDraw(CDC* pDC);

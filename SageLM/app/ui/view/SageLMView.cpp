@@ -170,6 +170,10 @@ int CSageLMView::GetSelectedWorkflow() const {
 	return m_nCurrentWorkflow;
 }
 
+BOOL CSageLMView::IsWorkflowRunning() const {
+	return m_panelWorkspace.IsRunning();
+}
+
 ISageWorkflowHandler* CSageLMView::FindCurrentHandler() const {
 	return SageWorkflowRegistry::FindHandler(GetSelectedWorkflow());
 }

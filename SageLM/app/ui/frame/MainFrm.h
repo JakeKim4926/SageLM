@@ -23,8 +23,13 @@ public:
 protected:
 	CStatusBar m_wndStatusBar;
 
+private:
+	BOOL IsWorkflowRunning() const;
+
 protected:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
+	afx_msg void OnClose();
+	afx_msg BOOL OnQueryEndSession();
 	DECLARE_MESSAGE_MAP()
 };
 

@@ -83,3 +83,8 @@
 - **목적**: 선납서 조회 화면 (Step 3-B, SPEC F2 조회·N-1~3·N-6)
 - **변경 내용**: `core/ledger`(조회 조건·요약·화면 열·표시 형식·저장소 인터페이스) + 테스트 9개, `infra/db/SageLedgerRepository`, `ui/ledger/SageLedgerLoader`(워커 3종), `SageLedgerPanel`(필터 카드·요약·선택 바·그리드·상세 줄·빈/로딩/오류), `CSageDetailLine`, 사이드바 원장·설정 재구성, 샘플 업무 제거, 전체 화면 고정
 - **검증**: verify 통과 (테스트 88). 10만 행 시험 DB로 첫 표시 0.70초 · 필터 0.46초, 행 선택·필터·맨 아래 이동·그룹 접기·가로 스크롤을 앱에서 실행해 캡처 확인
+
+## [2026-11-27] fix/close-while-workflow-running
+- **목적**: 업무 처리 중 앱을 닫으면 워커가 해제된 객체·닫힌 DB를 쓰는 부채(DEBT_LOG, 위험도 높음) 해결
+- **변경 내용**: `CMainFrame`이 처리 중이면 닫기(`OnClose`)를 안내 후 막고 로그오프 질의(`OnQueryEndSession`)에 FALSE를 돌려준다 (모든 업무 공통), `CSageLMView::IsWorkflowRunning`, 안내 문구 상수. 원장 조회 워커는 기존 OnDestroy 대기 유지 (사용자 결정)
+- **검증**: verify 통과 (테스트 88). 원본 이관(37.2초) 중 WM_CLOSE·Alt+F4가 안내 창으로 막히고 WM_QUERYENDSESSION이 0, 완료 후 1을 돌려주고 정상 종료, 이관용 Excel 잔존 없음
