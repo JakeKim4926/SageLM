@@ -16,6 +16,9 @@
     <Filter Include="테스트\core\import">
       <UniqueIdentifier>{19BE9072-A9E6-427A-8425-93135247042F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="테스트\core\statement">
+      <UniqueIdentifier>{5D9A1E3C-7B2F-4E6D-8A4C-1F7B3D9E5A62}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\SageLM\app\common\SageNumberFormat.cpp">
@@ -36,6 +39,18 @@
     <ClCompile Include="..\SageLM\app\core\import\SageLedgerImporter.cpp">
       <Filter>테스트 대상</Filter>
     </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementAmount.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementRuleChecker.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementSupplySearch.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementSplitter.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="common\SageNumberFormatTests.cpp">
       <Filter>테스트\common</Filter>
     </ClCompile>
@@ -53,6 +68,18 @@
     </ClCompile>
     <ClInclude Include="core\import\SageImportTestRows.h">
       <Filter>테스트\core\import</Filter>
+    </ClInclude>
+    <ClCompile Include="core\statement\SageStatementAmountTests.cpp">
+      <Filter>테스트\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="core\statement\SageStatementRuleCheckerTests.cpp">
+      <Filter>테스트\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="core\statement\SageStatementSplitterTests.cpp">
+      <Filter>테스트\core\statement</Filter>
+    </ClCompile>
+    <ClInclude Include="core\statement\SageSeptemberStatementFixture.h">
+      <Filter>테스트\core\statement</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -93,6 +93,10 @@
     <ClCompile Include="..\SageLM\app\core\import\SageLedgerImportSpec.cpp" />
     <ClCompile Include="..\SageLM\app\core\import\SagePriceBookBuilder.cpp" />
     <ClCompile Include="..\SageLM\app\core\import\SageLedgerImporter.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementAmount.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementRuleChecker.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementSupplySearch.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementSplitter.cpp" />
   </ItemGroup>
   <ItemGroup Label="Tests">
     <ClCompile Include="common\SageNumberFormatTests.cpp" />
@@ -101,6 +105,10 @@
     <ClCompile Include="core\import\SagePriceBookBuilderTests.cpp" />
     <ClCompile Include="core\import\SageLedgerImporterTests.cpp" />
     <ClInclude Include="core\import\SageImportTestRows.h" />
+    <ClCompile Include="core\statement\SageStatementAmountTests.cpp" />
+    <ClCompile Include="core\statement\SageStatementRuleCheckerTests.cpp" />
+    <ClCompile Include="core\statement\SageStatementSplitterTests.cpp" />
+    <ClInclude Include="core\statement\SageSeptemberStatementFixture.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -7,6 +7,24 @@
 
 ## 열린 항목
 
+### [2026-11-27] 임시구현 — 분할 켜진 거래처는 엔진이 28줄을 보장하지 않는다
+- 위치: `app/core/statement/SageStatementSplitter.cpp` (`SplitByAmount`)
+- 설명: 장을 금액 조건(300만 미만·합계 중복 없음)으로만 고른다. 남은 장이 28줄(R-TS-11)을 넘으면 검사기가 위반(`SAGE_STATEMENT_LINE_COUNT_OVER`)으로 표시할 뿐 엔진이 다시 나누지 않는다. 고대구로 실데이터는 장당 5~8줄이다.
+- 위험도: 중
+- 후속: 분할 대상 거래처에 28줄 넘는 사례가 생기면 「남은 줄 > 28이면 계속 나눈다」 조건과 탐색의 줄 수 제한을 더한다
+
+### [2026-11-27] 임시구현 — 자동 분할 탐색 한도: 원 단위 미만 단가 거부, 시간은 장 수에 비례
+- 위치: `app/core/statement/SageStatementSupplySearch.cpp` (`Build`) · `SageStatementDefine.h` (`SAGE_STATEMENT_SPLIT_MAX_SEARCH_STATES`, `SAGE_STATEMENT_SPLIT_MAX_INPUT_LINES`)
+- 설명: 탐색 표 크기가 「장당 최대 물품대 ÷ 단가 최대공약수」라서, 단가에 0.01원 단위가 섞이면 300만 칸을 넘어 분할을 거부한다. 시간은 장 수에 비례한다 — 100줄·1원 단위 단가·60장이 Debug x64에서 5.8~6.0초(장당 약 100ms). 9월 33줄은 3ms 이하.
+- 위험도: 중
+- 후속: Step 7에서 분할을 워커 스레드로 돌린다(N-4). 원 단위 미만 단가가 실제로 나오면 탐색 단위를 다시 정한다
+
+### [2026-11-27] 가정 — R-TS-9 350만 경계를 「묻는 쪽」에 넣었다
+- 위치: `app/core/statement/SageStatementSplitter.cpp` (`Split`)
+- 설명: SPEC은 「3,000,000 ~ 3,500,000」이라고만 한다. 엔진은 300만 이상·350만 이하(양 끝 포함)를 확인 대상으로, 350만 초과를 바로 분할로 둔다
+- 위험도: 낮음
+- 후속: Step 7 화면 착수 시 사용자에게 확인하고 SPEC에 경계를 명시한다
+
 ### [2026-11-27] 기존부채 — 작업 중 앱을 닫으면 워커가 해제된 객체와 닫힌 DB를 쓴다
 - 위치: `SageLM.cpp` (`ExitInstance` → `DisconnectLedgerImport` · `sageDBMgr.Finalize`) · `app/ui/workflow/SageWorkflowController`
 - 설명: 종료 시 실행 중인 워커를 기다리거나 막지 않는다. 이관(약 37초) 도중 창을 닫으면 해제된 리더·저장소에 접근해 크래시할 수 있다. 커밋 전이라 데이터는 롤백된다
@@ -36,6 +54,7 @@
 - 설명: Q-1·Q-2·Q-8은 확정됐다. **Q-6(세액 반올림)은 「소수 둘째 자리 반올림」 임시 규칙으로 진행하기로 했다** — 사용자가 나중에 확인한다고 했고, 「둘째 자리로」와 「둘째 자리에서」 중 어느 뜻인지도 확인이 필요하다. Q-5도 확정됐다. 나머지 Q-3·Q-4·Q-7·Q-9·Q-10은 해당 Step을 막고 있다.
 - 위험도: 높음 — 거래명세서는 고객이 그대로 발행한다. 세액 규칙이 바뀌면 Step 2 엔진과 이미 발행한 문서의 금액이 달라진다
 - 후속: 세액 계산을 `core` 함수 한 곳에만 두고 테스트로 고정해, 규칙이 바뀌면 한 곳만 고치게 한다. Step 7 착수 전에 Q-6을 다시 묻는다
+- 추가 (2026-11-27): Step 2에서 세액 계산을 `CalcStatementTax`(`app/core/statement/SageStatementAmount.cpp`) 한 곳에 두고 테스트(`CalcTax_R_CA_2_*`)로 고정했다
 
 ### [2026-09-01] 확장점미비 — 업무별 결과 컬럼을 추가하려면 공용 파일을 고쳐야 한다
 - 위치: `app/core/workflow/SageWorkflowResultPresenter.h` (`SageResultRow`) · `app/core/workflow/SageWorkflowResultTable.h` (`SageResultField`) · `SageWorkflowResultTable.cpp` (`GetRowText`)

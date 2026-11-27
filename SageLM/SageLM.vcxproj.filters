@@ -127,6 +127,12 @@
     <Filter Include="헤더 파일\app\infra\office">
       <UniqueIdentifier>{40c480ef-596e-4f33-aa26-022f6693e829}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\app\core\statement">
+      <UniqueIdentifier>{4E7B2C91-6A3D-4F58-9B1E-2D8C5A7F3E61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\statement">
+      <UniqueIdentifier>{8F3A6D24-1C9E-4B7F-A5D2-7E4B9C1F6A83}</UniqueIdentifier>
+    </Filter>
 </ItemGroup>
   <ItemGroup>
     <ClCompile Include="external\sqlite\sqlite3.c">
@@ -311,6 +317,18 @@
     </ClCompile>
     <ClCompile Include="app\infra\db\SageLedgerImportRepository.cpp">
       <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementAmount.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementRuleChecker.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementSupplySearch.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementSplitter.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
     </ClCompile>
     <ClCompile Include="app\core\workflow\SageWorkflowResultPresenter.cpp">
       <Filter>소스 파일\app\core\workflow</Filter>
@@ -547,6 +565,24 @@
     </ClInclude>
     <ClInclude Include="app\infra\db\SageLedgerImportRepository.h">
       <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementDefine.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementDto.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementAmount.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementRuleChecker.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementSupplySearch.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementSplitter.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
     </ClInclude>
     <ClInclude Include="app\core\workflow\SageWorkflowResultPresenter.h">
       <Filter>헤더 파일\app\core\workflow</Filter>
