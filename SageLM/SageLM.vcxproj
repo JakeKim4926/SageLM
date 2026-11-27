@@ -1,0 +1,384 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{E80A3AB1-9FE0-463F-DAB2-FD0F24DC8317}</ProjectGuid>
+    <Keyword>MFCProj</Keyword>
+    <RootNamespace>SageLM</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Dynamic</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Dynamic</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Dynamic</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Dynamic</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)Debug_x64\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\SageLM\Debug_x64\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)Release_x64\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\SageLM\Release_x64\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)Debug_x32\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\SageLM\Debug_x32\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)Release_x32\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\SageLM\Release_x32\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_WINDOWS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\sqlite;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)tools" xcopy "$(ProjectDir)tools" "$(OutDir)tools\" /E /I /Y &gt;nul
+if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templates\" /E /I /Y &gt;nul</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\sqlite;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)tools" xcopy "$(ProjectDir)tools" "$(OutDir)tools\" /E /I /Y &gt;nul
+if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templates\" /E /I /Y &gt;nul</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\sqlite;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)tools" xcopy "$(ProjectDir)tools" "$(OutDir)tools\" /E /I /Y &gt;nul
+if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templates\" /E /I /Y &gt;nul</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir)external\sqlite;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)tools" xcopy "$(ProjectDir)tools" "$(OutDir)tools\" /E /I /Y &gt;nul
+if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templates\" /E /I /Y &gt;nul</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="external\sqlite\sqlite3.h" />
+    <ClInclude Include="framework.h" />
+    <ClInclude Include="app\ui\frame\MainFrm.h" />
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="app\infra\db\RepositoryHelper.h" />
+    <ClInclude Include="Resource.h" />
+    <ClInclude Include="app\infra\db\SageDBMgr.h" />
+    <ClInclude Include="SageLM.h" />
+    <ClInclude Include="app\ui\frame\SageLMDoc.h" />
+    <ClInclude Include="app\ui\view\SageLMView.h" />
+    <ClInclude Include="app\ui\drawing\SageHeaderCtrl.h" />
+    <ClInclude Include="app\ui\drawing\SageTabCtrl.h" />
+    <ClInclude Include="app\ui\drawing\SageComboBox.h" />
+    <ClInclude Include="app\ui\drawing\SageFilterComboBox.h" />
+    <ClInclude Include="app\ui\drawing\SageButton.h" />
+    <ClInclude Include="app\ui\drawing\SageSectionLabel.h" />
+    <ClInclude Include="app\ui\drawing\SageStatusCard.h" />
+    <ClInclude Include="app\ui\drawing\SageFilterPillBar.h" />
+    <ClInclude Include="app\ui\drawing\SageSearchBox.h" />
+    <ClInclude Include="app\ui\dialogs\SageDialogSizer.h" />
+    <ClInclude Include="app\ui\dialogs\SageFramelessDialog.h" />
+    <ClInclude Include="app\ui\dialogs\SageMessageBoxDlg.h" />
+    <ClInclude Include="app\ui\drawing\SageMessageBody.h" />
+    <ClInclude Include="app\ui\drawing\SageDialogCaptionBar.h" />
+    <ClInclude Include="app\ui\drawing\SageEdit.h" />
+    <ClInclude Include="app\ui\drawing\SageEmptyState.h" />
+    <ClInclude Include="app\ui\drawing\SageSummaryBar.h" />
+    <ClInclude Include="app\ui\drawing\SageTableTotalBar.h" />
+    <ClInclude Include="app\ui\drawing\SageSelectionBar.h" />
+    <ClInclude Include="app\ui\drawing\SageOptionCheck.h" />
+    <ClInclude Include="app\ui\drawing\SageInlineError.h" />
+    <ClInclude Include="app\ui\drawing\SageListBox.h" />
+    <ClInclude Include="app\ui\drawing\SageListCtrl.h" />
+    <ClInclude Include="app\ui\drawing\SageLabel.h" />
+    <ClInclude Include="app\ui\drawing\SageUiResources.h" />
+    <ClInclude Include="app\ui\drawing\SageUiStyle.h" />
+    <ClInclude Include="app\ui\drawing\SageSidebarTree.h" />
+    <ClInclude Include="app\infra\db\SqlContext.h" />
+    <ClInclude Include="app\infra\db\SqlInitializer.h" />
+    <ClInclude Include="app\core\auth\SageUserDto.h" />
+    <ClInclude Include="app\infra\db\SageUserRepository.h" />
+    <ClInclude Include="app\core\auth\SageUserService.h" />
+    <ClInclude Include="app\core\auth\SageAuthSession.h" />
+    <ClInclude Include="app\ui\dialogs\SageLoginDlg.h" />
+    <ClInclude Include="app\ui\dialogs\SagePasswordChangeDlg.h" />
+    <ClInclude Include="targetver.h" />
+    <ClInclude Include="SageDefine.h" />
+    <ClInclude Include="app\common\SageNumberFormat.h" />
+    <ClInclude Include="app\ui\panels\SageResultTablePanel.h" />
+    <ClInclude Include="app\ui\panels\SageWorkflowInputPanel.h" />
+    <ClInclude Include="app\ui\panels\SageWorkflowResultPanel.h" />
+    <ClInclude Include="app\ui\panels\SageWorkflowHistoryPanel.h" />
+    <ClInclude Include="app\ui\drawing\SageBadge.h" />
+    <ClInclude Include="app\ui\panels\SageHeaderPanel.h" />
+    <ClInclude Include="app\ui\panels\SageSidebarPanel.h" />
+    <ClInclude Include="app\ui\panels\SageWorkspacePanel.h" />
+    <ClInclude Include="app\ui\workflow\SageWorkflowController.h" />
+    <ClInclude Include="app\common\SageJson.h" />
+    <ClInclude Include="app\infra\file\SageFileUtils.h" />
+    <ClInclude Include="app\common\SageDialogHelper.h" />
+    <ClInclude Include="app\core\workflow\SageWorkflowResponse.h" />
+    <ClInclude Include="app\infra\file\SageAppSettingsService.h" />
+    <ClInclude Include="app\core\workflow\SageWorkflowResultPresenter.h" />
+    <ClInclude Include="app\core\workflow\SageWorkflowTab.h" />
+    <ClInclude Include="app\core\workflow\SageWorkflowResultTable.h" />
+    <ClInclude Include="app\core\workflow\ISageWorkflowHandler.h" />
+    <ClInclude Include="app\core\workflow\SageWorkflowRegistry.h" />
+    <ClInclude Include="app\core\workflow\handlers\SageSampleWorkflowHandler.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="external\sqlite\sqlite3.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="app\ui\frame\MainFrm.cpp" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageDBMgr.cpp" />
+    <ClCompile Include="SageLM.cpp" />
+    <ClCompile Include="app\ui\frame\SageLMDoc.cpp" />
+    <ClCompile Include="app\ui\view\SageLMView.cpp" />
+    <ClCompile Include="app\ui\drawing\SageHeaderCtrl.cpp" />
+    <ClCompile Include="app\ui\drawing\SageTabCtrl.cpp" />
+    <ClCompile Include="app\ui\drawing\SageComboBox.cpp" />
+    <ClCompile Include="app\ui\drawing\SageFilterComboBox.cpp" />
+    <ClCompile Include="app\ui\drawing\SageButton.cpp" />
+    <ClCompile Include="app\ui\drawing\SageSectionLabel.cpp" />
+    <ClCompile Include="app\ui\drawing\SageStatusCard.cpp" />
+    <ClCompile Include="app\ui\drawing\SageFilterPillBar.cpp" />
+    <ClCompile Include="app\ui\drawing\SageSearchBox.cpp" />
+    <ClCompile Include="app\ui\dialogs\SageDialogSizer.cpp" />
+    <ClCompile Include="app\ui\dialogs\SageFramelessDialog.cpp" />
+    <ClCompile Include="app\ui\dialogs\SageMessageBoxDlg.cpp" />
+    <ClCompile Include="app\ui\drawing\SageMessageBody.cpp" />
+    <ClCompile Include="app\ui\drawing\SageDialogCaptionBar.cpp" />
+    <ClCompile Include="app\ui\drawing\SageEdit.cpp" />
+    <ClCompile Include="app\ui\drawing\SageEmptyState.cpp" />
+    <ClCompile Include="app\ui\drawing\SageSummaryBar.cpp" />
+    <ClCompile Include="app\ui\drawing\SageTableTotalBar.cpp" />
+    <ClCompile Include="app\ui\drawing\SageSelectionBar.cpp" />
+    <ClCompile Include="app\ui\drawing\SageOptionCheck.cpp" />
+    <ClCompile Include="app\ui\drawing\SageInlineError.cpp" />
+    <ClCompile Include="app\ui\drawing\SageListBox.cpp" />
+    <ClCompile Include="app\ui\drawing\SageListCtrl.cpp" />
+    <ClCompile Include="app\ui\drawing\SageLabel.cpp" />
+    <ClCompile Include="app\ui\drawing\SageUiResources.cpp" />
+    <ClCompile Include="app\ui\drawing\SageUiStyle.cpp" />
+    <ClCompile Include="app\ui\drawing\SageSidebarTree.cpp" />
+    <ClCompile Include="app\common\SageNumberFormat.cpp" />
+    <ClCompile Include="app\ui\panels\SageResultTablePanel.cpp" />
+    <ClCompile Include="app\ui\panels\SageWorkflowInputPanel.cpp" />
+    <ClCompile Include="app\ui\panels\SageWorkflowResultPanel.cpp" />
+    <ClCompile Include="app\ui\panels\SageWorkflowHistoryPanel.cpp" />
+    <ClCompile Include="app\ui\drawing\SageBadge.cpp" />
+    <ClCompile Include="app\ui\panels\SageHeaderPanel.cpp" />
+    <ClCompile Include="app\ui\panels\SageSidebarPanel.cpp" />
+    <ClCompile Include="app\ui\panels\SageWorkspacePanel.cpp" />
+    <ClCompile Include="app\ui\workflow\SageWorkflowController.cpp" />
+    <ClCompile Include="app\common\SageJson.cpp" />
+    <ClCompile Include="app\infra\file\SageFileUtils.cpp" />
+    <ClCompile Include="app\common\SageDialogHelper.cpp" />
+    <ClCompile Include="app\core\workflow\SageWorkflowResponse.cpp" />
+    <ClCompile Include="app\infra\file\SageAppSettingsService.cpp" />
+    <ClCompile Include="app\core\workflow\SageWorkflowResultPresenter.cpp" />
+    <ClCompile Include="app\core\workflow\SageWorkflowResultTable.cpp" />
+    <ClCompile Include="app\core\workflow\SageWorkflowRegistry.cpp" />
+    <ClCompile Include="app\core\workflow\handlers\SageSampleWorkflowHandler.cpp" />
+    <ClCompile Include="app\infra\db\SqlContext.cpp" />
+    <ClCompile Include="app\infra\db\SqlInitializer.cpp" />
+    <ClCompile Include="app\infra\db\SageUserRepository.cpp" />
+    <ClCompile Include="app\core\auth\SageUserService.cpp" />
+    <ClCompile Include="app\core\auth\SageAuthSession.cpp" />
+    <ClCompile Include="app\ui\dialogs\SageLoginDlg.cpp" />
+    <ClCompile Include="app\ui\dialogs\SagePasswordChangeDlg.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="SageLM.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="res\SageLM.rc2" />
+    <None Include="resources\GmarketSansTTFBold.ttf" />
+    <None Include="resources\GmarketSansTTFLight.ttf" />
+    <None Include="resources\GmarketSansTTFMedium.ttf" />
+    <None Include="resources\PretendardRegular.ttf" />
+    <None Include="resources\PretendardSemiBold.ttf" />
+    <None Include="resources\PretendardBold.ttf" />
+    <None Include="resources\PretendardLicense.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\SageLM.ico" />
+    <Image Include="res\SageLMDoc.ico" />
+    <Image Include="res\Toolbar.bmp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

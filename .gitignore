@@ -1,68 +1,158 @@
-# Prerequisites
-*.d
+# =========================
+# Visual Studio / C++ / MFC
+# =========================
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
+# User-specific files
+.vs/
+*.VC.db
+*.VC.opendb
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+Debug_x64/
+Release_x64/
+Debug_x32/
+Release_x32/
+Debug-*_x64/
+Release-*_x64/
+ARM/
+ARM64/
+Win32/
+out/
+build/
+deploy/
+[Bb]in/
+[Oo]bj/
+
+# Intermediate / compiler files
 *.obj
-
-# Precompiled Headers
-*.gch
+*.iobj
+*.ipdb
 *.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
 *.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
+*.ilk
+*.idb
+*.exp
 *.lib
-
-# Executables
+*.dll
 *.exe
-*.out
-*.app
+*.appx
+*.aps
+*.ncb
+*.opendb
+*.tlog
+*.lastbuildstate
+*.unsuccessfulbuild
+*.cache
+*.log
 
-# Build directories
-[Bb]uild/
-[Bb]uild-*/
-cmake-build-*/
+# Visual C++ generated
+*.sdf
+*.opensdf
+*.tmp
+*.temp
 
-# CMake generated files
+# CMake (혹시 같이 쓰게 될 경우)
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
-Makefile
-install_manifest.txt
 compile_commands.json
+CTestTestfile.cmake
+Makefile
 
-# Temporary files
-*.tmp
-*.log
+# Ninja
+.ninja_deps
+.ninja_log
+
+# MSBuild
+*.vcxproj.user
+*.vcxproj.filters.user
+
+# NuGet / packages
+packages/
+*.nupkg
+
+# Test / coverage
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Crash / profiling
+*.dmp
+*.mdmp
+
+# ReSharper / Rider / VS extensions
+_ReSharper*/
+*.DotSettings.user
+
+# Generated docs / local exports
+*.pdf
+*.xlsx
+*.xls
+*.csv
 *.bak
-*.swp
+*.zip
 
-# vcpkg
-vcpkg_installed/
+# SQLite / local DB / temp data
+*.db
+*.sqlite
+*.sqlite3
 
-# debug information files
-*.dwo
+# Local config / secret
+.env
+.env.*
+*.local.json
+secrets.json
 
-# test output & cache
-Testing/
-.cache/
+# Windows
+Thumbs.db
+Desktop.ini
+
+# claude: 프로젝트 스킬은 공유하고 로컬 설정만 무시한다 (*.local.json)
+.claude/settings.json
+
+#codex
+.codex/
+.agents/
+
+# Solution format: .slnx only (VS 2022 17.x+)
+*.sln
+
+# innosetup
+*.iss
+
+# =========================
+# Node.js / Web
+# =========================
+node_modules/
+webui/dist/
+webui/.env
+webui/.env.*
+webui/.env.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.parcel-cache/
+.next/
+.nuxt/
+.vite/
+
+# =========================
+# Keep these in Git
+# =========================
+!*.slnx
+!*.vcxproj
+!*.vcxproj.filters
+!*.rc
+!*.ico
+!*.bmp
+!*.png
