@@ -78,3 +78,8 @@
 - **목적**: 원장 표용 자체 그리드 컨트롤 (Step 3-A)
 - **변경 내용**: `common/SageGridLayout`(열 위치·고정/스크롤·그룹 접기·적중 판정·보이는 행) · `common/SageGridSelection`(클릭·Ctrl·Shift·체크) + 테스트 15개, `ui/drawing/CSageGridCtrl`(가상 표, 고정 열 경계, 그룹 머리글, 엑셀 열 문자, 교대·선택 행, 배지·체크 표시, 정렬 요청·선택·보이는 행 알림), 캡션 굵은 글꼴 역할, `scripts/make-test-ledger-db.py`
 - **검증**: verify 통과 (테스트 79). 화면 확인은 3-B
+
+## [2026-11-27] feature/ledger-view
+- **목적**: 선납서 조회 화면 (Step 3-B, SPEC F2 조회·N-1~3·N-6)
+- **변경 내용**: `core/ledger`(조회 조건·요약·화면 열·표시 형식·저장소 인터페이스) + 테스트 9개, `infra/db/SageLedgerRepository`, `ui/ledger/SageLedgerLoader`(워커 3종), `SageLedgerPanel`(필터 카드·요약·선택 바·그리드·상세 줄·빈/로딩/오류), `CSageDetailLine`, 사이드바 원장·설정 재구성, 샘플 업무 제거, 전체 화면 고정
+- **검증**: verify 통과 (테스트 88). 10만 행 시험 DB로 첫 표시 0.70초 · 필터 0.46초, 행 선택·필터·맨 아래 이동·그룹 접기·가로 스크롤을 앱에서 실행해 캡처 확인

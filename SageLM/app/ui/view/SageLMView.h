@@ -3,6 +3,7 @@
 
 #include "SageDefine.h"
 #include "app/ui/panels/SageWorkspacePanel.h"
+#include "app/ui/panels/SageLedgerPanel.h"
 #include "app/ui/drawing/SageLabel.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/ui/panels/SageHeaderPanel.h"
@@ -38,6 +39,8 @@ protected:
     SageHeaderPanel m_panelHeader;
     SageSidebarPanel m_panelSidebar;
     SageWorkspacePanel m_panelWorkspace;
+    SageLedgerPanel m_panelLedger;
+    BOOL m_bLedgerScreen;
 
 protected:
     void CreateChildControls();
@@ -55,6 +58,7 @@ protected:
     afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
     afx_msg void OnWorkflowChanged();
     afx_msg LRESULT OnSidebarWorkflow(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnSidebarScreen(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceTabChanged(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceStatus(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceStateChanged(WPARAM wParam, LPARAM lParam);

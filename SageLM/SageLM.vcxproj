@@ -219,6 +219,16 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SageLedgerPanel.h" />
+    <ClInclude Include="app\ui\drawing\SageDetailLine.h" />
+    <ClInclude Include="app\ui\ledger\SageLedgerLoader.h" />
+    <ClInclude Include="app\infra\db\SageLedgerRepository.h" />
+    <ClInclude Include="app\core\ledger\SageLedgerAccess.h" />
+    <ClInclude Include="app\core\ledger\SageLedgerFormatter.h" />
+    <ClInclude Include="app\core\ledger\SageLedgerColumns.h" />
+    <ClInclude Include="app\core\ledger\SageLedgerDefine.h" />
+    <ClInclude Include="app\core\ledger\ISageLedgerStore.h" />
+    <ClInclude Include="app\core\ledger\SageLedgerTypes.h" />
     <ClInclude Include="app\ui\drawing\SageGridCtrl.h" />
     <ClInclude Include="app\common\SageGridSelection.h" />
     <ClInclude Include="app\common\SageGridLayout.h" />
@@ -283,7 +293,6 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\workflow\SageWorkflowResultTable.h" />
     <ClInclude Include="app\core\workflow\ISageWorkflowHandler.h" />
     <ClInclude Include="app\core\workflow\SageWorkflowRegistry.h" />
-    <ClInclude Include="app\core\workflow\handlers\SageSampleWorkflowHandler.h" />
     <ClInclude Include="app\core\import\SageImportDefine.h" />
     <ClInclude Include="app\core\import\SageImportTypes.h" />
     <ClInclude Include="app\core\import\ISageWorkbookReader.h" />
@@ -312,6 +321,13 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="app\ui\panels\SageLedgerPanel.cpp" />
+    <ClCompile Include="app\ui\drawing\SageDetailLine.cpp" />
+    <ClCompile Include="app\ui\ledger\SageLedgerLoader.cpp" />
+    <ClCompile Include="app\infra\db\SageLedgerRepository.cpp" />
+    <ClCompile Include="app\core\ledger\SageLedgerAccess.cpp" />
+    <ClCompile Include="app\core\ledger\SageLedgerFormatter.cpp" />
+    <ClCompile Include="app\core\ledger\SageLedgerColumns.cpp" />
     <ClCompile Include="app\ui\drawing\SageGridCtrl.cpp" />
     <ClCompile Include="app\common\SageGridSelection.cpp" />
     <ClCompile Include="app\common\SageGridLayout.cpp" />
@@ -371,7 +387,6 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClCompile Include="app\core\workflow\SageWorkflowResultPresenter.cpp" />
     <ClCompile Include="app\core\workflow\SageWorkflowResultTable.cpp" />
     <ClCompile Include="app\core\workflow\SageWorkflowRegistry.cpp" />
-    <ClCompile Include="app\core\workflow\handlers\SageSampleWorkflowHandler.cpp" />
     <ClCompile Include="app\core\import\SageCellConverter.cpp" />
     <ClCompile Include="app\core\import\SageImportRowRule.cpp" />
     <ClCompile Include="app\core\import\SageLedgerImportSpec.cpp" />

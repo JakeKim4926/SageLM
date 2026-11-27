@@ -12,6 +12,7 @@
 
 class SageExcelWorkbookReader;
 class SageLedgerImportRepository;
+class SageLedgerRepository;
 
 // CSageLMApp:
 // 이 클래스의 구현에 대해서는 SageLM.cpp을(를) 참조하세요.
@@ -36,6 +37,7 @@ private:
 	HANDLE m_hPrivateFonts[SAGE_PRIVATE_FONT_COUNT];
 	SageExcelWorkbookReader* m_pWorkbookReader;
 	SageLedgerImportRepository* m_pLedgerImportRepository;
+	SageLedgerRepository* m_pLedgerRepository;
 
 	HANDLE LoadPrivateFont(UINT nResourceId);
 	void LoadPrivateFonts();

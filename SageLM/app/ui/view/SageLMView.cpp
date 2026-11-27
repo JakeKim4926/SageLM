@@ -55,6 +55,7 @@ BEGIN_MESSAGE_MAP(CSageLMView, CView)
 	ON_WM_ERASEBKGND()
 	ON_WM_CTLCOLOR()
 	ON_MESSAGE(WM_SAGE_SIDEBAR_WORKFLOW, &CSageLMView::OnSidebarWorkflow)
+	ON_MESSAGE(WM_SAGE_SIDEBAR_SCREEN, &CSageLMView::OnSidebarScreen)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_TAB_CHANGED, &CSageLMView::OnWorkspaceTabChanged)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_STATUS, &CSageLMView::OnWorkspaceStatus)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_STATE_CHANGED, &CSageLMView::OnWorkspaceStateChanged)
@@ -62,7 +63,8 @@ BEGIN_MESSAGE_MAP(CSageLMView, CView)
 END_MESSAGE_MAP()
 
 CSageLMView::CSageLMView() noexcept
-	: m_nCurrentWorkflow(SAGE_WORKFLOW_SAMPLE)
+	: m_nCurrentWorkflow(SAGE_WORKFLOW_LEDGER_IMPORT)
+	, m_bLedgerScreen(FALSE)
 	{
 	m_brushListHeader.CreateSolidBrush(SAGE_COLOR_LIST_HEADER);
 }
@@ -105,6 +107,7 @@ void CSageLMView::CreateChildControls() {
 	m_panelWorkspace.Create(this, ID_SAGE_WORKSPACE_PANEL);
 	m_panelWorkspace.EnableFileDrop();
 	m_panelWorkspace.ShowWindow(SW_SHOW);
+	m_panelLedger.Create(this, ID_SAGE_LEDGER_PANEL);
 
 	OnWorkflowChanged();
 	m_panelSidebar.BuildTree();
@@ -131,12 +134,18 @@ void CSageLMView::LayoutChildControls() {
 
 	InvalidateContentArea();
 
-	m_panelWorkspace.Layout(CRect(
+	CRect rectContent(
 		SAGE_SIDEBAR_WIDTH + SAGE_BORDER_THICKNESS,
 		SAGE_HEADER_HEIGHT + SAGE_BORDER_THICKNESS,
 		rectClient.Width(),
-		rectClient.Height()));
+		rectClient.Height());
+	m_panelWorkspace.Layout(rectContent);
 	m_panelWorkspace.RefreshVisibility();
+	if (::IsWindow(m_panelLedger.GetSafeHwnd()))
+		m_panelLedger.Layout(rectContent);
+	m_panelWorkspace.ShowWindow(m_bLedgerScreen ? SW_HIDE : SW_SHOW);
+	if (::IsWindow(m_panelLedger.GetSafeHwnd()))
+		m_panelLedger.ShowWindow(m_bLedgerScreen ? SW_SHOW : SW_HIDE);
 }
 
 void CSageLMView::OnDraw(CDC* pDC) {
@@ -181,8 +190,21 @@ void CSageLMView::OnWorkflowChanged() {
 		SetStatusText(SAGE_UI_READY);
 }
 
+LRESULT CSageLMView::OnSidebarScreen(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(wParam);
+	UNREFERENCED_PARAMETER(lParam);
+	m_panelWorkspace.SaveWorkflowState(m_nCurrentWorkflow);
+	m_bLedgerScreen = TRUE;
+	m_panelHeader.SetTitle(SAGE_UI_LEDGER_SCREEN_TITLE);
+	m_panelHeader.SetCategory(m_panelSidebar.GetSelectedCategory());
+	LayoutChildControls();
+	m_panelLedger.Activate();
+	return 0;
+}
+
 LRESULT CSageLMView::OnSidebarWorkflow(WPARAM wParam, LPARAM lParam) {
 	UNREFERENCED_PARAMETER(lParam);
+	m_bLedgerScreen = FALSE;
 	m_panelWorkspace.SaveWorkflowState(m_nCurrentWorkflow);
 	m_nCurrentWorkflow = static_cast<int>(wParam);
 	OnWorkflowChanged();

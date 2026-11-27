@@ -9,6 +9,8 @@
 #include "SageLM.h"
 #include "app/infra/db/SageDBMgr.h"
 #include "app/infra/db/SageLedgerImportRepository.h"
+#include "app/infra/db/SageLedgerRepository.h"
+#include "app/core/ledger/SageLedgerAccess.h"
 #include "app/infra/office/SageExcelWorkbookReader.h"
 #include "app/core/workflow/SageWorkflowRegistry.h"
 #include "app/ui/frame/MainFrm.h"
@@ -36,7 +38,8 @@ END_MESSAGE_MAP()
 
 CSageLMApp::CSageLMApp() noexcept
 	: m_pWorkbookReader(NULL)
-	, m_pLedgerImportRepository(NULL) {
+	, m_pLedgerImportRepository(NULL)
+	, m_pLedgerRepository(NULL) {
 	for (int i = 0; i < SAGE_PRIVATE_FONT_COUNT; ++i)
 		m_hPrivateFonts[i] = NULL;
 
@@ -107,7 +110,7 @@ BOOL CSageLMApp::InitInstance() {
 		return FALSE;
 
 	// 창 하나만 초기화되었으므로 이를 표시하고 업데이트합니다.
-	m_pMainWnd->ShowWindow(SW_SHOW);
+	m_pMainWnd->ShowWindow(SW_SHOWMAXIMIZED);
 	m_pMainWnd->UpdateWindow();
 	return TRUE;
 }
@@ -167,12 +170,17 @@ void CSageLMApp::ReleasePrivateFonts() {
 
 void CSageLMApp::ConnectLedgerImport() {
 	m_pWorkbookReader = new SageExcelWorkbookReader();
+	m_pLedgerRepository = new SageLedgerRepository(sageDBMgr.GetSqlContext());
+	SageLedgerAccess::ConnectStore(m_pLedgerRepository);
 	m_pLedgerImportRepository = new SageLedgerImportRepository(sageDBMgr.GetSqlContext());
 	SageWorkflowRegistry::ConnectLedgerImport(m_pWorkbookReader, m_pLedgerImportRepository);
 }
 
 void CSageLMApp::DisconnectLedgerImport() {
 	SageWorkflowRegistry::ConnectLedgerImport(NULL, NULL);
+	SageLedgerAccess::DisconnectStore();
+	delete m_pLedgerRepository;
+	m_pLedgerRepository = NULL;
 	delete m_pLedgerImportRepository;
 	m_pLedgerImportRepository = NULL;
 	delete m_pWorkbookReader;

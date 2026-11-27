@@ -86,7 +86,7 @@ Result Area: 결과 테이블, 상세 로그
 
 로그인 기능은 없다 (2026-11-27 제거). 「기타 > 비밀번호 변경」 항목을 두지 않는다.
 
-베이스에는 `샘플 > 샘플 업무` 하나만 있다. 의뢰가 들어오면 그룹과 항목을 여기에 더한다.
+지금 구성: **원장**(선납서) · **설정**(엑셀 이관). 디자인의 「문서」 그룹과 나머지 화면은 구현될 때 더한다. 워크플로가 아닌 화면(선납서)은 항목 데이터 `SAGE_SIDEBAR_SCREEN_*`로 구분하고 `WM_SAGE_SIDEBAR_SCREEN`으로 뷰에 알린다.
 
 탭은 선택된 업무 안의 보조 단계로만 사용한다. 사이드바를 대체하지 않는다.
 
@@ -573,6 +573,8 @@ namespace SageUiStyle {
 | `CSageInlineError` | 인라인 오류·경고 1줄, 값이 비면 숨김 | `CStatic::DrawItem` | 구현됨 (D5a) |
 | `CSageSelectionBar` | `N건 중 M건 선택됨` + 액션 묶음 | `CStatic::DrawItem` | 구현됨 (D5c) |
 | `CSageEdit` | 테두리 1px + 오류 상태 | `WM_NCCALCSIZE` + `WM_NCPAINT` | **다이얼로그만 구현됨** (D5a) |
+| `CSageGridCtrl` | 원장용 가상 표 — 보이는 행만 그림, 왼쪽 고정 열 + 경계선, 그룹 머리글 28 · 엑셀 열 문자 머리글 36 · 행 34, 배지·체크 표시 셀, 그룹 접기. 데이터는 `ISageGridDataSource`로 받고 정렬 요청·선택·보이는 행 변경을 부모에 알린다 | `CWnd::OnPaint` (메모리 DC) | 구현됨 (Step 3) |
+| `CSageDetailLine` | 표 아래 상세 줄 — 키 + `라벨 값` 쌍, 한 값이 남은 폭을 채움, 비면 안내문 | `CStatic::DrawItem` | 구현됨 (Step 3) |
 
 `app/ui/drawing/`에 클래스당 파일로 둔다 (`CSageButton` → `SageButton.h/.cpp`).
 

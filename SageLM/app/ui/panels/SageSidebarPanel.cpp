@@ -13,7 +13,7 @@ END_MESSAGE_MAP()
 
 SageSidebarPanel::SageSidebarPanel()
 	: m_hLastWorkflowItem(NULL)
-	, m_nSelectedWorkflow(SAGE_WORKFLOW_SAMPLE) {
+	, m_nSelectedWorkflow(SAGE_WORKFLOW_NONE) {
 }
 
 BOOL SageSidebarPanel::Create(CWnd* pParent, UINT nId) {
@@ -48,21 +48,20 @@ void SageSidebarPanel::CreateControls() {
 }
 
 void SageSidebarPanel::BuildTree() {
-	HTREEITEM hSample = m_wndTree.InsertItem(SAGE_UI_SIDEBAR_GROUP_SAMPLE, TVI_ROOT, TVI_LAST);
-	m_wndTree.SetItemData(hSample, SAGE_SIDEBAR_ACTION_NONE);
-	HTREEITEM hSampleWorkflow = m_wndTree.InsertItem(SAGE_UI_SAMPLE_NAME, hSample, TVI_LAST);
-	m_wndTree.SetItemData(hSampleWorkflow, SAGE_WORKFLOW_SAMPLE);
-
 	HTREEITEM hLedger = m_wndTree.InsertItem(SAGE_UI_SIDEBAR_GROUP_LEDGER, TVI_ROOT, TVI_LAST);
 	m_wndTree.SetItemData(hLedger, SAGE_SIDEBAR_ACTION_NONE);
-	HTREEITEM hLedgerImport = m_wndTree.InsertItem(SAGE_UI_LEDGER_IMPORT_NAME, hLedger, TVI_LAST);
+	HTREEITEM hLedgerScreen = m_wndTree.InsertItem(SAGE_UI_LEDGER_SCREEN_TITLE, hLedger, TVI_LAST);
+	m_wndTree.SetItemData(hLedgerScreen, SAGE_SIDEBAR_SCREEN_LEDGER);
+
+	HTREEITEM hSettings = m_wndTree.InsertItem(SAGE_UI_SIDEBAR_GROUP_SETTINGS, TVI_ROOT, TVI_LAST);
+	m_wndTree.SetItemData(hSettings, SAGE_SIDEBAR_ACTION_NONE);
+	HTREEITEM hLedgerImport = m_wndTree.InsertItem(SAGE_UI_LEDGER_IMPORT_NAME, hSettings, TVI_LAST);
 	m_wndTree.SetItemData(hLedgerImport, SAGE_WORKFLOW_LEDGER_IMPORT);
 
-	m_wndTree.Expand(hSample, TVE_EXPAND);
 	m_wndTree.Expand(hLedger, TVE_EXPAND);
+	m_wndTree.Expand(hSettings, TVE_EXPAND);
 
-	m_hLastWorkflowItem = hSampleWorkflow;
-	m_wndTree.SelectItem(hSampleWorkflow);
+	m_wndTree.SelectItem(hLedgerScreen);
 }
 
 int SageSidebarPanel::GetSelectedWorkflow() const {
@@ -126,6 +125,13 @@ void SageSidebarPanel::OnSelectionChanged(NMHDR* pNMHDR, LRESULT* pResult) {
 	DWORD_PTR nItemData = m_wndTree.GetItemData(hItem);
 	if (nItemData == SAGE_SIDEBAR_ACTION_NONE)
 		return;
+
+	if (nItemData == SAGE_SIDEBAR_SCREEN_LEDGER) {
+		m_hLastWorkflowItem = hItem;
+		m_nSelectedWorkflow = SAGE_WORKFLOW_NONE;
+		NotifyParent(WM_SAGE_SIDEBAR_SCREEN, static_cast<WPARAM>(nItemData));
+		return;
+	}
 
 	int nWorkflowType = static_cast<int>(nItemData);
 	m_hLastWorkflowItem = hItem;

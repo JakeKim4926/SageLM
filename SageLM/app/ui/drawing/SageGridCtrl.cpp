@@ -122,6 +122,13 @@ void CSageGridCtrl::ClearSelection() {
 	NotifyParent(WM_SAGE_GRID_SELECTION_CHANGED, 0, 0);
 }
 
+void CSageGridCtrl::SelectAll() {
+	m_selection.SelectAll();
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate(FALSE);
+	NotifyParent(WM_SAGE_GRID_SELECTION_CHANGED, 0, 0);
+}
+
 int CSageGridCtrl::GetRowCount() const {
 	return m_nRowCount;
 }
@@ -625,6 +632,8 @@ void CSageGridCtrl::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) {
 	case SB_LINERIGHT:     ScrollHorizontally(m_nScrollOffset + SAGE_LIST_ROW_HEIGHT); break;
 	case SB_PAGELEFT:      ScrollHorizontally(m_nScrollOffset - nPage); break;
 	case SB_PAGERIGHT:     ScrollHorizontally(m_nScrollOffset + nPage); break;
+	case SB_LEFT:          ScrollHorizontally(0); break;
+	case SB_RIGHT:         ScrollHorizontally(m_layout.GetScrollContentWidth()); break;
 	case SB_THUMBTRACK:
 	case SB_THUMBPOSITION: ScrollHorizontally(info.nTrackPos); break;
 	default: break;
@@ -696,9 +705,7 @@ void CSageGridCtrl::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags) {
 		break;
 	}
 	if (bControl && nChar == SAGE_KEY_SELECT_ALL) {
-		m_selection.SelectAll();
-		Invalidate(FALSE);
-		NotifyParent(WM_SAGE_GRID_SELECTION_CHANGED, 0, 0);
+		SelectAll();
 		return;
 	}
 	CWnd::OnKeyDown(nChar, nRepCnt, nFlags);

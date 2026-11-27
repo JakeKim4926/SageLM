@@ -21,6 +21,15 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\SageLedgerFormatterTests.cpp">
+      <Filter>테스트\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerFormatter.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerColumns.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="common\SageGridSelectionTests.cpp">
       <Filter>테스트\common</Filter>
     </ClCompile>

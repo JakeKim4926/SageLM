@@ -1,0 +1,17 @@
+#pragma once
+
+#include "app/core/ledger/SageLedgerTypes.h"
+
+class ISageLedgerStore
+{
+public:
+    virtual ~ISageLedgerStore() {}
+
+    virtual BOOL QueryIds(const SageLedgerFilter& filter, const SageLedgerSort& sort,
+                          std::vector<__int64>& arrIds, CString& strError) = 0;
+    virtual BOOL QuerySummary(const SageLedgerFilter& filter, SageLedgerSummary& summary, CString& strError) = 0;
+    virtual BOOL LoadRecords(const std::vector<__int64>& arrIds, std::vector<SageLedgerRecord>& arrRecords,
+                             CString& strError) = 0;
+    virtual BOOL LoadCustomerOptions(const CString& strCompany, SageLedgerCustomerOptions& options,
+                                     CString& strError) = 0;
+};

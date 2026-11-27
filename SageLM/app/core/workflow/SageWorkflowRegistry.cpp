@@ -1,15 +1,12 @@
 #include "pch.h"
 #include "app/core/workflow/SageWorkflowRegistry.h"
-#include "app/core/workflow/handlers/SageSampleWorkflowHandler.h"
 #include "app/core/workflow/handlers/SageLedgerImportWorkflowHandler.h"
 
 namespace {
 
-SageSampleWorkflowHandler g_handlerSample;
 SageLedgerImportWorkflowHandler g_handlerLedgerImport;
 
 ISageWorkflowHandler* const g_handlers[] = {
-	&g_handlerSample,
 	&g_handlerLedgerImport
 };
 

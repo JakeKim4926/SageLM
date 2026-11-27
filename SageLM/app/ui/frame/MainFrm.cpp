@@ -60,7 +60,7 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
 	if( !CFrameWnd::PreCreateWindow(cs) )
 		return FALSE;
-	cs.style &= ~FWS_ADDTOTITLE;
+	cs.style &= ~(FWS_ADDTOTITLE | WS_THICKFRAME | WS_MAXIMIZEBOX);
 	cs.lpszName = L"SageLM";
 	return TRUE;
 }

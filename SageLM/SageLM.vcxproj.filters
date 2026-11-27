@@ -1,6 +1,18 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="소스 파일\app\core\ledger">
+      <UniqueIdentifier>{42D127D6-1EBE-4C98-8ECB-CC6ED5B268AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\ledger">
+      <UniqueIdentifier>{FB4AF401-F549-418E-A57C-4796D8E9A1FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\ledger">
+      <UniqueIdentifier>{65FE1E5B-4B05-4D7A-B952-08713A0C04AD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\ledger">
+      <UniqueIdentifier>{45B081C4-3943-4634-BE06-516D797A1841}</UniqueIdentifier>
+    </Filter>
     <Filter Include="리소스 파일">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
@@ -135,6 +147,27 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\panels\SageLedgerPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageDetailLine.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\ledger\SageLedgerLoader.cpp">
+      <Filter>소스 파일\app\ui\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageLedgerRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\ledger\SageLedgerAccess.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\ledger\SageLedgerFormatter.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\ledger\SageLedgerColumns.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\drawing\SageGridCtrl.cpp">
       <Filter>소스 파일\app\ui\drawing</Filter>
     </ClCompile>
@@ -297,9 +330,6 @@
     <ClCompile Include="app\core\workflow\SageWorkflowRegistry.cpp">
       <Filter>소스 파일\app\core\workflow</Filter>
     </ClCompile>
-    <ClCompile Include="app\core\workflow\handlers\SageSampleWorkflowHandler.cpp">
-      <Filter>소스 파일\app\core\workflow\handlers</Filter>
-    </ClCompile>
     <ClCompile Include="app\core\import\SageCellConverter.cpp">
       <Filter>소스 파일\app\core\import</Filter>
     </ClCompile>
@@ -350,6 +380,36 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SageLedgerPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SageDetailLine.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\ledger\SageLedgerLoader.h">
+      <Filter>헤더 파일\app\ui\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageLedgerRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerAccess.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerFormatter.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerColumns.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerDefine.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\ISageLedgerStore.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerTypes.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\drawing\SageGridCtrl.h">
       <Filter>헤더 파일\app\ui\drawing</Filter>
     </ClInclude>
@@ -538,9 +598,6 @@
     </ClInclude>
     <ClInclude Include="app\core\workflow\SageWorkflowRegistry.h">
       <Filter>헤더 파일\app\core\workflow</Filter>
-    </ClInclude>
-    <ClInclude Include="app\core\workflow\handlers\SageSampleWorkflowHandler.h">
-      <Filter>헤더 파일\app\core\workflow\handlers</Filter>
     </ClInclude>
     <ClInclude Include="app\core\import\SageImportDefine.h">
       <Filter>헤더 파일\app\core\import</Filter>

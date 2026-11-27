@@ -80,6 +80,7 @@ public:
     void SetSortState(int nColumn, BOOL bAscending);
     void InvalidateRows(int nFirstRow, int nLastRow);
     void ClearSelection();
+    void SelectAll();
 
     int GetRowCount() const;
     const SageGridSelection& GetSelection() const;
