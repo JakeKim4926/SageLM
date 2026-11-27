@@ -48,3 +48,8 @@
 - **목적**: Claude Design S2~S8 수령과 목업 가정 결정
 - **변경 내용**: 목업 사본 48개로 갱신(S1-align-proposal 제거), SPEC R-IM-6·R-PP-4·R-DN-7·R-DN-8·4.5 추가/수정과 Q-7 확정, DESIGN_PLAN 결정 7~11, 계획의 디자인 대기 표시 정리
 - **검증**: verify 통과 (코드 변경 없음 — `-SkipBuild`)
+
+## [2026-11-27] docs/design-s5-block-date
+- **목적**: S5 납품서 목업을 교수님 블록마다 날짜(R-DN-7)로 고친 수정본 반영 — 디자인 요청 마무리
+- **변경 내용**: S5 아트보드 5개, 결정 기록(`Spec-proposals`), `canvas.json` 갱신. DESIGN_PLAN·계획의 S5 대기 표시 해제
+- **검증**: verify 통과 (코드 변경 없음 — `-SkipBuild`)

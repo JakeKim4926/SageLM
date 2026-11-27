@@ -16,7 +16,7 @@
 | S2 선수금현황 | `S2-main` · `S2-empty` · `S2-loading` · `S2-error` · `S2-dialog-deposit` · `S2-dialog-offset` |
 | S3 주문 입력 | `S3-main` · `S3-empty` · `S3-loading` · `S3-error` · `S3-dialog-leave` |
 | S4 단가 | `S4-main` · `S4-empty` · `S4-loading` · `S4-error` · `S4-dialog-delete` |
-| S5 납품서 | `S5-main` · `S5-empty` · `S5-loading` · `S5-done` · `S5-error` · `S5-dialog-price` — **블록마다 날짜(R-DN-7) 수정 요청 중** |
+| S5 납품서 | `S5-main` · `S5-empty` · `S5-loading` · `S5-done` · `S5-error` · `S5-dialog-price` — 교수님 블록마다 날짜 칸 (R-DN-7 반영) |
 | S7 거래처 설정 | `S7-main` · `S7-empty` · `S7-loading` · `S7-error` · `S7-dialog-add` |
 | S8 엑셀 이관 | `S8-main` · `S8-empty` · `S8-running` · `S8-done` · `S8-error` · `S8-dialog-rerun` |
 | 규격 변경 제안 · 결정 기록 | `Spec-proposals` |
@@ -43,7 +43,7 @@ Claude Design의 규격 변경 제안 4건을 **모두 채택**한다. 2차 수�
 | 5 | 스크롤바 17 · 상태바 24 (목업 가정) | 구현 때 실측해 목업과 비교 | 시스템 값이라 목업이 정할 수 없다 |
 | 6 | 「권장 범위 밖」 배지 | **중립 배지** (경고 아님) | SPEC R-TS-5 — 남은 장은 290만 미만이어도 정상. 9월 실물 중 2,988,700원 장도 범위 밖이다 |
 | 7 | S2 입금 합계 = 공급가액 × 1.1 자동 (목업 가정) | **채택** — SPEC R-PP-4 | 원본 실측 99.8% 일치 |
-| 8 | S5 납품서 날짜 — 파일 하나에 하나 (목업 가정) | **버린다** — 교수님 블록마다 날짜 (SPEC R-DN-7). Claude Design에 수정 요청 | 사용자 결정, 실물 납품서도 블록마다 다르다 |
+| 8 | S5 납품서 날짜 — 파일 하나에 하나 (목업 가정) | **버린다** — 교수님 블록마다 날짜 (SPEC R-DN-7). 수정본 반영 완료 | 사용자 결정, 실물 납품서도 블록마다 다르다 |
 | 9 | S5 파일 이름 `<상호> 납품서 (YYYY-MM-DD).xls` (목업 가정) | **채택** — SPEC R-DN-8 | |
 | 10 | S7 거래처 이름 3종 (목업 가정) | **채택** — SPEC 4.5 | 사용자 결정, 실데이터에 3종이 다 있다 |
 | 11 | S8 「다시 이관」 = 원본으로 교체 (목업 가정) | **채택** — SPEC R-IM-6 | 이관은 한 번 하는 작업이다 |
@@ -66,7 +66,7 @@ Claude Design의 규격 변경 제안 4건을 **모두 채택**한다. 2차 수�
 | D1 | 채택 규격 정비 — `sagelm-ui` 규칙 갱신 + `SageDefine.h` 상수 + 표 정렬·경계선·탭 숨김 + 고정폭 숫자 파생 서체 | 샘플 업무 화면 캡처에서 정렬·경계선이 B안과 같고, 동작은 그대로 (verify 통과) | 대기 |
 | D2 | S1 적용 | 기능 Step 3과 함께 — 그 Step의 verify | 대기 · D1 먼저 |
 | D3 | S6 적용 | 기능 Step 7과 함께 | 대기 · D1 먼저 |
-| D4 | S2~S5 · S7 · S8 적용 | 각 기능 Step과 함께 | 디자인 받음 (S5 수정 대기) · D1 먼저 |
+| D4 | S2~S5 · S7 · S8 적용 | 각 기능 Step과 함께 | 디자인 받음 · D1 먼저 |
 
 ### Step 간 의존
 
