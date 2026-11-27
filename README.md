@@ -1,10 +1,13 @@
 # SageLM
 
-SageLM는 반복되는 사무 업무(엑셀 데이터 확인, 문서 생성, 파일 검수 등)를 한 화면에서 처리하는 Windows MFC 기반 업무 자동화 프로그램의 **베이스 코드**입니다.
+SageLM은 **주식회사 랩마스터**(연구실 시약·소모품 납품)의 주문 원장을 SQLite로 관리하고, 거래명세서·납품서를 규칙대로 자동 작성하는 Windows MFC 프로그램입니다.
 
-의뢰가 들어오면 이 베이스에 **업무 모듈을 하나씩 추가**하는 방식으로 씁니다. 화면 골격(사이드바 · 헤더 · 탭 · 결과 표 · 실행 기록), 커스텀 컨트롤 세트, 로그인/권한, SQLite 연결, 워커 스레드 실행 구조는 이미 들어 있습니다.
+- 요구사항: [`docs/SPEC.md`](docs/SPEC.md)
+- 개발 계획: [`docs/decisions/REFACTORING_PLAN.md`](docs/decisions/REFACTORING_PLAN.md)
+- 디자인 요청서 (Claude Design): [`docs/design/DESIGN_BRIEF.md`](docs/design/DESIGN_BRIEF.md)
 
-현재 등록된 업무는 배선 확인용 **샘플 업무** 하나뿐입니다.
+SageSDI 베이스(화면 골격 · 커스텀 컨트롤 · 로그인/권한 · SQLite 연결 · 워커 스레드 실행 구조) 위에 업무 모듈을 더해 만듭니다.
+현재 등록된 업무는 베이스의 배선 확인용 **샘플 업무** 하나뿐입니다.
 
 ## 업무 추가 방법
 
@@ -51,6 +54,10 @@ SageLM/
 
   external/sqlite/                 SQLite 소스
   res/ · resources/                아이콘 · 폰트 등 리소스
+
+SageLM.Tests/                      core·common 단위 테스트 (CppUnitTestFramework)
+scripts/verify.ps1                 검증 루프 — 빌드 · 등록 검사 · 테스트
+docs/                              명세 · 계획 · 디자인 · 부채 · PR 기록
 ```
 
 의존 방향은 `ui → core ← infra` 입니다. `ui`는 `infra`를 직접 부르지 않습니다.
@@ -76,6 +83,12 @@ MSBuild.exe SageLM.slnx /p:Configuration=Debug /p:Platform=x64 /m
 
 빌드 산출물은 `Debug_x64/` 등 구성별 폴더에 생성되며 git에서 제외됩니다.
 
+빌드 + 신규 파일 등록 검사 + 단위 테스트를 한 번에:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\verify.ps1
+```
+
 ## 개발 규칙
 
 프로젝트 규칙은 `.claude/skills/`에 스킬 문서로 들어 있습니다.
@@ -98,8 +111,9 @@ MSBuild.exe SageLM.slnx /p:Configuration=Debug /p:Platform=x64 /m
 
 ## 이력
 
-이 저장소는 SageTaechang 프로젝트에서 복사해 의뢰처 전용 코드를 걷어낸 것입니다.
-제거된 업무 코드와 문서는 커밋 `a259f7e`에서 확인할 수 있습니다.
+이 저장소는 베이스 **SageSDI**(커밋 `2a6c179`)를 복사해 시작했습니다 (2026-11-27).
+SageSDI는 SageTaechang에서 의뢰처 전용 코드를 걷어낸 베이스이며, 제거된 업무 코드(단가·미수금·납품서·견적서)는 SageSDI 저장소 커밋 `a259f7e`에서 확인할 수 있습니다.
+납품서·단가 업무를 만들 때 참고할 수 있습니다.
 
 ## License
 

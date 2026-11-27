@@ -12,42 +12,21 @@ PR을 생성하거나 머지할 때마다 아래 형식으로 기록한다. 형�
 
 ---
 
-## [2026-09-01] refactor/remove-taechang-business-code
-- **목적**: SageTaechang 복사본을 재사용 가능한 베이스로 만들기 위해 의뢰처 전용 업무 코드를 제거
-- **변경 내용**: 단가/미수금 도메인, 워크플로 핸들러 3종, Excel 서비스 3종, 전용 패널·다이얼로그, templates/tools 삭제. 워크플로 실행과 결과 행 변환을 `ISageWorkflowHandler`로 이전. 사이드바 로그인 게이트를 핸들러 속성으로 전환. `SageDefine.h` 미참조 상수 492개 제거
-- **결과**: merged (develop, 2026-09-01)
+> 2026-11-27 이전 기록은 베이스 저장소 **SageSDI**의 이력이다 (SageSDI `docs/decisions/PR_LOG.md`, 커밋 `2a6c179` 기준).
+> SageLM은 그 시점의 SageSDI를 복사해 시작했다 (SageLM 커밋 `2d745c1`).
 
-## [2026-09-01] feat/sample-workflow
-- **목적**: 워크플로 추가 경로가 실제로 동작하는지 확인할 최소 사례 확보
-- **변경 내용**: `SageSampleWorkflowHandler` 추가, 레지스트리 등록 1곳 + 사이드바 항목 1개로 배선 확인
-- **결과**: merged (develop, 2026-09-01)
+## [2026-11-27] main 직접 커밋 — init
+- **목적**: SageSDI 베이스로 SageLM 저장소 초기화
+- **변경 내용**: SageSDI 소스·문서·프로젝트 스킬 복사, `SageSDI` → `SageLM` 일괄 명칭 변경. 저장소 초기화라 `develop`이 없어 `main`에 직접 커밋했다 (사용자 지시)
+- **결과**: pushed (main, `2d745c1`)
 
-## [2026-09-01] refactor/rename-project-to-sagelm
-- **목적**: 프로젝트 정체성을 SageLM로 변경
-- **변경 내용**: 폴더·솔루션·vcxproj·rc·아이콘 파일명, `CSageLMApp/Doc/View` 클래스명, 리소스 문자열, 창 제목, 앱 타이틀
-- **결과**: merged (develop, 2026-09-01)
+## [2026-11-27] docs/labmaster-spec
+- **목적**: 랩마스터 업무 요구사항·디자인 의뢰·개발 계획 확정
+- **변경 내용**: `docs/SPEC.md` 기능 명세(F1~F10, 미결 Q-1~Q-12), `docs/design/DESIGN_BRIEF.md` Claude Design 의뢰 프롬프트, 개발 계획 Step 0~9, README·DEBT_LOG·PR_LOG·RELEASE_NOTES를 SageLM 기준으로 재작성
+- **결과**: pending
 
-## [2026-09-01] chore/gitignore-cleanup
-- **목적**: 스킬 공유와 잔재 제거
-- **변경 내용**: `.claude/` 전체 무시 해제(로컬 설정만 무시), SageNexus 잔재 규칙 제거, keep 규칙 활성화
-- **결과**: merged (develop, 2026-09-01)
-
-## [2026-09-01] chore/rename-skills-to-sagelm
-- **목적**: 프로젝트 스킬을 베이스 기준으로 정렬
-- **변경 내용**: `sagetaechang-plan/ui` → `sagelm-plan/ui`, 삭제된 폴더·패널·상수를 가리키던 설명 수정, 의뢰처 업무 용어를 일반 용어로 교체
-- **결과**: merged (develop, 2026-09-01)
-
-## [2026-09-01] docs/reset-base-docs
-- **목적**: 의뢰처 진행 기록을 걷어내고 베이스 문서 골격 마련
-- **변경 내용**: DEBT_LOG·PR_LOG·RELEASE_NOTES·REFACTORING_PLAN 재작성, DESIGN_PLAN·UI_PROGRESS·디자인 목업 삭제, README 재작성
-- **결과**: merged (develop, 2026-09-01)
-
-## [2026-09-01] chore/neutralize-default-admin-password
-- **목적**: 기본 관리자 비밀번호에서 의뢰처 이름 제거
-- **변경 내용**: `SAGE_DEFAULT_ADMIN_PW`를 중립 문자열로 교체. 비밀번호가 소스에 박혀 있는 구조는 DEBT_LOG에 위험도 높음으로 기록
-- **결과**: merged (develop, 2026-09-01)
-
-## [2026-09-01] 릴리스 v1.0
-- **목적**: 베이스 정비 결과를 main에 반영
-- **변경 내용**: `develop -> main` 릴리스 머지, `v1.0` 태그
-- **결과**: merged (main, 2026-09-01)
+## [2026-11-27] chore/dev-harness
+- **목적**: 명세 → 계획 → 코드 → 테스트 → 검증 → 리뷰 → 기록 개발 루프를 실행 가능하게
+- **변경 내용**: `SageLM.Tests` 단위 테스트 프로젝트(CppUnitTestFramework), `scripts/verify.ps1`(빌드·등록 검사·테스트), CLAUDE.md 개발 루프·앱 실행 절, 스킬 6종 보완, 공유 `.claude/settings.json`
+- **결과**: pending
+- **비고**: 두 브랜치가 PR_LOG 같은 자리에 항목을 더하면 머지 충돌이 나므로 이 항목은 `docs/labmaster-spec`에 함께 넣었다
