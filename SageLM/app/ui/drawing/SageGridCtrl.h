@@ -1,0 +1,144 @@
+#pragma once
+
+#include "pch.h"
+#include "app/common/SageGridLayout.h"
+#include "app/common/SageGridSelection.h"
+
+enum SageGridCellStyle
+{
+    SAGE_GRID_CELL_TEXT,
+    SAGE_GRID_CELL_EMPTY_MARK,
+    SAGE_GRID_CELL_CHECK_MARK,
+    SAGE_GRID_CELL_BADGE
+};
+
+struct SageGridCell
+{
+    SageGridCell() {
+        nStyle = SAGE_GRID_CELL_TEXT;
+        nBadge = 0;
+    }
+
+    CString strText;
+    SageGridCellStyle nStyle;
+    int nBadge;
+};
+
+struct SageGridColumnSpec
+{
+    SageGridColumnSpec() {
+        pszLetter = L"";
+        pszLabel = L"";
+        nWidth = 0;
+        nAlign = DT_LEFT;
+        nGroup = SAGE_GRID_NO_GROUP;
+        bSelectionCheck = FALSE;
+    }
+
+    LPCWSTR pszLetter;
+    LPCWSTR pszLabel;
+    int nWidth;
+    UINT nAlign;
+    int nGroup;
+    BOOL bSelectionCheck;
+};
+
+struct SageGridBadgeStyle
+{
+    SageGridBadgeStyle() {
+        clrBackground = CLR_NONE;
+        clrBorder = CLR_NONE;
+        clrText = CLR_NONE;
+    }
+
+    COLORREF clrBackground;
+    COLORREF clrBorder;
+    COLORREF clrText;
+};
+
+class ISageGridDataSource
+{
+public:
+    virtual ~ISageGridDataSource() {}
+
+    virtual BOOL FindCell(int nRow, int nColumn, SageGridCell& cell) const = 0;
+};
+
+class CSageGridCtrl : public CWnd
+{
+public:
+    CSageGridCtrl();
+
+public:
+    BOOL Create(CWnd* pParent, UINT nId);
+    void SetDataSource(const ISageGridDataSource* pDataSource);
+    void SetColumns(const std::vector<SageGridColumnSpec>& arrColumns,
+                    const std::vector<CString>& arrGroupLabels, int nFrozenCount);
+    void SetBadgeStyle(int nBadge, const SageGridBadgeStyle& style);
+    void SetGroupVisible(int nGroup, BOOL bVisible);
+    void SetRowCount(int nRowCount);
+    void SetSortState(int nColumn, BOOL bAscending);
+    void InvalidateRows(int nFirstRow, int nLastRow);
+    void ClearSelection();
+
+    int GetRowCount() const;
+    const SageGridSelection& GetSelection() const;
+    SageGridRowRange GetVisibleRows() const;
+
+protected:
+    afx_msg BOOL OnEraseBkgnd(CDC* pDC);
+    afx_msg void OnPaint();
+    afx_msg void OnSize(UINT nType, int cx, int cy);
+    afx_msg void OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
+    afx_msg void OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
+    afx_msg BOOL OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);
+    afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
+    afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
+    afx_msg UINT OnGetDlgCode();
+    DECLARE_MESSAGE_MAP()
+
+private:
+    int  GetHeaderBottom() const;
+    CRect GetBodyRect() const;
+    int  GetScrollViewLeft() const;
+    int  GetVisibleRowCount() const;
+    void LayoutScrollBars();
+    void UpdateScrollBars();
+    void ScrollToTopRow(int nTopRow);
+    void ScrollHorizontally(int nOffset);
+    void EnsureRowVisible(int nRow);
+    void MoveFocusRow(int nRow, BOOL bExtend);
+    void NotifyParent(UINT nMessage, WPARAM wParam, LPARAM lParam);
+    void NotifyVisibleRowsIfChanged();
+    int  FindSelectionCheckColumn() const;
+
+    void DrawGroupRow(CDC& dc);
+    void DrawGroupLabel(CDC& dc, int nGroup, int nLeft, int nRight);
+    void DrawHeaderRow(CDC& dc);
+    void DrawHeaderCell(CDC& dc, int nColumn, const CRect& rectCell);
+    void DrawSortArrow(CDC& dc, int nX, int nCenterY, BOOL bAscending);
+    void DrawBody(CDC& dc);
+    void DrawRow(CDC& dc, int nRow, const CRect& rectRow);
+    void DrawCell(CDC& dc, int nRow, int nColumn, const CRect& rectCell);
+    void DrawBadge(CDC& dc, const SageGridCell& cell, const CRect& rectCell, UINT nAlign);
+    void DrawCheckMark(CDC& dc, const CRect& rectCell);
+    void DrawFrozenBorder(CDC& dc, const CRect& rectBody);
+    BOOL FindColumnRect(int nColumn, int nTop, int nBottom, CRect& rectColumn) const;
+
+private:
+    const ISageGridDataSource* m_pDataSource;
+    std::vector<SageGridColumnSpec> m_arrColumns;
+    std::vector<CString> m_arrGroupLabels;
+    std::vector<SageGridBadgeStyle> m_arrBadgeStyles;
+    SageGridLayout m_layout;
+    SageGridSelection m_selection;
+    CScrollBar m_wndVScroll;
+    CScrollBar m_wndHScroll;
+    int m_nRowCount;
+    int m_nTopRow;
+    int m_nScrollOffset;
+    int m_nFocusRow;
+    int m_nSortColumn;
+    BOOL m_bSortAscending;
+    SageGridRowRange m_lastNotifiedRows;
+};

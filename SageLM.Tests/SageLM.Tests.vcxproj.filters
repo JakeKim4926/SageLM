@@ -21,6 +21,18 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="common\SageGridSelectionTests.cpp">
+      <Filter>테스트\common</Filter>
+    </ClCompile>
+    <ClCompile Include="common\SageGridLayoutTests.cpp">
+      <Filter>테스트\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\common\SageGridSelection.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\common\SageGridLayout.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="..\SageLM\app\common\SageNumberFormat.cpp">
       <Filter>테스트 대상</Filter>
     </ClCompile>

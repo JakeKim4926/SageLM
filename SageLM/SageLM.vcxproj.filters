@@ -135,6 +135,15 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\drawing\SageGridCtrl.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\common\SageGridSelection.cpp">
+      <Filter>소스 파일\app\common</Filter>
+    </ClCompile>
+    <ClCompile Include="app\common\SageGridLayout.cpp">
+      <Filter>소스 파일\app\common</Filter>
+    </ClCompile>
     <ClCompile Include="external\sqlite\sqlite3.c">
       <Filter>소스 파일\external\sqlite</Filter>
     </ClCompile>
@@ -341,6 +350,15 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\drawing\SageGridCtrl.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\common\SageGridSelection.h">
+      <Filter>헤더 파일\app\common</Filter>
+    </ClInclude>
+    <ClInclude Include="app\common\SageGridLayout.h">
+      <Filter>헤더 파일\app\common</Filter>
+    </ClInclude>
     <ClInclude Include="external\sqlite\sqlite3.h">
       <Filter>헤더 파일\external\sqlite</Filter>
     </ClInclude>

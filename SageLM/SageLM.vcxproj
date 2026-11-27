@@ -219,6 +219,9 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\drawing\SageGridCtrl.h" />
+    <ClInclude Include="app\common\SageGridSelection.h" />
+    <ClInclude Include="app\common\SageGridLayout.h" />
     <ClInclude Include="external\sqlite\sqlite3.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="app\ui\frame\MainFrm.h" />
@@ -309,6 +312,9 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageGridCtrl.cpp" />
+    <ClCompile Include="app\common\SageGridSelection.cpp" />
+    <ClCompile Include="app\common\SageGridLayout.cpp" />
     <ClCompile Include="app\ui\frame\MainFrm.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>

@@ -13,6 +13,7 @@ CFont g_fontCaption;
 CFont g_fontSummary;
 CFont g_fontList;
 CFont g_fontListSemiBold;
+CFont g_fontCaptionBold;
 CFont g_fontListBold;
 CFont g_fontLogo;
 
@@ -69,6 +70,7 @@ void Create() {
 	g_fontListSemiBold.CreatePointFont(SAGE_LIST_FONT_POINT_SIZE, SAGE_NUMERIC_SEMIBOLD_FONT_FACE);
 	g_fontLogo.CreatePointFont(SAGE_TITLE_FONT_POINT_SIZE, SAGE_LOGO_FONT_FACE);
 	CreateBoldVariant(g_fontList, g_fontListBold);
+	CreateBoldVariant(g_fontCaption, g_fontCaptionBold);
 
 	for (int i = 0; i < SAGE_BG_COUNT; ++i)
 		g_brushes[i].CreateSolidBrush(g_backgroundColors[i]);
@@ -84,6 +86,7 @@ void Destroy() {
 	g_fontSummary.DeleteObject();
 	g_fontList.DeleteObject();
 	g_fontListSemiBold.DeleteObject();
+	g_fontCaptionBold.DeleteObject();
 	g_fontListBold.DeleteObject();
 	g_fontLogo.DeleteObject();
 
@@ -98,6 +101,7 @@ CFont* GetFont(SageFontRole nRole) {
 		case SAGE_FONT_TITLE:   return &g_fontTitle;
 		case SAGE_FONT_HEADER:  return &g_fontHeader;
 		case SAGE_FONT_CAPTION:       return &g_fontCaption;
+		case SAGE_FONT_CAPTION_BOLD:  return &g_fontCaptionBold;
 		case SAGE_FONT_SUMMARY:       return &g_fontSummary;
 		case SAGE_FONT_LIST:          return &g_fontList;
 		case SAGE_FONT_LIST_SEMIBOLD: return &g_fontListSemiBold;
