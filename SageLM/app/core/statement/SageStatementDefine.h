@@ -1,13 +1,8 @@
 #pragma once
 
-using SageMoney = LONGLONG;
+#include "SageDefine.h"
 
-constexpr SageMoney SAGE_MONEY_UNITS_PER_WON = 100;
 constexpr SageMoney SAGE_PERCENT_BASE = 100;
-
-constexpr SageMoney WonToMoney(LONGLONG nWon) {
-    return nWon * SAGE_MONEY_UNITS_PER_WON;
-}
 
 constexpr SageMoney SAGE_STATEMENT_TAX_PERCENT = 10;
 constexpr SageMoney SAGE_STATEMENT_TOTAL_LIMIT = WonToMoney(3000000);

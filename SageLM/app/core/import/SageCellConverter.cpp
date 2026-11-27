@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "app/core/import/SageCellConverter.h"
 #include "app/core/import/SageImportDefine.h"
+#include "SageDefine.h"
 #include <chrono>
 
 namespace {
@@ -97,9 +98,9 @@ BOOL ParseWholeNumber(const CString& strText, __int64& nWhole) {
     BOOL bExact = FALSE;
     if (!SageCellConverter::ParseDecimalToCents(strText, nCents, bExact))
         return FALSE;
-    if (!bExact || nCents % SAGE_MONEY_SCALE != 0)
+    if (!bExact || nCents % SAGE_MONEY_UNITS_PER_WON != 0)
         return FALSE;
-    nWhole = nCents / SAGE_MONEY_SCALE;
+    nWhole = nCents / SAGE_MONEY_UNITS_PER_WON;
     return TRUE;
 }
 

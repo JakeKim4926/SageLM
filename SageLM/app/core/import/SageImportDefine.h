@@ -87,8 +87,6 @@ constexpr LPCWSTR SAGE_IMPORT_TRIM_CHARS = L" \t\r\n\x00A0";
 constexpr LPCWSTR SAGE_IMPORT_ZERO_TEXT = L"0";
 constexpr LPCWSTR SAGE_PRICE_EXCLUDED_ITEM_NAME = L"선수금";
 
-constexpr int SAGE_MONEY_SCALE = 100;
-constexpr int SAGE_MONEY_FRACTION_DIGITS = 2;
 constexpr int SAGE_DECIMAL_MAX_DIGITS = 18;
 constexpr int SAGE_DECIMAL_MAX_EXPONENT = 400;
 constexpr int SAGE_DECIMAL_BASE = 10;

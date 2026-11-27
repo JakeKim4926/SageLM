@@ -438,3 +438,10 @@ constexpr int     SAGE_THOUSAND_SEPARATOR_STEP    = 3;
 
 constexpr int SAGE_CO_COMPANY_EDIT_MIN_WIDTH = 80;
 
+using SageMoney = LONGLONG;
+constexpr SageMoney SAGE_MONEY_UNITS_PER_WON = 100;
+constexpr int SAGE_MONEY_FRACTION_DIGITS = 2;
+
+constexpr SageMoney WonToMoney(LONGLONG nWon) {
+    return nWon * SAGE_MONEY_UNITS_PER_WON;
+}

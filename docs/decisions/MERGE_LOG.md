@@ -63,3 +63,8 @@
 - **목적**: 개발 계획 Step 2 — 거래명세서 분할 엔진을 `core`에서 먼저 만들고 테스트로 고정 (R-TS-4~9·14, R-CA-1~3)
 - **변경 내용**: `app/core/statement/` 신설 — 규칙 검사기(엔진·화면 편집 공용), 비트셋 조합 탐색 분할 엔진, 세액 계산 유일 지점. 9월 거래명세서 6장 33줄 픽스처와 경계값·최악 시간 테스트 22개. 계획 Step 2 완료, DEBT_LOG 3건 추가
 - **검증**: verify 통과 (단위 테스트 26, Step 1 머지 후 develop에서 64). 9월 33줄 → 6장 전부 300만 미만·중복 0, Debug 3ms 이하. 최악 100줄·60장 5.8초(장당 약 100ms)
+
+## [2026-11-27] refactor/money-unit-constant
+- **목적**: Step 1·2가 따로 정의한 0.01원 금액 단위 상수(100)를 하나로
+- **변경 내용**: `SageMoney`·`SAGE_MONEY_UNITS_PER_WON`·`SAGE_MONEY_FRACTION_DIGITS`·`WonToMoney`를 `SageDefine.h`로 이동, `SAGE_MONEY_SCALE` 폐기. Step 1 DTO의 `__int64` 금액 필드는 그대로 둠 (같은 타입, 범위 밖)
+- **검증**: verify 통과 (단위 테스트 64, 동작 변화 없음)
