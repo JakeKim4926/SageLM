@@ -33,3 +33,8 @@
 - **목적**: develop 머지 절차가 권한 확인 없이 돌도록 (사용자 승인)
 - **변경 내용**: `.claude/settings.json`에 머지 절차의 git 명령 8종 허용 — checkout · add · commit · merge --squash · reset --merge · pull/push origin develop · branch -D
 - **검증**: verify 통과 (단위 테스트 4)
+
+## [2026-11-27] refactor/remove-login
+- **목적**: 로그인 기능 제거 (사용자 결정 — 사용 PC 1대)
+- **변경 내용**: 로그인·비밀번호 변경 다이얼로그, `core/auth`, `SageUserRepository`, 사용자 테이블·admin 생성·첫 실행 비밀번호 팝업, `RequiresLogin`, 헤더 로그인 버튼, 사이드바 「기타 > 비밀번호 변경」 삭제. 관련 문서 정리
+- **검증**: verify 통과 (단위 테스트 4). DB를 지운 첫 실행에서 팝업 없이 업무 화면이 뜨는 것을 캡처로 확인

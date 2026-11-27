@@ -55,7 +55,6 @@ protected:
     afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
     afx_msg void OnWorkflowChanged();
     afx_msg LRESULT OnSidebarWorkflow(WPARAM wParam, LPARAM lParam);
-    afx_msg LRESULT OnSidebarAction(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceTabChanged(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceStatus(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceStateChanged(WPARAM wParam, LPARAM lParam);

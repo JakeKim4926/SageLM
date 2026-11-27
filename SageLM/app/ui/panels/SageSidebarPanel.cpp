@@ -1,10 +1,6 @@
 ﻿#include "pch.h"
 #include "app/ui/panels/SageSidebarPanel.h"
 #include "app/ui/drawing/SageUiResources.h"
-#include "app/ui/dialogs/SageMessageBoxDlg.h"
-#include "app/core/auth/SageAuthSession.h"
-#include "app/core/workflow/ISageWorkflowHandler.h"
-#include "app/core/workflow/SageWorkflowRegistry.h"
 #include "SageDefine.h"
 #include <uxtheme.h>
 
@@ -56,13 +52,7 @@ void SageSidebarPanel::BuildTree() {
 	HTREEITEM hSampleWorkflow = m_wndTree.InsertItem(SAGE_UI_SAMPLE_NAME, hSample, TVI_LAST);
 	m_wndTree.SetItemData(hSampleWorkflow, SAGE_WORKFLOW_SAMPLE);
 
-	HTREEITEM hEtc = m_wndTree.InsertItem(SAGE_UI_SIDEBAR_GROUP_ETC, TVI_ROOT, TVI_LAST);
-	m_wndTree.SetItemData(hEtc, SAGE_SIDEBAR_ACTION_NONE);
-	HTREEITEM hChangePassword = m_wndTree.InsertItem(SAGE_UI_CHANGE_PW_MENU, hEtc, TVI_LAST);
-	m_wndTree.SetItemData(hChangePassword, SAGE_SIDEBAR_ACTION_CHANGE_PASSWORD);
-
 	m_wndTree.Expand(hSample, TVE_EXPAND);
-	m_wndTree.Expand(hEtc, TVE_EXPAND);
 
 	m_hLastWorkflowItem = hSampleWorkflow;
 	m_wndTree.SelectItem(hSampleWorkflow);
@@ -111,20 +101,6 @@ BOOL SageSidebarPanel::OnEraseBkgnd(CDC* pDC) {
 	return TRUE;
 }
 
-BOOL SageSidebarPanel::IsLoginRequired(DWORD_PTR nItemData) const {
-	if (nItemData == SAGE_SIDEBAR_ACTION_CHANGE_PASSWORD)
-		return TRUE;
-	ISageWorkflowHandler* pHandler = SageWorkflowRegistry::FindHandler(static_cast<int>(nItemData));
-	if (pHandler == NULL)
-		return FALSE;
-	return pHandler->RequiresLogin();
-}
-
-void SageSidebarPanel::RestoreLastSelection() {
-	if (m_hLastWorkflowItem != NULL)
-		m_wndTree.SelectItem(m_hLastWorkflowItem);
-}
-
 void SageSidebarPanel::NotifyParent(UINT nMessage, WPARAM wParam) {
 	CWnd* pParent = GetParent();
 	if (pParent == NULL || !::IsWindow(pParent->GetSafeHwnd()))
@@ -143,18 +119,6 @@ void SageSidebarPanel::OnSelectionChanged(NMHDR* pNMHDR, LRESULT* pResult) {
 	DWORD_PTR nItemData = m_wndTree.GetItemData(hItem);
 	if (nItemData == SAGE_SIDEBAR_ACTION_NONE)
 		return;
-
-	if (IsLoginRequired(nItemData) && !sageAuth.IsLoggedIn()) {
-		ShowSageMessageBox(SAGE_UI_LOGIN_REQUIRED, MB_ICONWARNING);
-		RestoreLastSelection();
-		return;
-	}
-
-	if (nItemData == SAGE_SIDEBAR_ACTION_CHANGE_PASSWORD) {
-		NotifyParent(WM_SAGE_SIDEBAR_ACTION, nItemData);
-		RestoreLastSelection();
-		return;
-	}
 
 	int nWorkflowType = static_cast<int>(nItemData);
 	m_hLastWorkflowItem = hItem;

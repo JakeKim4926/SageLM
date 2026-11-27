@@ -258,12 +258,6 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\ui\drawing\SageSidebarTree.h" />
     <ClInclude Include="app\infra\db\SqlContext.h" />
     <ClInclude Include="app\infra\db\SqlInitializer.h" />
-    <ClInclude Include="app\core\auth\SageUserDto.h" />
-    <ClInclude Include="app\infra\db\SageUserRepository.h" />
-    <ClInclude Include="app\core\auth\SageUserService.h" />
-    <ClInclude Include="app\core\auth\SageAuthSession.h" />
-    <ClInclude Include="app\ui\dialogs\SageLoginDlg.h" />
-    <ClInclude Include="app\ui\dialogs\SagePasswordChangeDlg.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="SageDefine.h" />
     <ClInclude Include="app\common\SageNumberFormat.h" />
@@ -354,11 +348,6 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClCompile Include="app\core\workflow\handlers\SageSampleWorkflowHandler.cpp" />
     <ClCompile Include="app\infra\db\SqlContext.cpp" />
     <ClCompile Include="app\infra\db\SqlInitializer.cpp" />
-    <ClCompile Include="app\infra\db\SageUserRepository.cpp" />
-    <ClCompile Include="app\core\auth\SageUserService.cpp" />
-    <ClCompile Include="app\core\auth\SageAuthSession.cpp" />
-    <ClCompile Include="app\ui\dialogs\SageLoginDlg.cpp" />
-    <ClCompile Include="app\ui\dialogs\SagePasswordChangeDlg.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SageLM.rc" />

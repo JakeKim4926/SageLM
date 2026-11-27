@@ -110,7 +110,7 @@ void SageMessageBoxDlg::ApplyStyle() {
 }
 
 void SageMessageBoxDlg::MoveButton(CSageButton& button, int nLeft, int nTop, BOOL bFocusRing) {
-	int nWidth = SAGE_LOGIN_DLG_BTN_WIDTH;
+	int nWidth = SAGE_DIALOG_BTN_WIDTH;
 	int nHeight = SAGE_BUTTON_HEIGHT;
 	if (!bFocusRing) {
 		button.MoveWindow(nLeft, nTop, nWidth, nHeight);
@@ -127,7 +127,7 @@ void SageMessageBoxDlg::MoveButton(CSageButton& button, int nLeft, int nTop, BOO
 int SageMessageBoxDlg::LayoutControls() {
 	int nM = SAGE_MARGIN;
 	int nGap = SAGE_ROW_GAP;
-	int nBtnW = SAGE_LOGIN_DLG_BTN_WIDTH;
+	int nBtnW = SAGE_DIALOG_BTN_WIDTH;
 	int nBtnH = SAGE_BUTTON_HEIGHT;
 	int nClientW = SAGE_MSGBOX_WIDTH;
 	int nBodyW = nClientW - nM * 2;

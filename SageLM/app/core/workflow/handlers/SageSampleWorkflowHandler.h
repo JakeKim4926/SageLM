@@ -37,8 +37,6 @@ public:
 
     virtual BOOL ValidateSelectedRows(int nSelectedCount, BOOL bHasSelectedRowNums, CString& strError) const;
 
-    virtual BOOL RequiresLogin() const;
-
     virtual LPCWSTR GetRequestId(int nTaskType) const;
     virtual CString RunTask(int nTaskType, const CString& strPayloadJson) const;
     virtual BOOL BuildResultRows(

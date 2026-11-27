@@ -10,7 +10,6 @@ constexpr UINT WM_SAGE_WORKSPACE_STATUS = WM_APP + 107;
 constexpr UINT WM_SAGE_WORKSPACE_STATE_CHANGED = WM_APP + 108;
 constexpr UINT WM_SAGE_OPEN_OUTPUT_FOLDER = WM_APP + 109;
 constexpr UINT WM_SAGE_SIDEBAR_WORKFLOW = WM_APP + 110;
-constexpr UINT WM_SAGE_SIDEBAR_ACTION = WM_APP + 111;
 constexpr UINT WM_SAGE_COPYGLOBALDATA = 0x0049;
 constexpr UINT SAGE_KEY_SELECT_ALL = 'A';
 constexpr UINT ID_SAGE_INPUT_EDIT = 41001;
@@ -33,7 +32,6 @@ constexpr UINT ID_SAGE_DETAIL_EMPTY = 41020;
 constexpr UINT ID_SAGE_DETAIL_FILTER = 41094;
 constexpr UINT ID_SAGE_SIDEBAR_PANEL = 41096;
 constexpr UINT ID_SAGE_HEADER_PANEL = 41097;
-constexpr UINT ID_SAGE_ROLE_BADGE = 41098;
 constexpr UINT ID_SAGE_SUMMARY_BADGE = 41099;
 constexpr UINT ID_SAGE_RESULT_RESET_BTN = 41024;
 constexpr UINT ID_SAGE_INPUT_RESET_BTN = 41025;
@@ -41,7 +39,6 @@ constexpr UINT ID_SAGE_RESULT_FILTER_CRITERIA = 41027;
 constexpr UINT ID_SAGE_RESULT_FILTER_BOX = 41028;
 
 constexpr DWORD_PTR SAGE_SIDEBAR_ACTION_NONE = 0;
-constexpr DWORD_PTR SAGE_SIDEBAR_ACTION_CHANGE_PASSWORD = 10001;
 constexpr DWORD SAGE_PROCESS_TIMEOUT_MS = 600000;
 
 constexpr int SAGE_MARGIN = 16;
@@ -407,74 +404,8 @@ constexpr LPCWSTR SAGE_UI_HISTORY_FILTER_EMPTY_TITLE = L"조건에 맞는 기록
 constexpr LPCWSTR SAGE_UI_HISTORY_FILTER_EMPTY_DESC = L"다른 항목을 선택해 보세요";
 constexpr LPCWSTR SAGE_REQUEST_UNKNOWN = L"mfc-unknown";
 
-constexpr UINT ID_SAGE_LOGIN_BTN = 41021;
-constexpr UINT ID_SAGE_LOGOUT_BTN = 41022;
-constexpr UINT ID_SAGE_USER_LABEL = 41023;
-constexpr UINT ID_SAGE_LOGIN_ID_EDIT = 41100;
-constexpr UINT ID_SAGE_LOGIN_PW_EDIT = 41101;
-constexpr UINT ID_SAGE_PW_CURRENT_EDIT = 41102;
-constexpr UINT ID_SAGE_PW_NEW_EDIT = 41103;
-constexpr UINT ID_SAGE_PW_CONFIRM_EDIT = 41104;
-
-constexpr int SAGE_LOGIN_BTN_WIDTH = 68;
-constexpr int SAGE_USER_LABEL_WIDTH = 150;
-constexpr int SAGE_LOGIN_DLG_WIDTH = 320;
-constexpr int SAGE_PASSWORD_DLG_WIDTH = 360;
-constexpr int SAGE_LOGIN_DLG_LABEL_WIDTH = 64;
-constexpr int SAGE_PASSWORD_DLG_LABEL_WIDTH = 96;
-constexpr int SAGE_LOGIN_DLG_BTN_WIDTH = 96;
-constexpr int SAGE_LOGIN_DLG_TEMPLATE_CX = 180;
-constexpr int SAGE_LOGIN_DLG_TEMPLATE_CY = 90;
-constexpr WORD SAGE_LOGIN_DLG_FONT_PT = 10;
-
-constexpr int SAGE_USER_LOGIN_ID_MIN_LEN = 2;
-constexpr int SAGE_USER_LOGIN_ID_MAX_LEN = 30;
-constexpr int SAGE_USER_PW_MIN_LEN = 4;
-constexpr int SAGE_USER_PW_MAX_LEN = 15;
-
-constexpr LPCWSTR SAGE_UI_LOGIN_BTN = L"로그인";
-constexpr LPCWSTR SAGE_UI_LOGOUT_BTN = L"로그아웃";
-constexpr LPCWSTR SAGE_UI_LOGIN_DLG_TITLE = L"로그인";
-constexpr LPCWSTR SAGE_UI_LOGIN_ID_LABEL = L"아이디";
-constexpr LPCWSTR SAGE_UI_LOGIN_PW_LABEL = L"비밀번호";
-constexpr LPCWSTR SAGE_UI_LOGIN_OK = L"로그인";
-constexpr LPCWSTR SAGE_UI_LOGIN_CANCEL = L"취소";
-constexpr LPCWSTR SAGE_UI_ROLE_ADMIN = L"관리자";
-constexpr LPCWSTR SAGE_UI_ROLE_USER = L"사용자";
-constexpr LPCWSTR SAGE_UI_LOGIN_FAILED = L"아이디 또는 비밀번호가 올바르지 않습니다.";
-constexpr LPCWSTR SAGE_UI_LOGIN_EMPTY_ID = L"아이디를 입력하세요.";
-constexpr LPCWSTR SAGE_UI_LOGIN_EMPTY_PW = L"비밀번호를 입력하세요.";
-constexpr LPCWSTR SAGE_UI_LOGIN_REQUIRED = L"로그인 상태에서만 사용가능합니다.";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_TITLE = L"비밀번호 변경";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_CURRENT = L"현재 비밀번호";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_NEW = L"새 비밀번호";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_CONFIRM = L"새 비밀번호 확인";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_HINT = L"영문 · 숫자 4~15자";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_OK = L"변경";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_CANCEL = L"취소";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_EMPTY_CURRENT = L"현재 비밀번호를 입력하세요.";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_EMPTY_NEW = L"변경할 비밀번호를 입력하세요.";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_EMPTY_CONFIRM = L"변경할 비밀번호 확인을 입력하세요.";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_TOO_SHORT = L"비밀번호는 4자 이상이어야 합니다.";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_TOO_LONG = L"비밀번호는 15자 이하이어야 합니다.";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_INVALID_CHAR = L"비밀번호는 영문과 숫자만 사용할 수 있습니다.";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_MISMATCH = L"변경할 비밀번호가 서로 다릅니다.";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_CURRENT_INVALID = L"현재 비밀번호가 올바르지 않습니다.";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_COMPLETED = L"비밀번호가 변경되었습니다.";
-
-constexpr LPCWSTR SAGE_UI_INITIAL_ADMIN_PW_FORMAT =
-    L"관리자 계정을 새로 만들었습니다.\n\n아이디: %s\n초기 비밀번호: %s\n\n"
-    L"이 비밀번호는 지금 한 번만 표시됩니다. 적어 두고 첫 로그인에서 변경하세요.";
-constexpr LPCWSTR SAGE_UI_MUST_CHANGE_PW_REQUIRED = L"초기 비밀번호를 변경해야 로그인할 수 있습니다.";
-constexpr LPCWSTR SAGE_UI_INITIAL_PW_GENERATE_FAILED = L"초기 비밀번호를 생성할 수 없습니다.";
-constexpr LPCWSTR SAGE_UI_MUST_CHANGE_PW_CANCELED = L"비밀번호를 변경하지 않아 로그인을 취소했습니다.";
-
-constexpr LPCWSTR SAGE_DEFAULT_ADMIN_ID = L"admin";
-constexpr int SAGE_INITIAL_PW_LENGTH = 14;
-constexpr LPCWSTR SAGE_INITIAL_PW_ALPHABET =
-    L"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-constexpr int SAGE_MUST_CHANGE_PW_NONE = 0;
-constexpr int SAGE_MUST_CHANGE_PW_REQUIRED = 1;
+constexpr int SAGE_DIALOG_BTN_WIDTH = 96;
+constexpr WORD SAGE_DIALOG_FONT_PT = 10;
 
 // ── 가격 관리 컨트롤 ID ──────────────────────────────────────────────────────
 constexpr UINT ID_EMPTY_STATE_ACTION      = 41029;
@@ -494,8 +425,6 @@ constexpr UINT ID_SAGE_OPEN_OUTPUT_FOLDER = 41092;
 
 // ── 사이드바 UI 문자열 ───────────────────────────────────────────────────────
 constexpr LPCWSTR SAGE_UI_SIDEBAR_GROUP_SAMPLE = L"샘플";
-constexpr LPCWSTR SAGE_UI_SIDEBAR_GROUP_ETC   = L"기타";
-constexpr LPCWSTR SAGE_UI_CHANGE_PW_MENU      = L"비밀번호 변경";
 
 // ── 부수 계산 화면 문자열 ────────────────────────────────────────────────────
 

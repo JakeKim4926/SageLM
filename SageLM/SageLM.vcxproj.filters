@@ -55,9 +55,6 @@
     <Filter Include="헤더 파일\external\sqlite">
       <UniqueIdentifier>{7fdfde01-7041-4a78-9195-eaec80e5e064}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\app\core\auth">
-      <UniqueIdentifier>{2B4718E1-FD76-5D0E-B42E-6B26D171B8EE}</UniqueIdentifier>
-    </Filter>
     <Filter Include="소스 파일\app\core\workflow">
       <UniqueIdentifier>{5D1E06CB-2208-5E08-A268-1AEFA7D32DDB}</UniqueIdentifier>
     </Filter>
@@ -84,9 +81,6 @@
     </Filter>
     <Filter Include="소스 파일\app\ui\workflow">
       <UniqueIdentifier>{7A4E1C93-2D68-4F05-B1C7-58E93A0D64B2}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\app\core\auth">
-      <UniqueIdentifier>{86DFE7B5-6A90-578E-8A66-C92D758ACE21}</UniqueIdentifier>
     </Filter>
     <Filter Include="헤더 파일\app\core\workflow">
       <UniqueIdentifier>{FA15CEFC-112B-59A2-869E-E417B7FF814B}</UniqueIdentifier>
@@ -288,21 +282,6 @@
     <ClCompile Include="app\infra\db\SqlInitializer.cpp">
       <Filter>소스 파일\app\infra\db</Filter>
     </ClCompile>
-    <ClCompile Include="app\infra\db\SageUserRepository.cpp">
-      <Filter>소스 파일\app\infra\db</Filter>
-    </ClCompile>
-    <ClCompile Include="app\core\auth\SageUserService.cpp">
-      <Filter>소스 파일\app\core\auth</Filter>
-    </ClCompile>
-    <ClCompile Include="app\core\auth\SageAuthSession.cpp">
-      <Filter>소스 파일\app\core\auth</Filter>
-    </ClCompile>
-    <ClCompile Include="app\ui\dialogs\SageLoginDlg.cpp">
-      <Filter>소스 파일\app\ui\dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="app\ui\dialogs\SagePasswordChangeDlg.cpp">
-      <Filter>소스 파일\app\ui\dialogs</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="external\sqlite\sqlite3.h">
@@ -421,24 +400,6 @@
     </ClInclude>
     <ClInclude Include="app\infra\db\SqlInitializer.h">
       <Filter>헤더 파일\app\infra\db</Filter>
-    </ClInclude>
-    <ClInclude Include="app\core\auth\SageUserDto.h">
-      <Filter>헤더 파일\app\core\auth</Filter>
-    </ClInclude>
-    <ClInclude Include="app\infra\db\SageUserRepository.h">
-      <Filter>헤더 파일\app\infra\db</Filter>
-    </ClInclude>
-    <ClInclude Include="app\core\auth\SageUserService.h">
-      <Filter>헤더 파일\app\core\auth</Filter>
-    </ClInclude>
-    <ClInclude Include="app\core\auth\SageAuthSession.h">
-      <Filter>헤더 파일\app\core\auth</Filter>
-    </ClInclude>
-    <ClInclude Include="app\ui\dialogs\SageLoginDlg.h">
-      <Filter>헤더 파일\app\ui\dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="app\ui\dialogs\SagePasswordChangeDlg.h">
-      <Filter>헤더 파일\app\ui\dialogs</Filter>
     </ClInclude>
     <ClInclude Include="targetver.h">
       <Filter>헤더 파일</Filter>

@@ -129,10 +129,6 @@ BOOL SageSampleWorkflowHandler::ValidateSelectedRows(
 	return TRUE;
 }
 
-BOOL SageSampleWorkflowHandler::RequiresLogin() const {
-	return FALSE;
-}
-
 LPCWSTR SageSampleWorkflowHandler::GetRequestId(int nTaskType) const {
 	UNREFERENCED_PARAMETER(nTaskType);
 	return SAGE_REQUEST_SAMPLE_RUN;

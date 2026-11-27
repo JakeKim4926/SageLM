@@ -6,7 +6,7 @@ SageLM은 **주식회사 랩마스터**(연구실 시약·소모품 납품)의 �
 - 개발 계획: [`docs/decisions/REFACTORING_PLAN.md`](docs/decisions/REFACTORING_PLAN.md)
 - 디자인 요청서 (Claude Design): [`docs/design/DESIGN_BRIEF.md`](docs/design/DESIGN_BRIEF.md)
 
-SageSDI 베이스(화면 골격 · 커스텀 컨트롤 · 로그인/권한 · SQLite 연결 · 워커 스레드 실행 구조) 위에 업무 모듈을 더해 만듭니다.
+SageSDI 베이스(화면 골격 · 커스텀 컨트롤 · SQLite 연결 · 워커 스레드 실행 구조) 위에 업무 모듈을 더해 만듭니다.
 현재 등록된 업무는 베이스의 배선 확인용 **샘플 업무** 하나뿐입니다.
 
 ## 업무 추가 방법
@@ -17,7 +17,7 @@ SageSDI 베이스(화면 골격 · 커스텀 컨트롤 · 로그인/권한 · SQ
 2. `app/core/workflow/SageWorkflowRegistry.cpp`의 핸들러 배열에 등록한다
 3. `app/ui/panels/SageSidebarPanel.cpp`의 `BuildTree()`에 트리 항목을 더한다
 
-`SageSampleWorkflowHandler`가 최소 구현 예시입니다. 핸들러가 답하는 것은 화면 라벨, 탭 구성, 결과 컬럼, 입력 정책, 로그인 필요 여부, 실제 작업 실행(`RunTask`)입니다. 화면 코드에 업무 타입 분기를 넣지 않습니다.
+`SageSampleWorkflowHandler`가 최소 구현 예시입니다. 핸들러가 답하는 것은 화면 라벨, 탭 구성, 결과 컬럼, 입력 정책, 실제 작업 실행(`RunTask`)입니다. 화면 코드에 업무 타입 분기를 넣지 않습니다.
 
 신규 파일은 디스크 생성 · `SageLM.vcxproj` 등록 · `SageLM.vcxproj.filters` 등록 **3단계를 모두** 수행해야 합니다.
 
@@ -40,7 +40,6 @@ SageLM/
     core/                          MFC 비의존 — 업무 규칙과 흐름
       workflow/                    핸들러 인터페이스 · 레지스트리 · 결과 변환
         handlers/                  업무별 핸들러 (업무 1종 = 파일 1쌍)
-      auth/                        로그인 세션 · 사용자 서비스
     infra/                         외부 의존 격리
       db/                          SqlContext · SqlInitializer · SageDBMgr · Repository
       file/                        파일 유틸 · 앱 설정

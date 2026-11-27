@@ -112,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File scripts\verify.ps1
 
 - 실행 파일: `Debug_x64\SageLM.exe` (verify가 빌드한 것)
 - DB: `Debug_x64\data\estimate.db` — 없으면 첫 실행 때 만든다. 지우면 초기화된다
-- 첫 실행 때 `admin` 계정의 **임의 초기 비밀번호가 메시지 상자에 한 번만** 표시되고, 첫 로그인에서 변경을 강제한다. 화면 확인 중이면 그 값을 스크린샷으로 읽는다
+- 로그인 없음 — 실행하면 바로 업무 화면이다
 
 ### 검증
 

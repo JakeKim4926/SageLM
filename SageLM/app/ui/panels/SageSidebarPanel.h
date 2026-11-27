@@ -23,8 +23,6 @@ protected:
 
 private:
     void CreateControls();
-    BOOL IsLoginRequired(DWORD_PTR nItemData) const;
-    void RestoreLastSelection();
     void NotifyParent(UINT nMessage, WPARAM wParam);
 
 private:

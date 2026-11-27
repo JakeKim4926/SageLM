@@ -95,16 +95,6 @@ BOOL CSageLMApp::InitInstance() {
 		return FALSE;
 	}
 
-	if (!sageDBMgr.GetInitialAdminPassword().IsEmpty()) {
-		CString strNotice;
-		strNotice.Format(
-			SAGE_UI_INITIAL_ADMIN_PW_FORMAT,
-			SAGE_DEFAULT_ADMIN_ID,
-			sageDBMgr.GetInitialAdminPassword().GetString());
-		AfxMessageBox(strNotice, MB_ICONINFORMATION);
-		sageDBMgr.ClearInitialAdminPassword();
-	}
-
 	// 명령줄에 지정된 명령을 디스패치합니다.
 	// 응용 프로그램이 /RegServer, /Register, /Unregserver 또는 /Unregister로 시작된 경우 FALSE를 반환합니다.
 	if (!ProcessShellCommand(cmdInfo))

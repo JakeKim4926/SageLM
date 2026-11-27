@@ -11,7 +11,6 @@
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/workflow/ISageWorkflowHandler.h"
 #include "app/core/workflow/SageWorkflowRegistry.h"
-#include "app/ui/dialogs/SagePasswordChangeDlg.h"
 #include <uxtheme.h>
 #pragma comment(lib, "uxtheme.lib")
 
@@ -56,7 +55,6 @@ BEGIN_MESSAGE_MAP(CSageLMView, CView)
 	ON_WM_ERASEBKGND()
 	ON_WM_CTLCOLOR()
 	ON_MESSAGE(WM_SAGE_SIDEBAR_WORKFLOW, &CSageLMView::OnSidebarWorkflow)
-	ON_MESSAGE(WM_SAGE_SIDEBAR_ACTION, &CSageLMView::OnSidebarAction)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_TAB_CHANGED, &CSageLMView::OnWorkspaceTabChanged)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_STATUS, &CSageLMView::OnWorkspaceStatus)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_STATE_CHANGED, &CSageLMView::OnWorkspaceStateChanged)
@@ -110,7 +108,6 @@ void CSageLMView::CreateChildControls() {
 
 	OnWorkflowChanged();
 	m_panelSidebar.BuildTree();
-	m_panelHeader.UpdateAuthState();
 }
 
 void CSageLMView::OnSize(UINT nType, int cx, int cy) {
@@ -189,14 +186,6 @@ LRESULT CSageLMView::OnSidebarWorkflow(WPARAM wParam, LPARAM lParam) {
 	m_panelWorkspace.SaveWorkflowState(m_nCurrentWorkflow);
 	m_nCurrentWorkflow = static_cast<int>(wParam);
 	OnWorkflowChanged();
-	return 0;
-}
-
-LRESULT CSageLMView::OnSidebarAction(WPARAM wParam, LPARAM lParam) {
-	UNREFERENCED_PARAMETER(wParam);
-	UNREFERENCED_PARAMETER(lParam);
-	SagePasswordChangeDlg dlg(this);
-	dlg.DoModal();
 	return 0;
 }
 
