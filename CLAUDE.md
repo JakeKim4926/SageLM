@@ -95,8 +95,8 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 5. **테스트** — `core` 업무 규칙은 `SageLM.Tests`에 테스트를 함께 쓴다. 업무 규칙 테스트는 이름에 SPEC ID를 넣는다
 6. **검증** — 아래 명령이 통과해야 끝난 것이다. 화면 변경은 앱을 띄워 확인한다 (아래 「앱 실행」)
 7. **리뷰** — `code-review-expert`
-8. **기록** — `debt-log-guard`(⏸ 기록 전 제안) → 계획 문서 갱신 → `PR_LOG`(결과 `pending`)
-9. **⏸ 커밋·PR** — 커밋·push·PR 생성은 사용자에게 확인받고 한다. **머지는 사용자가 한다**
+8. **기록** — `debt-log-guard`(⏸ 기록 전 제안) → 계획 문서 갱신 → `MERGE_LOG`
+9. **커밋 → develop 머지** — 작업 브랜치에 커밋하고 `git-workflow` 「develop 머지」 절차대로 **squash 머지 → 재검증 → push → 브랜치 삭제**까지 끝낸다. 확인을 따로 받지 않는다. 이것이 루프의 끝이다. `main` 릴리스는 사용자가 지시할 때만
 
 ### 검증
 

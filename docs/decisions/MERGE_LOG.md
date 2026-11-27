@@ -1,14 +1,7 @@
-# PR 작업 로그
+# 머지 작업 로그
 
-PR을 생성하거나 머지할 때마다 아래 형식으로 기록한다. 형식은 `git-workflow` 스킬을 따른다.
-
-```markdown
-## [yyyy-mm-dd] 브랜치명
-- **목적**: 무엇을 위한 작업인지
-- **변경 내용**: 주요 작업 요약
-- **PR 링크**: (있으면)
-- **결과**: merged / closed / pending
-```
+작업 브랜치를 `develop`에 머지할 때마다 기록한다. 형식과 기록 시점은 `git-workflow` 스킬 「머지 작업 로그」를 따른다.
+2026-11-27부터 PR 없이 에이전트가 직접 squash 머지한다.
 
 ---
 
@@ -23,10 +16,15 @@ PR을 생성하거나 머지할 때마다 아래 형식으로 기록한다. 형�
 ## [2026-11-27] docs/labmaster-spec
 - **목적**: 랩마스터 업무 요구사항·디자인 의뢰·개발 계획 확정
 - **변경 내용**: `docs/SPEC.md` 기능 명세(F1~F10, 미결 Q-1~Q-12), `docs/design/DESIGN_BRIEF.md` Claude Design 의뢰 프롬프트, 개발 계획 Step 0~9, README·DEBT_LOG·PR_LOG·RELEASE_NOTES를 SageLM 기준으로 재작성
-- **결과**: pending
+- **결과**: merged (develop, `eec4650`)
 
 ## [2026-11-27] chore/dev-harness
 - **목적**: 명세 → 계획 → 코드 → 테스트 → 검증 → 리뷰 → 기록 개발 루프를 실행 가능하게
 - **변경 내용**: `SageLM.Tests` 단위 테스트 프로젝트(CppUnitTestFramework), `scripts/verify.ps1`(빌드·등록 검사·테스트), CLAUDE.md 개발 루프·앱 실행 절, 스킬 6종 보완, 공유 `.claude/settings.json`
-- **결과**: pending
+- **결과**: merged (develop, `fe22cd7`)
 - **비고**: 두 브랜치가 PR_LOG 같은 자리에 항목을 더하면 머지 충돌이 나므로 이 항목은 `docs/labmaster-spec`에 함께 넣었다
+
+## [2026-11-27] chore/merge-loop
+- **목적**: 작업 루프를 PR 없이 `develop` 머지까지 에이전트가 끝내도록 확정 (사용자 결정)
+- **변경 내용**: `git-workflow`에 「develop 머지」 절차(squash → 재검증 → push → 브랜치 삭제), CLAUDE.md 루프 9단계 교체, `PR_LOG.md` → `MERGE_LOG.md`
+- **검증**: verify 통과 (단위 테스트 4)

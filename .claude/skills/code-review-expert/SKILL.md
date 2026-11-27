@@ -15,7 +15,7 @@ description: >
   리뷰 시 반드시 관련 skill을 함께 참조한다.
   - 네이밍 / 타입 / 반환 규약 / 소유권 / 하드코딩: coding-rules
   - 폴더 배치 / 계층 의존 / 클래스 분할 / vcxproj 등록: coding-design
-  - 브랜치 / 커밋 / PR: git-workflow
+  - 브랜치 / 커밋 / 머지: git-workflow
   - 화면 / 레이아웃 / 색상: sagelm-ui
   - 현재 Step 범위 적합성: sagelm-plan
   - 이번 범위 밖으로 남긴 위험: debt-log-guard
@@ -73,7 +73,7 @@ WebView2, bridgeClient, i18n 키, 플러그인, Solution Profile을 전제로 �
 
 - `coding-rules` — 네이밍, 타입, 반환 규약, 소유권 규약, 하드코딩 금지, 주석 금지
 - `coding-design` — 폴더 배치, 계층 의존 방향, 클래스 분할, View 비대화, vcxproj/filters 등록
-- `git-workflow` — 브랜치 / 커밋 / PR 단위
+- `git-workflow` — 브랜치 / 커밋 / 머지 단위
 - `sagelm-ui` — 화면 구조, 색상, 레이아웃, 공통 컨트롤 규격
 - `sagelm-plan` — 변경이 현재 Step 범위에 맞는가, 범위 밖 항목을 건드리지 않았는가
 - `debt-log-guard` — 남긴 위험 기록 여부
@@ -129,7 +129,7 @@ SageLM은 최신 C++ 스타일 프로젝트가 아니다. 반드시 고려한다
 ## Step 2. 변경 범위 적절성 확인
 
 - 하나의 변경 목적만 담고 있는가
-- 하나의 PR / 브랜치에 너무 많은 관심사가 섞이지 않았는가
+- 하나의 브랜치에 너무 많은 관심사가 섞이지 않았는가
 - 지금 필요하지 않은 선행 일반화를 하지 않았는가
 - 반대로 확장성 고려가 너무 부족하지는 않은가
 
@@ -314,8 +314,8 @@ SageLM 리뷰에서는 아래를 특히 민감하게 본다.
 - COM 객체 / 파일 핸들 정리 누락
 - 트랜잭션 경계 불명확
 
-### PR / 브랜치
-- 한 PR에 너무 많은 목적 혼합
+### 브랜치 / 커밋
+- 한 브랜치에 너무 많은 목적 혼합
 - 리뷰 불가능한 크기
 - 기능 / 버그 / 설정이 한 커밋에 혼재
 

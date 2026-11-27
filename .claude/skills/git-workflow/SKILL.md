@@ -1,7 +1,7 @@
 ---
 name: git-workflow
 description: >
-  SageLM 프로젝트의 Git 워크플로우 skill. 브랜치 생성, 커밋, PR 작성, 머지 등 모든 Git 작업 시 반드시 이 skill을 참조한다.
+  SageLM 프로젝트의 Git 워크플로우 skill. 브랜치 생성, 커밋, develop 머지, 릴리스 등 모든 Git 작업 시 반드시 이 skill을 참조한다.
   트리거 조건: "브랜치", "커밋", "PR", "머지", "기능 추가", "버그 수정", "리팩토링", "git", "push", "작업 시작", "릴리스", "배포" 등이 언급되면 이 skill을 트리거한다.
   CRITICAL: 새 작업을 시작하기 전에 반드시 이 skill을 확인한다. 브랜치는 작업 단위별로 소규모로 생성하고, 커밋은 하나의 변경 목적당 하나만 생성한다. 이 규칙은 예외 없이 적용된다.
 ---
@@ -15,7 +15,7 @@ description: >
 
 - 배포 브랜치 안정성 유지
 - 통합 개발 흐름 명확화
-- 커밋/PR 히스토리 품질 유지
+- 커밋 히스토리 품질 유지
 - 릴리스 단위 산출물 관리
 - 변경 목적과 범위를 추적 가능하게 유지
 
@@ -25,10 +25,10 @@ description: >
 
 - `main`과 `develop`에는 직접 커밋하지 않는다
 - 모든 작업은 작업 브랜치에서 수행한다
-- 모든 PR의 기본 목적지는 `develop`이다
-- 버전 릴리스 시점에만 `develop → main` PR을 생성한다
+- **PR을 쓰지 않는다.** 작업이 끝나면 에이전트가 `develop`에 직접 squash 머지하고 push한다 (아래 「develop 머지」). 이것이 작업 루프의 마지막 단계다 — 사용자 확인을 따로 받지 않는다 (2026-11-27 사용자 결정)
+- `develop → main`은 사용자가 릴리스를 지시할 때만 한다
 - 머지 후에는 작업 브랜치를 삭제한다
-- PR 생성 및 머지 이력은 `docs/decisions/PR_LOG.md`에 기록한다
+- 머지 이력은 `docs/decisions/MERGE_LOG.md`에 기록한다
 
 ## 브랜치 단위 원칙 (엄격 적용)
 
@@ -89,7 +89,7 @@ feature/* │ fix/* │ refactor/* │ docs/* │ chore/*
 ```
 
 ### 원칙
-- 일반 작업 브랜치는 모두 `develop`으로 PR을 보낸다
+- 일반 작업 브랜치는 모두 `develop`으로 squash 머지한다
 - `main`은 직접 수정하지 않는다
 - `develop → main`은 버전 릴리스 시점에만 수행한다
 - 현재 `release` 브랜치는 운영하지 않는다
@@ -173,49 +173,33 @@ feat: 결과 표 미분류 항목 그룹핑 적용
 
 ---
 
-## PR 규칙
+## develop 머지 (PR 없음)
 
-### PR 목적지
-작업 완료 후 PR은 반드시 `develop` 기준으로 생성한다.
-기본 브랜치가 `main`인 저장소에서의 실수를 막기 위해 `--base develop`을 명시한다.
+작업 루프의 마지막 단계다. 아래 체크리스트를 채운 뒤 **에이전트가 순서대로 실행한다.**
+
+### 머지 전 체크리스트
+
+- [ ] 커밋 메시지가 컨벤션을 따르는가
+- [ ] 작업 브랜치에서 `scripts/verify.ps1`이 통과했는가 (빌드 · 등록 검사 · 단위 테스트)
+- [ ] `code-review-expert` 리뷰에서 Blocker가 없는가
+- [ ] 기록(`DEBT_LOG` · 계획 문서 · `MERGE_LOG`)을 이 브랜치에 커밋했는가
+- [ ] UI 변경이면 앱을 띄워 확인한 스크린샷을 사용자에게 보여줬는가
+
+### 절차
 
 ```bash
-gh pr create --base develop --title "..." --body "..."
+git checkout develop
+git pull origin develop
+git merge --squash <브랜치>                     # 충돌하면 git reset --merge 후 멈추고 보고
+powershell -ExecutionPolicy Bypass -File scriptserify.ps1   # 머지된 상태로 다시 검증
+git commit                                       # 아래 「squash merge 메시지 형식」
+git push origin develop
+git branch -D <브랜치>                           # squash라 -d는 거부된다
 ```
 
-### PR 필수 항목
-PR 본문에는 아래 항목을 반드시 기재한다.
-
-```markdown
-## 작업 목적
-(이 PR이 왜 필요한지)
-
-## 변경 범위
-(어떤 파일/계층이 변경되었는지)
-
-## 스크린샷
-(UI 변경이 있는 경우 필수)
-
-## 참고 사항
-(리뷰어가 알아야 할 내용, 있으면 기재)
-```
-
-### 필수 조건
-- `작업 목적` 필수
-- `변경 범위` 필수
-- UI 변경 시 `스크린샷` 필수
-
-필수 항목이 누락된 PR은 머지하지 않는다.
-
----
-
-## 머지 전 체크리스트
-
-- [ ] PR에 작업 목적이 기재되어 있는가
-- [ ] PR에 변경 범위가 기재되어 있는가
-- [ ] UI 변경이 있다면 스크린샷이 첨부되어 있는가
-- [ ] 커밋 메시지가 컨벤션을 따르는가
-- [ ] `scripts/verify.ps1`이 통과하는가 (빌드 · 등록 검사 · 단위 테스트)
+- verify가 실패하면 `git reset --merge`로 develop을 되돌리고 **push하지 않는다.** 작업 브랜치에서 고친 뒤 다시 머지한다
+- 작업 브랜치는 원격에 push하지 않는다. 로컬에서 만들고 머지 후 지운다
+- `develop`에 force push하지 않는다
 
 ---
 
@@ -225,14 +209,14 @@ PR 본문에는 아래 항목을 반드시 기재한다.
 - 작업 브랜치에서 `develop`으로 머지할 때는 **squash merge**를 기본으로 사용한다
 - 여러 개의 작업 커밋을 `develop`에 깔끔한 단위로 남긴다
 - 불필요한 merge commit은 만들지 않는다
-- PR 제목은 squash merge 후 `develop`에 남는 최종 커밋 제목으로 간주한다
-- PR 안의 개별 커밋 제목은 squash merge 본문 후보가 되므로 의미 있는 문장으로 유지한다
+- squash 커밋 제목이 `develop`에 남는 그 작업의 이름이다
+- 브랜치 안의 개별 커밋 제목은 squash 본문 bullet이 되므로 의미 있는 문장으로 유지한다
 
 ### squash merge 메시지 형식
 기본적으로 아래 형식을 따른다.
 
 ```text
-타입: PR 한 줄 요약 (#번호)
+타입: 작업 한 줄 요약
 
 * 타입: 하위 변경 요약 1
 * 타입: 하위 변경 요약 2
@@ -241,14 +225,14 @@ PR 본문에는 아래 항목을 반드시 기재한다.
 예시:
 
 ```text
-fix: 데이터 관리 탭 목록 UI 수정 4건 (#89)
+fix: 데이터 관리 탭 목록 UI 수정 4건
 
 * fix: 목록 컬럼 폭 자동 조정
 * style: CRUD 버튼 가운데 정렬
 ```
 
 원칙:
-- squash merge 본문은 PR 내부의 핵심 작업 단위를 bullet로 요약한다
+- squash merge 본문은 브랜치의 핵심 작업 단위를 bullet로 요약한다
 - bullet은 커밋 제목처럼 읽히도록 `타입: 요약` 형식을 유지한다
 - 의미 없는 자동 생성 문구보다 변경 목적이 드러나는 bullet을 우선한다
 
@@ -282,8 +266,8 @@ Release: develop -> main (결과 표 그룹핑/구분선, 클립보드 단축키
 
 ```bash
 git checkout develop
-git branch -d <브랜치명>
-git push origin --delete <브랜치명>
+git branch -D <브랜치명>
+git push origin --delete <브랜치명>   # 원격에 올린 적이 있을 때만
 ```
 
 역할이 끝난 브랜치를 장기간 남겨두지 않는다.
@@ -293,45 +277,38 @@ git push origin --delete <브랜치명>
 ## develop / main 보호 원칙
 
 ### develop
-- 직접 push 금지
-- 반드시 PR을 통해 반영
+- 직접 커밋 금지 — 작업 브랜치의 squash 머지로만 반영한다
+- force push 금지
 - 통합 개발 기준 브랜치로 사용
 
 ### main
-- 직접 push 금지
+- 직접 커밋 금지
 - 배포 가능한 안정 버전만 반영
-- `develop → main` PR을 통해서만 반영
+- 사용자가 릴리스를 지시할 때 「릴리스 머지」로만 반영
 
 ---
 
 ## 문서 브랜치 운영 원칙
 
-`docs/*` 브랜치도 동일한 PR 규칙을 따른다.
+`docs/*` 브랜치도 같은 「develop 머지」 절차를 따른다.
 
-- 목적 없이 직접 머지하지 않는다
-- `develop`을 PR 목적지로 사용한다
 - 구조 문서 변경 시 관련 문서와 함께 정리한다
-- 필요하면 PR 로그와 연결한다
 
 ---
 
-## PR 작업 로그
+## 머지 작업 로그
 
-PR을 생성하거나 머지할 때마다 `docs/decisions/PR_LOG.md`에 아래 형식으로 기록한다.
-
-기록 시점: PR 항목은 **그 작업 브랜치 안에서** `결과: pending`으로 넣는다 (develop 직접 커밋 금지).
-머지 후 `merged`로 바꾸는 것은 **다음 작업 브랜치**에서 함께 한다. 이 갱신만을 위한 PR은 만들지 않는다.
+`develop`에 머지할 때마다 `docs/decisions/MERGE_LOG.md`에 아래 형식으로 기록한다.
+기록은 **머지 직전 작업 브랜치 안에서** `docs:` 커밋으로 넣는다 — squash에 함께 들어간다.
 
 ```markdown
 ## [yyyy-mm-dd] 브랜치명
 - **목적**: 무엇을 위한 작업인지
 - **변경 내용**: 주요 작업 요약
-- **PR 링크**: (있으면)
-- **결과**: merged / closed / pending
+- **검증**: verify 결과 (테스트 수 등)
 ```
 
 이 기록은 변경 이력 추적과 의사결정 회고를 위한 공식 로그로 본다.
-PR_LOG 기록은 작업 커밋과 분리해 `docs:` 타입 커밋으로 남긴다.
 
 ---
 
@@ -360,5 +337,5 @@ v<major>.<minor>
 - 작업은 항상 목적이 분명한 브랜치에서 시작한다
 - 통합은 `develop`에서 수행한다
 - 배포 반영은 `main`에서 관리한다
-- PR은 단순 병합 수단이 아니라 변경 목적과 범위를 기록하는 문서다
-- 모든 릴리스는 실행 가능한 상태와 기록(RELEASE_NOTES, PR_LOG)을 함께 남긴다
+- 머지 기록(`MERGE_LOG`)은 단순 병합 흔적이 아니라 변경 목적과 범위를 기록하는 문서다
+- 모든 릴리스는 실행 가능한 상태와 기록(RELEASE_NOTES, MERGE_LOG)을 함께 남긴다

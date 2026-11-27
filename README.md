@@ -57,7 +57,7 @@ SageLM/
 
 SageLM.Tests/                      core·common 단위 테스트 (CppUnitTestFramework)
 scripts/verify.ps1                 검증 루프 — 빌드 · 등록 검사 · 테스트
-docs/                              명세 · 계획 · 디자인 · 부채 · PR 기록
+docs/                              명세 · 계획 · 디자인 · 부채 · 머지 기록
 ```
 
 의존 방향은 `ui → core ← infra` 입니다. `ui`는 `infra`를 직접 부르지 않습니다.
@@ -98,7 +98,7 @@ powershell -ExecutionPolicy Bypass -File scripts\verify.ps1
 | `coding-design` | 무엇을 어디에 만들지 — 폴더 배치, 계층 의존, 클래스 분할, vcxproj 등록 |
 | `coding-rules` | 정해진 자리에 어떻게 쓸지 — 네이밍, 타입, 반환 규약, 소유권, 하드코딩 금지 |
 | `sagelm-ui` | 화면 설계 — 레이아웃, 색상 팔레트, 커스텀 컨트롤 규격 |
-| `git-workflow` | 브랜치, 커밋, PR, 릴리스 |
+| `git-workflow` | 브랜치, 커밋, develop 머지, 릴리스 |
 | `sagelm-plan` | 다단계 작업 계획 (`docs/decisions/REFACTORING_PLAN.md`) |
 | `debt-log-guard` | 범위 밖으로 남긴 위험 기록 (`docs/DEBT_LOG.md`) |
 | `code-review-expert` | 변경사항 리뷰 |
@@ -106,8 +106,8 @@ powershell -ExecutionPolicy Bypass -File scripts\verify.ps1
 요약하면:
 
 - `main`과 `develop`에는 직접 커밋하지 않습니다.
-- 작업은 목적 하나짜리 브랜치에서 진행하고 `develop`으로 PR을 보냅니다.
-- PR 이력은 `docs/decisions/PR_LOG.md`에 기록합니다.
+- 작업은 목적 하나짜리 브랜치에서 진행하고, 검증이 통과하면 `develop`에 squash 머지합니다 (PR 없음).
+- 머지 이력은 `docs/decisions/MERGE_LOG.md`에 기록합니다.
 
 ## 이력
 

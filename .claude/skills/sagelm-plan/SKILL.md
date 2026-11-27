@@ -130,7 +130,7 @@ Step별 결과 요약과 교훈. 체크리스트는 지운다.
 2. 완료된 Step의 **상세 체크리스트는 지우고** 결과 요약과 교훈만 남긴다
 3. 이번 범위 밖으로 남긴 위험은 `debt-log-guard`로 `docs/DEBT_LOG.md`에 기록한다.
    이번 Step이 **해결한** 부채 항목은 `## 해결됨`으로 옮긴다 (해결한 커밋·방법 한 줄)
-4. `git-workflow`대로 `docs/decisions/PR_LOG.md`에 작업을 기록한다
+4. `git-workflow`대로 `docs/decisions/MERGE_LOG.md`에 작업을 기록한다
 5. 계획 문서 변경은 `docs:` 타입 커밋으로 남긴다
 
 ---
