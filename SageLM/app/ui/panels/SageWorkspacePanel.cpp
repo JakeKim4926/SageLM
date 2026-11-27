@@ -461,11 +461,16 @@ void SageWorkspacePanel::RequestRun(int nTaskType) {
 	CString strOutputFolder;
 	if (!ValidateInputPath(strInputPath))
 		return;
-	if (nTaskType == SAGE_TASK_GENERATE && !ValidateOutputFolder(strOutputFolder))
+	if (nTaskType == SAGE_TASK_GENERATE && m_pHandler->RequiresOutputFolder() && !ValidateOutputFolder(strOutputFolder))
 		return;
 
 	CString strSelectedRowNums;
 	if (!BuildSelectedRowNums(nTaskType, strSelectedRowNums))
+		return;
+
+	CString strConfirmation;
+	if (m_pHandler->BuildRunConfirmation(nTaskType, strConfirmation) &&
+		ShowSageMessageBox(strConfirmation, MB_YESNO | MB_ICONWARNING) != IDYES)
 		return;
 
 	SageWorkflowRunRequest request;

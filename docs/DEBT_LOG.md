@@ -7,11 +7,29 @@
 
 ## 열린 항목
 
-### [2026-11-27] 잔재 — DB 파일 이름이 `estimate.db`다
-- 위치: `app/infra/db/SqlContext.cpp` (`SQL_CONTEXT_DB_FILE_NAME`)
-- 설명: SageTaechang 견적서 업무 시절 이름이 남았다. 동작에는 문제가 없다.
+### [2026-11-27] 기존부채 — 작업 중 앱을 닫으면 워커가 해제된 객체와 닫힌 DB를 쓴다
+- 위치: `SageLM.cpp` (`ExitInstance` → `DisconnectLedgerImport` · `sageDBMgr.Finalize`) · `app/ui/workflow/SageWorkflowController`
+- 설명: 종료 시 실행 중인 워커를 기다리거나 막지 않는다. 이관(약 37초) 도중 창을 닫으면 해제된 리더·저장소에 접근해 크래시할 수 있다. 커밋 전이라 데이터는 롤백된다
+- 위험도: 높음
+- 후속: 실행 중에는 창 닫기를 막고 안내하거나, 종료 시 워커 완료를 기다린다 (모든 업무 공통)
+
+### [2026-11-27] 구조불일치 — 이관 재실행 확인을 UI 스레드에서 DB 조회로 한다
+- 위치: `SageLedgerImportWorkflowHandler::BuildRunConfirmation` → `SageLedgerImportRepository::HasLedgerData`
+- 설명: 「UI 스레드 DB 조회 금지」 규칙의 승인된 예외 (`SELECT EXISTS` 1건, Step 1 설계 승인 때 결정)
 - 위험도: 낮음
-- 후속: Step 1에서 스키마를 만들 때 이름을 정한다 (배포 전이라 이전 DB 호환은 필요 없다)
+- 후속: 같은 사전 확인이 또 생기면 워커가 「확인 필요」로 응답하는 2단계 실행으로 바꾼다
+
+### [2026-11-27] 임시구현 — 이관 화면에 쓰지 않는 저장 위치 행이 보인다
+- 위치: `app/ui/panels/SageWorkflowInputPanel` (저장 위치 행)
+- 설명: 이관은 `RequiresOutputFolder()`=FALSE라 검사는 건너뛰지만, 화면에는 「저장 위치」 입력이 그대로 남는다
+- 위험도: 낮음
+- 후속: S8 디자인 적용(DESIGN_PLAN D4) 때 핸들러 정책으로 행을 숨긴다
+
+### [2026-11-27] 검증누락 — 셀 메모 읽기가 이관 시간의 대부분이다 (Debug|x64만 측정)
+- 위치: `SageExcelWorkbookReader::ReadSheetComments`
+- 설명: 메모 18,592개를 COM으로 하나씩 읽는다 (메모당 호출 5회). 전체 읽기 35초 중 파일 열기 약 10초·값 읽기 약 1초를 빼면 나머지가 메모다 (추정 — 구간별로 따로 재지 않았다). Release 빌드는 측정하지 않았다
+- 위험도: 낮음 — 한 번 하는 작업이고 워커에서 돈다
+- 후속: 고객 PC에서 느리다는 말이 나오면 xlsx의 comments XML 직접 읽기를 검토한다
 
 ### [2026-11-27] 미결 — SPEC 미결 사항이 고객 확인 전이다
 - 위치: `docs/SPEC.md` 8장
@@ -25,12 +43,6 @@
 - 위험도: 중간 — `coding-design`의 「워크플로 1종 추가 = `handlers/`에 파일 1쌍 + 등록부 1곳」 기준을 만족하지 못한다
 - 후속: 첫 실제 의뢰가 들어와 컬럼 요구가 구체화되면, 이름 붙은 필드 대신 **컬럼 인덱스 기반 값 벡터**(`std::vector<CString> m_arrValues`)로 바꾸는 것을 검토한다. 사례가 하나뿐일 때 추상화하지 않는다는 규칙에 따라 지금은 미룬다
 
-### [2026-09-01] 계층위반위험 — 핸들러의 RunTask가 core에 있는데 실제 업무는 infra가 필요하다
-- 위치: `app/core/workflow/ISageWorkflowHandler.h` (`RunTask`) · `app/ui/workflow/SageWorkflowController.cpp`
-- 설명: 워커 스레드가 `ISageWorkflowHandler::RunTask`를 호출하도록 바꿔 ui가 infra를 직접 부르던 문제는 없앴다. 그런데 핸들러는 `core`에 있고, 실제 업무 핸들러는 Excel COM·파일 입출력(`infra`)을 써야 한다. 지금은 샘플 핸들러가 infra를 쓰지 않아 위반이 드러나지 않는다.
-- 위험도: 중간 — 첫 실제 업무 핸들러를 만들 때 `core → infra` 직접 include로 흘러가기 쉽다
-- 후속: 실제 업무 핸들러를 만들 때 `core`가 인터페이스를 정의하고 `infra`가 구현해 주입하는 형태로 간다. `coding-design`의 의존 방향 규칙 참조
-
 ### [2026-09-01] 기능제거 — 「한 페이지 작성」 옵션과 행 수 제한 메커니즘을 함께 걷어냈다
 - 위치: `app/ui/panels/SageResultTablePanel.*` · `app/ui/panels/SageWorkflowInputPanel.*` · `ISageWorkflowHandler`
 - 설명: 견적서 전용 기능이라 제거했다. 함께 사라진 것은 「선택 행 수를 N개로 제한하고 초과 선택을 되돌리는」 범용 메커니즘이다.
@@ -43,12 +55,6 @@
 - 위험도: 낮음 — 제거 위주 변경이라 구성별 차이가 생길 요인은 적다
 - 후속: 첫 배포 전에 `Release|x64`를 빌드한다
 - 추가 (2026-11-27): 테스트 프로젝트 `SageLM.Tests`와 `scripts/verify.ps1`도 4개 구성 중 `Debug|x64`만 돌려봤다. 배포 Step(9)에서 `Release|x64`로 verify를 돌린다
-
-### [2026-09-01] 미검증 — 샘플 워크플로는 입력 파일을 실제로 읽지 않는다
-- 위치: `app/core/workflow/handlers/SageSampleWorkflowHandler.cpp` (`RunTask`)
-- 설명: 샘플 핸들러는 입력 경로를 받아 파일명·폴더를 응답 JSON으로 되돌려줄 뿐 파일을 열지 않는다. 사이드바 → 입력 → 실행 → 결과 표 → 실행 기록 경로는 이것으로 확인되지만, **실제 파일 처리 경로(워커 스레드에서의 COM 초기화, 예외 처리, 대용량 처리)는 검증되지 않았다.**
-- 위험도: 낮음 — 샘플의 목적이 배선 확인이다
-- 후속: 첫 실제 업무 핸들러에서 확인한다
 
 ### [2026-09-01] 잔재 — post-build가 없는 templates/tools 폴더를 복사한다
 - 위치: `SageLM.vcxproj` `<PostBuildEvent>` (4개 구성 전부)
@@ -64,6 +70,27 @@
 - 추가 (2026-11-27): 본문이 「DEBT_LOG에 기록되어 있다」·「DESIGN_PLAN R1」처럼 이 저장소에 없는 SageTaechang 문서 항목을 가리킨다. 스킬 「참조」 절에 그 사실을 적어 두었다. 랩마스터 디자인(`DESIGN_PLAN`)이 생기면 해당 문단을 새 근거로 바꾼다
 
 ## 해결됨
+
+### [2026-11-27] 잔재 — DB 파일 이름이 `estimate.db`다
+- 위치: `app/infra/db/SqlContext.cpp` (`SQL_CONTEXT_DB_FILE_NAME`)
+- 설명: SageTaechang 견적서 업무 시절 이름이 남았다. 동작에는 문제가 없다.
+- 위험도: 낮음
+- 후속: Step 1에서 스키마를 만들 때 이름을 정한다 (배포 전이라 이전 DB 호환은 필요 없다)
+- 해결 (2026-11-27, Step 1): `sagelm.db`로 바꿨다 (`SqlContext.cpp`)
+
+### [2026-09-01] 계층위반위험 — 핸들러의 RunTask가 core에 있는데 실제 업무는 infra가 필요하다
+- 위치: `app/core/workflow/ISageWorkflowHandler.h` (`RunTask`) · `app/ui/workflow/SageWorkflowController.cpp`
+- 설명: 워커 스레드가 `ISageWorkflowHandler::RunTask`를 호출하도록 바꿔 ui가 infra를 직접 부르던 문제는 없앴다. 그런데 핸들러는 `core`에 있고, 실제 업무 핸들러는 Excel COM·파일 입출력(`infra`)을 써야 한다. 지금은 샘플 핸들러가 infra를 쓰지 않아 위반이 드러나지 않는다.
+- 위험도: 중간 — 첫 실제 업무 핸들러를 만들 때 `core → infra` 직접 include로 흘러가기 쉽다
+- 후속: 실제 업무 핸들러를 만들 때 `core`가 인터페이스를 정의하고 `infra`가 구현해 주입하는 형태로 간다. `coding-design`의 의존 방향 규칙 참조
+- 해결 (2026-11-27, Step 1): `core`가 `ISageWorkbookReader`·`ISageLedgerImportStore`를 정의하고 `infra`(`SageExcelWorkbookReader`·`SageLedgerImportRepository`)가 구현한다. `CSageLMApp`이 만들어 `SageWorkflowRegistry::ConnectLedgerImport`로 핸들러에 주입한다
+
+### [2026-09-01] 미검증 — 샘플 워크플로는 입력 파일을 실제로 읽지 않는다
+- 위치: `app/core/workflow/handlers/SageSampleWorkflowHandler.cpp` (`RunTask`)
+- 설명: 샘플 핸들러는 입력 경로를 받아 파일명·폴더를 응답 JSON으로 되돌려줄 뿐 파일을 열지 않는다. 사이드바 → 입력 → 실행 → 결과 표 → 실행 기록 경로는 이것으로 확인되지만, **실제 파일 처리 경로(워커 스레드에서의 COM 초기화, 예외 처리, 대용량 처리)는 검증되지 않았다.**
+- 위험도: 낮음 — 샘플의 목적이 배선 확인이다
+- 후속: 첫 실제 업무 핸들러에서 확인한다
+- 해결 (2026-11-27, Step 1): 이관 업무가 워커 스레드에서 COM 초기화·Excel 실행·12.6MB 실파일 처리를 실제 원본으로 확인했다 (36.9초, 남은 Excel 프로세스 없음)
 
 ### [2026-09-01] 보안 — 기존 DB의 관리자 계정은 강제 변경 대상이 아니다
 - 해결 (2026-11-27): 로그인 기능 전체를 제거했다 (`refactor/remove-login`). 계정·비밀번호 자체가 없어졌다

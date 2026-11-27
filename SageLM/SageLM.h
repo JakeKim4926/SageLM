@@ -10,6 +10,9 @@
 #include "resource.h"       // 주 기호입니다.
 #include "SageDefine.h"
 
+class SageExcelWorkbookReader;
+class SageLedgerImportRepository;
+
 // CSageLMApp:
 // 이 클래스의 구현에 대해서는 SageLM.cpp을(를) 참조하세요.
 //
@@ -31,10 +34,14 @@ public:
 
 private:
 	HANDLE m_hPrivateFonts[SAGE_PRIVATE_FONT_COUNT];
+	SageExcelWorkbookReader* m_pWorkbookReader;
+	SageLedgerImportRepository* m_pLedgerImportRepository;
 
 	HANDLE LoadPrivateFont(UINT nResourceId);
 	void LoadPrivateFonts();
 	void ReleasePrivateFonts();
+	void ConnectLedgerImport();
+	void DisconnectLedgerImport();
 };
 
 extern CSageLMApp theApp;

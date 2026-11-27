@@ -281,6 +281,20 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\workflow\ISageWorkflowHandler.h" />
     <ClInclude Include="app\core\workflow\SageWorkflowRegistry.h" />
     <ClInclude Include="app\core\workflow\handlers\SageSampleWorkflowHandler.h" />
+    <ClInclude Include="app\core\import\SageImportDefine.h" />
+    <ClInclude Include="app\core\import\SageImportTypes.h" />
+    <ClInclude Include="app\core\import\ISageWorkbookReader.h" />
+    <ClInclude Include="app\core\import\ISageLedgerImportStore.h" />
+    <ClInclude Include="app\core\import\SageCellConverter.h" />
+    <ClInclude Include="app\core\import\SageImportRowRule.h" />
+    <ClInclude Include="app\core\import\SageLedgerImportSpec.h" />
+    <ClInclude Include="app\core\import\SagePriceBookBuilder.h" />
+    <ClInclude Include="app\core\import\SageLedgerImporter.h" />
+    <ClInclude Include="app\core\workflow\handlers\SageLedgerImportWorkflowHandler.h" />
+    <ClInclude Include="app\infra\office\SageOfficeDefine.h" />
+    <ClInclude Include="app\infra\office\SageComObject.h" />
+    <ClInclude Include="app\infra\office\SageExcelWorkbookReader.h" />
+    <ClInclude Include="app\infra\db\SageLedgerImportRepository.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="external\sqlite\sqlite3.c">
@@ -346,6 +360,15 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClCompile Include="app\core\workflow\SageWorkflowResultTable.cpp" />
     <ClCompile Include="app\core\workflow\SageWorkflowRegistry.cpp" />
     <ClCompile Include="app\core\workflow\handlers\SageSampleWorkflowHandler.cpp" />
+    <ClCompile Include="app\core\import\SageCellConverter.cpp" />
+    <ClCompile Include="app\core\import\SageImportRowRule.cpp" />
+    <ClCompile Include="app\core\import\SageLedgerImportSpec.cpp" />
+    <ClCompile Include="app\core\import\SagePriceBookBuilder.cpp" />
+    <ClCompile Include="app\core\import\SageLedgerImporter.cpp" />
+    <ClCompile Include="app\core\workflow\handlers\SageLedgerImportWorkflowHandler.cpp" />
+    <ClCompile Include="app\infra\office\SageComObject.cpp" />
+    <ClCompile Include="app\infra\office\SageExcelWorkbookReader.cpp" />
+    <ClCompile Include="app\infra\db\SageLedgerImportRepository.cpp" />
     <ClCompile Include="app\infra\db\SqlContext.cpp" />
     <ClCompile Include="app\infra\db\SqlInitializer.cpp" />
   </ItemGroup>

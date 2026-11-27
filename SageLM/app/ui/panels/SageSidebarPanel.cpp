@@ -2,6 +2,7 @@
 #include "app/ui/panels/SageSidebarPanel.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
+#include "app/core/import/SageImportDefine.h"
 #include <uxtheme.h>
 
 BEGIN_MESSAGE_MAP(SageSidebarPanel, CWnd)
@@ -52,7 +53,13 @@ void SageSidebarPanel::BuildTree() {
 	HTREEITEM hSampleWorkflow = m_wndTree.InsertItem(SAGE_UI_SAMPLE_NAME, hSample, TVI_LAST);
 	m_wndTree.SetItemData(hSampleWorkflow, SAGE_WORKFLOW_SAMPLE);
 
+	HTREEITEM hLedger = m_wndTree.InsertItem(SAGE_UI_SIDEBAR_GROUP_LEDGER, TVI_ROOT, TVI_LAST);
+	m_wndTree.SetItemData(hLedger, SAGE_SIDEBAR_ACTION_NONE);
+	HTREEITEM hLedgerImport = m_wndTree.InsertItem(SAGE_UI_LEDGER_IMPORT_NAME, hLedger, TVI_LAST);
+	m_wndTree.SetItemData(hLedgerImport, SAGE_WORKFLOW_LEDGER_IMPORT);
+
 	m_wndTree.Expand(hSample, TVE_EXPAND);
+	m_wndTree.Expand(hLedger, TVE_EXPAND);
 
 	m_hLastWorkflowItem = hSampleWorkflow;
 	m_wndTree.SelectItem(hSampleWorkflow);

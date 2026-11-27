@@ -288,6 +288,7 @@ constexpr COLORREF SAGE_COLOR_LIST_HEADER_BORDER = RGB(228, 223, 215);
 constexpr int SAGE_WORKFLOW_NONE = 0;
 constexpr int SAGE_WORKFLOW_SAMPLE = 1;
 constexpr int SAGE_WORKFLOW_DELIVERY = 2;
+constexpr int SAGE_WORKFLOW_LEDGER_IMPORT = 3;
 
 constexpr int SAGE_FILTER_CRITERIA_NONE = -1;
 constexpr int SAGE_TASK_LOAD = 1;
@@ -425,6 +426,7 @@ constexpr UINT ID_SAGE_OPEN_OUTPUT_FOLDER = 41092;
 
 // ── 사이드바 UI 문자열 ───────────────────────────────────────────────────────
 constexpr LPCWSTR SAGE_UI_SIDEBAR_GROUP_SAMPLE = L"샘플";
+constexpr LPCWSTR SAGE_UI_SIDEBAR_GROUP_LEDGER = L"원장";
 
 // ── 부수 계산 화면 문자열 ────────────────────────────────────────────────────
 

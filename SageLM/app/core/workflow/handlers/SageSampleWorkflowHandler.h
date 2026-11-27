@@ -33,9 +33,11 @@ public:
 
     virtual LPCWSTR GetInputDialogTitle() const;
     virtual BOOL UsesInputTable() const;
+    virtual BOOL RequiresOutputFolder() const;
     virtual LPCWSTR FindGenerateCompletedMessage() const;
 
     virtual BOOL ValidateSelectedRows(int nSelectedCount, BOOL bHasSelectedRowNums, CString& strError) const;
+    virtual BOOL BuildRunConfirmation(int nTaskType, CString& strMessage) const;
 
     virtual LPCWSTR GetRequestId(int nTaskType) const;
     virtual CString RunTask(int nTaskType, const CString& strPayloadJson) const;

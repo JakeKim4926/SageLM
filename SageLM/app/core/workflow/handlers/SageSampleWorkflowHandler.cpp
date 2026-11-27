@@ -117,6 +117,10 @@ BOOL SageSampleWorkflowHandler::UsesInputTable() const {
 	return FALSE;
 }
 
+BOOL SageSampleWorkflowHandler::RequiresOutputFolder() const {
+	return TRUE;
+}
+
 LPCWSTR SageSampleWorkflowHandler::FindGenerateCompletedMessage() const {
 	return SAGE_UI_SAMPLE_COMPLETED;
 }
@@ -127,6 +131,12 @@ BOOL SageSampleWorkflowHandler::ValidateSelectedRows(
 	UNREFERENCED_PARAMETER(bHasSelectedRowNums);
 	UNREFERENCED_PARAMETER(strError);
 	return TRUE;
+}
+
+BOOL SageSampleWorkflowHandler::BuildRunConfirmation(int nTaskType, CString& strMessage) const {
+	UNREFERENCED_PARAMETER(nTaskType);
+	UNREFERENCED_PARAMETER(strMessage);
+	return FALSE;
 }
 
 LPCWSTR SageSampleWorkflowHandler::GetRequestId(int nTaskType) const {

@@ -115,6 +115,18 @@
     <Filter Include="헤더 파일\app\core\workflow\handlers">
       <UniqueIdentifier>{a1b2c3d4-0001-4001-9001-000000000002}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\app\core\import">
+      <UniqueIdentifier>{251f0016-8245-48a1-9a52-c17b6ec083b7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\import">
+      <UniqueIdentifier>{1c59c111-b629-494b-9ed2-c06e1154aaa3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\infra\office">
+      <UniqueIdentifier>{6cf2c7ab-811e-43fe-91d7-9d85ea5af249}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\infra\office">
+      <UniqueIdentifier>{40c480ef-596e-4f33-aa26-022f6693e829}</UniqueIdentifier>
+    </Filter>
 </ItemGroup>
   <ItemGroup>
     <ClCompile Include="external\sqlite\sqlite3.c">
@@ -272,6 +284,33 @@
     </ClCompile>
     <ClCompile Include="app\core\workflow\handlers\SageSampleWorkflowHandler.cpp">
       <Filter>소스 파일\app\core\workflow\handlers</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\import\SageCellConverter.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\import\SageImportRowRule.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\import\SageLedgerImportSpec.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\import\SagePriceBookBuilder.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\import\SageLedgerImporter.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\workflow\handlers\SageLedgerImportWorkflowHandler.cpp">
+      <Filter>소스 파일\app\core\workflow\handlers</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageComObject.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageExcelWorkbookReader.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageLedgerImportRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
     </ClCompile>
     <ClCompile Include="app\core\workflow\SageWorkflowResultPresenter.cpp">
       <Filter>소스 파일\app\core\workflow</Filter>
@@ -466,6 +505,48 @@
     </ClInclude>
     <ClInclude Include="app\core\workflow\handlers\SageSampleWorkflowHandler.h">
       <Filter>헤더 파일\app\core\workflow\handlers</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageImportDefine.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageImportTypes.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\ISageWorkbookReader.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\ISageLedgerImportStore.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageCellConverter.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageImportRowRule.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageLedgerImportSpec.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SagePriceBookBuilder.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageLedgerImporter.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\workflow\handlers\SageLedgerImportWorkflowHandler.h">
+      <Filter>헤더 파일\app\core\workflow\handlers</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageOfficeDefine.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageComObject.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageExcelWorkbookReader.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageLedgerImportRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
     </ClInclude>
     <ClInclude Include="app\core\workflow\SageWorkflowResultPresenter.h">
       <Filter>헤더 파일\app\core\workflow</Filter>

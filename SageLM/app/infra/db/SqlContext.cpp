@@ -4,7 +4,7 @@
 #include <atlconv.h>
 
 #define SQL_CONTEXT_DB_FOLDER_NAME        _T("data")
-#define SQL_CONTEXT_DB_FILE_NAME          _T("estimate.db")
+#define SQL_CONTEXT_DB_FILE_NAME          _T("sagelm.db")
 #define SQL_CONTEXT_BUSY_TIMEOUT_MS       5000
 
 SqlContext::SqlContext() {
