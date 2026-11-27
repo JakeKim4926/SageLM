@@ -116,8 +116,7 @@ secrets.json
 Thumbs.db
 Desktop.ini
 
-# claude: 프로젝트 스킬은 공유하고 로컬 설정만 무시한다 (*.local.json)
-.claude/settings.json
+# claude: 프로젝트 스킬·settings.json은 공유하고 로컬 설정만 무시한다 (*.local.json)
 
 #codex
 .codex/

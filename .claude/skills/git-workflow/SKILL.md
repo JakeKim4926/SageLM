@@ -74,13 +74,14 @@ description: >
 | `fix/*` | 버그 수정 | `fix/enable-clipboard-shortcuts` |
 | `refactor/*` | 구조 개선 | `refactor/view-panel-split` |
 | `docs/*` | 문서 작업 | `docs/release-notes-v1.1` |
+| `chore/*` | 빌드·하네스·설정 (코드 동작 변화 없음) | `chore/verify-script` |
 
 ---
 
 ## 브랜치 흐름
 
 ```text
-feature/* │ fix/* │ refactor/* │ docs/*
+feature/* │ fix/* │ refactor/* │ docs/* │ chore/*
           ↓
        develop
           ↓
@@ -214,7 +215,7 @@ PR 본문에는 아래 항목을 반드시 기재한다.
 - [ ] PR에 변경 범위가 기재되어 있는가
 - [ ] UI 변경이 있다면 스크린샷이 첨부되어 있는가
 - [ ] 커밋 메시지가 컨벤션을 따르는가
-- [ ] 빌드/컴파일 오류가 없는가
+- [ ] `scripts/verify.ps1`이 통과하는가 (빌드 · 등록 검사 · 단위 테스트)
 
 ---
 
@@ -317,6 +318,9 @@ git push origin --delete <브랜치명>
 ## PR 작업 로그
 
 PR을 생성하거나 머지할 때마다 `docs/decisions/PR_LOG.md`에 아래 형식으로 기록한다.
+
+기록 시점: PR 항목은 **그 작업 브랜치 안에서** `결과: pending`으로 넣는다 (develop 직접 커밋 금지).
+머지 후 `merged`로 바꾸는 것은 **다음 작업 브랜치**에서 함께 한다. 이 갱신만을 위한 PR은 만들지 않는다.
 
 ```markdown
 ## [yyyy-mm-dd] 브랜치명

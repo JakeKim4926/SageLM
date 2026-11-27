@@ -74,4 +74,57 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ---
 
+## 5. SageLM 개발 루프
+
+**이 프로젝트:** 랩마스터(연구실 시약 납품 업체)의 주문 원장을 SQLite로 옮기고 거래명세서·납품서를 자동 작성하는 MFC 앱.
+
+| 무엇 | 어디 |
+|---|---|
+| 요구사항 원본 (항목 ID `F*`, `R-*`, 미결 `Q-*`) | `docs/SPEC.md` |
+| 진행 중인 계획과 Step별 verify 기준 | `docs/decisions/REFACTORING_PLAN.md` (`sagelm-plan`) |
+| 디자인 — Claude Design이 만든다 | 요청서 `docs/design/DESIGN_BRIEF.md`, 결과 사본 `docs/design/*.dc.html` |
+| 남긴 위험 | `docs/DEBT_LOG.md` (`debt-log-guard`) |
+| 원본 엑셀 (저장소 밖, 커밋 금지) | `D:\Jake\SageLM\` |
+
+작업 한 단위는 이 순서로 돈다:
+
+1. **계획 확인** — 계획 문서에서 현재 Step과 verify 기준을 읽는다. 그 Step의 상태 열에 적힌 SPEC `Q-*`가 미결이면 착수하지 않고 묻는다. 사용자가 「가정대로 진행」을 승인하면 진행하고 그 사실을 `DEBT_LOG`에 남긴다
+2. **⏸ 승인** — 이번 단위에서 만들 것(파일·클래스·테스트)을 짧게 제시하고 코딩 승인을 받는다 (1장 규칙)
+3. **브랜치** — `git-workflow` (`develop`에서 분기)
+4. **배치 → 코드** — `coding-design`으로 위치를 정하고 `coding-rules`대로 쓴다. 화면이면 `sagelm-ui` + 디자인 사본
+5. **테스트** — `core` 업무 규칙은 `SageLM.Tests`에 테스트를 함께 쓴다. 업무 규칙 테스트는 이름에 SPEC ID를 넣는다
+6. **검증** — 아래 명령이 통과해야 끝난 것이다. 화면 변경은 앱을 띄워 확인한다 (아래 「앱 실행」)
+7. **리뷰** — `code-review-expert`
+8. **기록** — `debt-log-guard`(⏸ 기록 전 제안) → 계획 문서 갱신 → `PR_LOG`(결과 `pending`)
+9. **⏸ 커밋·PR** — 커밋·push·PR 생성은 사용자에게 확인받고 한다. **머지는 사용자가 한다**
+
+### 검증
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\verify.ps1
+```
+
+`Debug|x64` 솔루션 빌드 → vcxproj/filters 등록 누락 검사 → 단위 테스트. 실패하면 exit 1.
+다른 구성은 `-Configuration Release -Platform Win32`.
+`-SkipBuild`는 **마지막 빌드 산출물로 테스트한다** — 코드를 바꾼 뒤에는 쓰지 않는다.
+
+### 앱 실행
+
+- 실행 파일: `Debug_x64\SageLM.exe` (verify가 빌드한 것)
+- DB: `Debug_x64\data\estimate.db` — 없으면 첫 실행 때 만든다. 지우면 초기화된다
+- 첫 실행 때 `admin` 계정의 **임의 초기 비밀번호가 메시지 상자에 한 번만** 표시되고, 첫 로그인에서 변경을 강제한다. 화면 확인 중이면 그 값을 스크린샷으로 읽는다
+
+### 검증
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\verify.ps1
+```
+
+`Debug|x64` 솔루션 빌드 → vcxproj/filters 등록 누락 검사 → 단위 테스트. 실패하면 exit 1.
+빌드를 건너뛰려면 `-SkipBuild`, 다른 구성은 `-Configuration Release -Platform Win32`.
+
+**SPEC과 코드가 어긋나면 코드를 SPEC에 맞추지 말고 먼저 묻는다.** SPEC이 틀렸을 수 있다. 결정이 나면 SPEC을 먼저 고친다 (9장 변경 이력).
+
+---
+
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

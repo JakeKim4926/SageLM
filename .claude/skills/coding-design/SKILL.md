@@ -22,7 +22,8 @@ description: >
 | 저장소 | SQLite (`external/sqlite`) |
 | 문서 처리 | Excel COM, PDF, HWP |
 | 비동기 | `AfxBeginThread` + `PostMessage` |
-| 솔루션 | `SageLM.slnx`, 단일 vcxproj |
+| 솔루션 | `SageLM.slnx` — 앱 `SageLM.vcxproj` + 단위 테스트 `SageLM.Tests.vcxproj` |
+| 검증 | `scripts/verify.ps1` (빌드 → 등록 검사 → 테스트) |
 | 웹 UI / 브릿지 / 플러그인 | **없음** |
 
 이 프로젝트에 존재하지 않는 개념(WebView2, bridgeClient, 플러그인 매니페스트, Solution Profile)을
@@ -439,6 +440,31 @@ UI Thread 메시지 핸들러에서 화면 갱신 후 delete
 ### 솔루션 파일
 - 솔루션 파일은 **`.slnx`** 포맷을 사용한다 (`SageLM.slnx`)
 - `.sln` 파일은 git에 추가하지 않는다
+
+등록 누락은 `scripts/verify.ps1`이 잡는다 — `app/` 아래 `.cpp`/`.h`가 vcxproj나 filters에 없으면 실패한다.
+
+---
+
+## 단위 테스트 (`SageLM.Tests/`)
+
+VS 내장 CppUnitTestFramework DLL 프로젝트다. 앱 소스를 복사하지 않고 **경로로 끌어와 컴파일한다.**
+
+```
+SageLM.Tests/
+├── SageLM.Tests.vcxproj         ← <ItemGroup Label="UnderTest">에 ..\SageLM\app\...\X.cpp
+│                                   <ItemGroup Label="Tests">에 테스트 .cpp
+├── SageLM.Tests.vcxproj.filters ← 필터 「테스트 대상」 / 「테스트\<영역>」
+├── core/                        ← app/ 폴더 구조를 그대로 따른다
+│   └── <영역>/Sage<대상>Tests.cpp
+└── common/
+```
+
+- **테스트 대상은 `core`와 `common`이다.** 업무 규칙(SPEC의 `R-*`)은 반드시 테스트를 동반한다
+- `ui`·`infra`는 테스트 프로젝트에 넣지 않는다. 테스트하고 싶은 판단 로직이 거기 있으면 **배치가 잘못된 신호다** — `core`로 옮긴다
+- 테스트 대상 `.cpp`를 쓰려면 그 파일과 **그 파일이 링크에 필요로 하는 `.cpp`**를 `UnderTest` 그룹에 함께 등록한다 (vcxproj + filters `테스트 대상`)
+- 테스트 파일은 `Sage<대상>Tests.cpp`, 클래스는 `TEST_CLASS(Sage<대상>Tests)`, 메서드는 `<기능>_<조건>_<기대>`. **업무 규칙(SPEC `R-*`) 테스트는 SPEC ID를 반드시 넣는다** (`Split_R_TS_6_NoDuplicateTotals`)
+- 원본 엑셀(거래처·계좌 포함)을 픽스처로 넣지 않는다. 필요한 금액·수량만 코드에 옮겨 적는다
+- PCH를 쓰지 않는다 (`NotUsing`). 앱의 `pch.h`를 include 경로로 그대로 쓴다
 
 ---
 
