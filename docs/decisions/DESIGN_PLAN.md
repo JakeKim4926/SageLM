@@ -63,10 +63,10 @@ Claude Design의 규격 변경 제안 4건을 **모두 채택**한다. 2차 수�
 
 | Step | 내용 | verify | 상태 |
 |---|---|---|---|
-| D1 | 채택 규격 정비 — `sagelm-ui` 규칙 갱신 + `SageDefine.h` 상수 + 표 정렬·경계선·탭 숨김 + 고정폭 숫자 파생 서체 | 샘플 업무 화면 캡처에서 정렬·경계선이 B안과 같고, 동작은 그대로 (verify 통과) | 대기 |
-| D2 | S1 적용 | 기능 Step 3과 함께 — 그 Step의 verify | 대기 · D1 먼저 |
-| D3 | S6 적용 | 기능 Step 7과 함께 | 대기 · D1 먼저 |
-| D4 | S2~S5 · S7 · S8 적용 | 각 기능 Step과 함께 | 디자인 받음 · D1 먼저 |
+| D1 | 채택 규격 정비 — `sagelm-ui` 규칙 갱신 + `SageDefine.h` 상수 + 표 정렬·경계선·탭 숨김 + 고정폭 숫자 파생 서체 | 샘플 업무 화면 캡처에서 정렬·경계선이 B안과 같고, 동작은 그대로 (verify 통과) | 완료 |
+| D2 | S1 적용 | 기능 Step 3과 함께 — 그 Step의 verify | 대기 |
+| D3 | S6 적용 | 기능 Step 7과 함께 | 대기 |
+| D4 | S2~S5 · S7 · S8 적용 | 각 기능 Step과 함께 | 디자인 받음 |
 
 ### Step 간 의존
 
@@ -74,12 +74,23 @@ Claude Design의 규격 변경 제안 4건을 **모두 채택**한다. 2차 수�
 D1 → D2·D3   규격이 먼저 바뀌어야 화면을 한 번에 맞춘다. 화면부터 하면 정렬을 두 번 고친다
 ```
 
+## 완료된 작업
+
+### D1 — 채택 규격 정비 (2026-11-27)
+
+- 정렬: `CSageHeaderCtrl`이 열 `fmt`를 읽어 그리고(0번 열은 `SetFirstColumnFormat`), `SageResultTablePanel::ApplyFirstColumnAlign`이 열 정의에서 0번 열 정렬을 정한다. 결과 표(항목·값·사유 왼쪽, 상태 가운데)와 실행 기록 표(시각·결과 가운데, 경로·사유 왼쪽)를 새 규칙으로 바꿨다
+- 탭 줄: `SageWorkspacePanel::HasTabRow` — 탭 1개면 숨김. 지금 업무(샘플·이관)는 탭이 3개라 화면 변화 없음
+- 서체: `SageLM Numeric` Regular·SemiBold·Bold(각 약 2.7MB, 실행 파일 +8MB)를 `TTF` 리소스로 동봉, 표·요약 수치 글꼴만 교체. 생성은 `scripts/make-numeric-font.py`
+- 고정 열 경계: 규칙만 `sagelm-ui`에 넣었다. 고정 열 표는 Step 3에서 처음 생기므로 그때 그린다 (D2)
+- 검증 (캡처 실측): 머리글과 셀 글자 시작이 1px 이내로 일치, 실행 시각 「11」·「22」 글자 간격이 모두 8px — 고정폭 숫자 적용 확인
+- 교훈: 표 굵은 글꼴은 표 글꼴의 굵기만 바꿔 만든다. 파생 서체에 Bold가 없으면 GDI가 가짜 굵기로 그리므로 굵기 세트를 통째로 만든다
+
 ## 미해결 리스크
 
 | # | 내용 | 영향 | 대응 |
 |---|---|---|---|
-| 1 | 고정폭 숫자 파생 서체를 만들려면 `fonttools`(Python 패키지) 설치가 필요하다 | D1 착수 시 외부 다운로드 | D1 시작할 때 설치 승인을 받는다. 결과 TTF만 `resources/`에 넣고 만든 방법을 기록한다 |
-| 2 | 파생 서체도 OFL 1.1을 따른다 — 원래 이름(Pretendard) 사용 불가 | 라이선스 위반 | 이름을 바꾸고 `PretendardLicense.txt`를 함께 둔다 |
+| 1 | 서체를 다시 만들려면 `opentype-feature-freezer`(fonttools 포함) 설치가 필요하다 | 원본 Pretendard를 바꿀 때만 | 앱 빌드에는 필요 없다. 만드는 법은 `scripts/make-numeric-font.py` |
+| 2 | 파생 서체도 OFL 1.1을 따른다 — 원래 이름(Pretendard) 사용 불가 | 라이선스 위반 | 해결: 이름 `SageLM Numeric`, 저작권·라이선스 이름 레코드 유지, `PretendardLicense.txt` 동봉 |
 
 ## 검증 방법
 

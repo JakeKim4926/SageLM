@@ -393,6 +393,9 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <None Include="resources\PretendardRegular.ttf" />
     <None Include="resources\PretendardSemiBold.ttf" />
     <None Include="resources\PretendardBold.ttf" />
+    <None Include="resources\SageLMNumericRegular.ttf" />
+    <None Include="resources\SageLMNumericSemiBold.ttf" />
+    <None Include="resources\SageLMNumericBold.ttf" />
     <None Include="resources\PretendardLicense.txt" />
   </ItemGroup>
   <ItemGroup>

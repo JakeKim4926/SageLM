@@ -615,6 +615,15 @@
     <None Include="resources\PretendardBold.ttf">
     <Filter>리소스 파일</Filter>
     </None>
+    <None Include="resources\SageLMNumericRegular.ttf">
+    <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="resources\SageLMNumericSemiBold.ttf">
+    <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="resources\SageLMNumericBold.ttf">
+    <Filter>리소스 파일</Filter>
+    </None>
     <None Include="resources\PretendardLicense.txt">
     <Filter>리소스 파일</Filter>
     </None>

@@ -85,6 +85,7 @@ private:
     void LayoutTabRow();
     void LayoutActivePanel();
     CRect GetContentRect() const;
+    BOOL HasTabRow() const;
     int  GetTabVisualIndex(int nSemanticTabIndex) const;
     int  GetTabSemanticIndex(int nVisualTabIndex) const;
     LRESULT ForwardToParent(UINT nMessage, WPARAM wParam, LPARAM lParam);

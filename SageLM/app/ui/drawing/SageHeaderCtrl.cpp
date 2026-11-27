@@ -7,6 +7,37 @@ BEGIN_MESSAGE_MAP(CSageHeaderCtrl, CHeaderCtrl)
 	ON_MESSAGE(HDM_LAYOUT, &CSageHeaderCtrl::OnHeaderLayout)
 END_MESSAGE_MAP()
 
+CSageHeaderCtrl::CSageHeaderCtrl()
+	: m_nFirstColumnFormat(HDF_LEFT) {
+}
+
+void CSageHeaderCtrl::SetFirstColumnFormat(int nHeaderFormat) {
+	m_nFirstColumnFormat = nHeaderFormat;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate();
+}
+
+UINT CSageHeaderCtrl::ResolveTextAlign(int nItem, CRect& rcText) const {
+	int nFormat = m_nFirstColumnFormat;
+	if (nItem != 0) {
+		HDITEM hdItem = {};
+		hdItem.mask = HDI_FORMAT;
+		GetItem(nItem, &hdItem);
+		nFormat = hdItem.fmt;
+	}
+
+	switch (nFormat & HDF_JUSTIFYMASK) {
+	case HDF_RIGHT:
+		rcText.right -= SAGE_LIST_CELL_RIGHT_PAD;
+		return DT_RIGHT;
+	case HDF_CENTER:
+		return DT_CENTER;
+	default:
+		rcText.left += SAGE_LIST_CELL_LEFT_PAD;
+		return DT_LEFT;
+	}
+}
+
 LRESULT CSageHeaderCtrl::OnHeaderLayout(WPARAM wParam, LPARAM lParam) {
 	UNREFERENCED_PARAMETER(wParam);
 	LRESULT lResult = Default();
@@ -44,7 +75,9 @@ void CSageHeaderCtrl::OnPaint() {
 		hdItem.cchTextMax = 255;
 		GetItem(i, &hdItem);
 
-		dc.DrawText(szText, rcItem, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+		CRect rcText(rcItem);
+		UINT nAlign = ResolveTextAlign(i, rcText);
+		dc.DrawText(szText, rcText, nAlign | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
 	}
 
 	if (pOldFont)

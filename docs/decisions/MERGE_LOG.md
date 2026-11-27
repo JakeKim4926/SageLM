@@ -68,3 +68,8 @@
 - **목적**: Step 1·2가 따로 정의한 0.01원 금액 단위 상수(100)를 하나로
 - **변경 내용**: `SageMoney`·`SAGE_MONEY_UNITS_PER_WON`·`SAGE_MONEY_FRACTION_DIGITS`·`WonToMoney`를 `SageDefine.h`로 이동, `SAGE_MONEY_SCALE` 폐기. Step 1 DTO의 `__int64` 금액 필드는 그대로 둠 (같은 타입, 범위 밖)
 - **검증**: verify 통과 (단위 테스트 64, 동작 변화 없음)
+
+## [2026-11-27] feature/design-spec-d1
+- **목적**: Claude Design 규격 변경 제안 4건을 앱 공통 규격으로 반영 (DESIGN_PLAN D1)
+- **변경 내용**: 머리글·0번 열이 열 정렬을 따르게, 결과·실행 기록 표 열 정렬을 열 종류별로, 탭 1개면 탭 줄 숨김, 고정폭 숫자 서체 `SageLM Numeric` 3종 동봉과 표·요약 글꼴 교체, 생성 스크립트, `sagelm-ui` 규칙(정렬·고정 열 경계·탭·서체) 갱신
+- **검증**: verify 통과 (테스트 64). 샘플 업무를 실행해 결과·실행 기록 표를 캡처 실측 — 머리글/셀 시작 1px 이내, 숫자 간격 동일
