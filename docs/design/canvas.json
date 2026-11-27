@@ -4,7 +4,7 @@
   "v": 1,
   "at": "2026-11-27T04:19:58Z"
  },
- "title": "SageLM 화면 디자인 — S1 · S6",
+ "title": "SageLM 화면 디자인 — S1~S8",
  "launch": {
   "view": "canvas"
  },
@@ -44,13 +44,6 @@
    "w": 1920,
    "h": 1080,
    "title": "S1 · 오류"
-  },
-  "S1-align-proposal.dc.html": {
-   "x": 10000,
-   "y": 0,
-   "w": 1920,
-   "h": 1080,
-   "title": "S1 · 제안 B안 (정렬·경계선·고정폭 숫자)"
   },
   "S1-dialog-edit.dc.html": {
    "x": 0,
@@ -119,8 +112,239 @@
    "x": 0,
    "y": 4392,
    "w": 1600,
-   "h": 1100,
-   "title": "규격 변경 제안"
+   "h": 1540,
+   "title": "규격 변경 제안 · 결정 기록"
+  },
+  "S2-main.dc.html": {
+   "x": 0,
+   "y": 6450,
+   "w": 1920,
+   "h": 1080,
+   "title": "S2 · 기본"
+  },
+  "S2-empty.dc.html": {
+   "x": 2000,
+   "y": 6450,
+   "w": 1920,
+   "h": 1080,
+   "title": "S2 · 빈 상태"
+  },
+  "S2-loading.dc.html": {
+   "x": 4000,
+   "y": 6450,
+   "w": 1920,
+   "h": 1080,
+   "title": "S2 · 로딩"
+  },
+  "S2-error.dc.html": {
+   "x": 6000,
+   "y": 6450,
+   "w": 1920,
+   "h": 1080,
+   "title": "S2 · 오류"
+  },
+  "S2-dialog-deposit.dc.html": {
+   "x": 0,
+   "y": 7650,
+   "w": 440,
+   "h": 428,
+   "title": "S2 · 입금 추가"
+  },
+  "S2-dialog-offset.dc.html": {
+   "x": 520,
+   "y": 7650,
+   "w": 520,
+   "h": 460,
+   "title": "S2 · 반제 추가"
+  },
+  "S3-main.dc.html": {
+   "x": 0,
+   "y": 8530,
+   "w": 1920,
+   "h": 1080,
+   "title": "S3 · 기본 (자동완성)"
+  },
+  "S3-empty.dc.html": {
+   "x": 2000,
+   "y": 8530,
+   "w": 1920,
+   "h": 1080,
+   "title": "S3 · 빈 상태 (새 주문)"
+  },
+  "S3-loading.dc.html": {
+   "x": 4000,
+   "y": 8530,
+   "w": 1920,
+   "h": 1080,
+   "title": "S3 · 로딩 (저장 중)"
+  },
+  "S3-error.dc.html": {
+   "x": 6000,
+   "y": 8530,
+   "w": 1920,
+   "h": 1080,
+   "title": "S3 · 오류 (입력 확인)"
+  },
+  "S3-dialog-leave.dc.html": {
+   "x": 0,
+   "y": 9730,
+   "w": 440,
+   "h": 196,
+   "title": "S3 · 저장 안 하고 이동"
+  },
+  "S4-main.dc.html": {
+   "x": 0,
+   "y": 10350,
+   "w": 1920,
+   "h": 1080,
+   "title": "S4 · 기본"
+  },
+  "S4-empty.dc.html": {
+   "x": 2000,
+   "y": 10350,
+   "w": 1920,
+   "h": 1080,
+   "title": "S4 · 빈 상태 (검색 결과 없음)"
+  },
+  "S4-loading.dc.html": {
+   "x": 4000,
+   "y": 10350,
+   "w": 1920,
+   "h": 1080,
+   "title": "S4 · 로딩"
+  },
+  "S4-error.dc.html": {
+   "x": 6000,
+   "y": 10350,
+   "w": 1920,
+   "h": 1080,
+   "title": "S4 · 오류 (중복 · 숫자)"
+  },
+  "S4-dialog-delete.dc.html": {
+   "x": 0,
+   "y": 11550,
+   "w": 408,
+   "h": 224,
+   "title": "S4 · 삭제 확인"
+  },
+  "S5-main.dc.html": {
+   "x": 0,
+   "y": 12200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S5 · 기본 (미리보기)"
+  },
+  "S5-empty.dc.html": {
+   "x": 2000,
+   "y": 12200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S5 · 빈 상태"
+  },
+  "S5-loading.dc.html": {
+   "x": 4000,
+   "y": 12200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S5 · 로딩 (만드는 중)"
+  },
+  "S5-done.dc.html": {
+   "x": 6000,
+   "y": 12200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S5 · 완료"
+  },
+  "S5-error.dc.html": {
+   "x": 8000,
+   "y": 12200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S5 · 오류 (Excel 실패)"
+  },
+  "S5-dialog-price.dc.html": {
+   "x": 0,
+   "y": 13400,
+   "w": 1040,
+   "h": 420,
+   "title": "S5 · 단가 확인 (여러 품목)"
+  },
+  "S7-main.dc.html": {
+   "x": 0,
+   "y": 14250,
+   "w": 1920,
+   "h": 1080,
+   "title": "S7 · 기본"
+  },
+  "S7-empty.dc.html": {
+   "x": 2000,
+   "y": 14250,
+   "w": 1920,
+   "h": 1080,
+   "title": "S7 · 빈 상태"
+  },
+  "S7-loading.dc.html": {
+   "x": 4000,
+   "y": 14250,
+   "w": 1920,
+   "h": 1080,
+   "title": "S7 · 로딩"
+  },
+  "S7-error.dc.html": {
+   "x": 6000,
+   "y": 14250,
+   "w": 1920,
+   "h": 1080,
+   "title": "S7 · 오류 (입력 확인)"
+  },
+  "S7-dialog-add.dc.html": {
+   "x": 0,
+   "y": 15450,
+   "w": 480,
+   "h": 300,
+   "title": "S7 · 상호 추가"
+  },
+  "S8-main.dc.html": {
+   "x": 0,
+   "y": 16200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S8 · 기본 (실행 준비)"
+  },
+  "S8-empty.dc.html": {
+   "x": 2000,
+   "y": 16200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S8 · 빈 상태 (파일 미선택)"
+  },
+  "S8-running.dc.html": {
+   "x": 4000,
+   "y": 16200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S8 · 로딩 (진행 중)"
+  },
+  "S8-done.dc.html": {
+   "x": 6000,
+   "y": 16200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S8 · 완료 (결과 요약)"
+  },
+  "S8-error.dc.html": {
+   "x": 8000,
+   "y": 16200,
+   "w": 1920,
+   "h": 1080,
+   "title": "S8 · 오류 (시트 없음)"
+  },
+  "S8-dialog-rerun.dc.html": {
+   "x": 0,
+   "y": 17400,
+   "w": 480,
+   "h": 300,
+   "title": "S8 · 다시 이관 경고"
   }
  },
  "order": [
@@ -129,7 +353,6 @@
   "S1-empty.dc.html",
   "S1-loading.dc.html",
   "S1-error.dc.html",
-  "S1-align-proposal.dc.html",
   "S1-dialog-edit.dc.html",
   "S1-dialog-confirm.dc.html",
   "S6-main.dc.html",
@@ -139,15 +362,90 @@
   "S6-done.dc.html",
   "S6-dialog-over300.dc.html",
   "S6-dialog-split.dc.html",
-  "Spec-proposals.dc.html"
+  "Spec-proposals.dc.html",
+  "S2-main.dc.html",
+  "S2-empty.dc.html",
+  "S2-loading.dc.html",
+  "S2-error.dc.html",
+  "S2-dialog-deposit.dc.html",
+  "S2-dialog-offset.dc.html",
+  "S3-main.dc.html",
+  "S3-empty.dc.html",
+  "S3-loading.dc.html",
+  "S3-error.dc.html",
+  "S3-dialog-leave.dc.html",
+  "S4-main.dc.html",
+  "S4-empty.dc.html",
+  "S4-loading.dc.html",
+  "S4-error.dc.html",
+  "S4-dialog-delete.dc.html",
+  "S5-main.dc.html",
+  "S5-empty.dc.html",
+  "S5-loading.dc.html",
+  "S5-done.dc.html",
+  "S5-error.dc.html",
+  "S5-dialog-price.dc.html",
+  "S7-main.dc.html",
+  "S7-empty.dc.html",
+  "S7-loading.dc.html",
+  "S7-error.dc.html",
+  "S7-dialog-add.dc.html",
+  "S8-main.dc.html",
+  "S8-empty.dc.html",
+  "S8-running.dc.html",
+  "S8-done.dc.html",
+  "S8-error.dc.html",
+  "S8-dialog-rerun.dc.html"
  ],
  "notes": {
+  "t_s2": {
+   "x": 0,
+   "y": 6150,
+   "text": "S2 선수금현황",
+   "kind": "title1",
+   "maxW": 7920
+  },
+  "t_s3": {
+   "x": 0,
+   "y": 8230,
+   "text": "S3 주문 입력",
+   "kind": "title1",
+   "maxW": 7920
+  },
+  "t_s4": {
+   "x": 0,
+   "y": 10050,
+   "text": "S4 단가",
+   "kind": "title1",
+   "maxW": 7920
+  },
+  "t_s5": {
+   "x": 0,
+   "y": 11900,
+   "text": "S5 납품서 만들기",
+   "kind": "title1",
+   "maxW": 9920
+  },
+  "t_s7": {
+   "x": 0,
+   "y": 13950,
+   "text": "S7 거래처 설정",
+   "kind": "title1",
+   "maxW": 7920
+  },
+  "t_s8": {
+   "x": 0,
+   "y": 15900,
+   "text": "S8 엑셀 이관",
+   "kind": "title1",
+   "maxW": 9920
+  },
   "t_s1": {
    "x": 0,
    "y": -300,
    "text": "S1 선납서 (주문 원장)",
    "kind": "title1",
-   "maxW": 11920
+   "maxW": 9920
   },
   "t_s6": {
    "x": 0,
@@ -159,7 +457,7 @@
   "t_spec": {
    "x": 0,
    "y": 4092,
-   "text": "규격 변경 제안",
+   "text": "규격 변경 제안 · 결정 기록",
    "kind": "title1",
    "maxW": 1600
   },
@@ -167,15 +465,43 @@
    "x": 1120,
    "y": 3600,
    "w": 420,
-   "fill": "orange",
-   "text": "SPEC Q-5 미결 — 300만~350만 확인 다이얼로그는 「나누지 않고 한 장으로 둘지 묻는다」는 가정으로 그렸다. 「한 장으로」는 R-TS-4(장 합계 < 300만)와 충돌하므로 고객 확인 전에는 구현하지 않는다."
+   "fill": "green",
+   "text": "Q-5 결정 (2026-11-27): 「한 장으로」는 뺐다 — 장 합계 300만 원 미만 규칙과 충돌. 300만~350만이면 「먼저 수정 / 나누어 발행」만 묻는다. SPEC Q-5 · R-TS-9 갱신 필요."
   },
   "s1note": {
    "x": 2160,
    "y": 1200,
    "w": 520,
    "fill": "gray",
-   "text": "S1 32열 읽기: ① 체크·상태·입고 + A~E(날짜~품목명) 고정 ② 그룹 머리글(판매 F–K · 선납·계산서 L–R · 결제 S–V · 매입 W–AF) ③ 머리글에 엑셀 열 문자 ④ 열 그룹 체크로 숨기기 ⑤ 품목명은 말줄임 + 선택 행 상세 줄에 전체 표시."
+   "text": "S1 32열 읽기: ① 체크·상태·입고 + A~E(날짜~품목명) 고정, 경계에만 1px 세로선 ② 그룹 머리글(판매 F–K · 선납·계산서 L–R · 결제 S–V · 매입 W–AF) ③ 머리글에 엑셀 열 문자 ④ 열 그룹 체크로 숨기기 ⑤ 품목명은 말줄임 + 선택 행 상세 줄에 전체 표시. 탭이 하나라 탭 줄 없음."
+  },
+  "s2note": {
+   "x": 1120,
+   "y": 7650,
+   "w": 460,
+   "fill": "orange",
+   "text": "가정: 입금 「합계」는 공급가액 × 1.1로 채우고 고칠 수 있게 했다. 엑셀 선수금현황에서 늘 1.1배인지 확인 필요. 잔액 = 입금 합계 − 반제 합계."
+  },
+  "s5note": {
+   "x": 1120,
+   "y": 13400,
+   "w": 480,
+   "fill": "orange",
+   "text": "가정: 납품서 일자는 파일(상호) 하나에 하나 — 블록 공통. 파일 이름 「<상호> 납품서 (YYYY-MM-DD).xls」는 SPEC에 없어 임시로 정했다."
+  },
+  "s7note": {
+   "x": 560,
+   "y": 15450,
+   "w": 520,
+   "fill": "orange",
+   "text": "확인 필요: R-TS-12 파일 이름이 약칭(고대구로)과 상호(고대구로병원)를 둘 다 써서 이름을 3종으로 그렸다 — 원장 표기 · 정식명칭(귀하) · 파일 이름 약칭. 선수금현황의 표기(고대구로)가 파일 이름 약칭과 같은지도 확인 필요."
+  },
+  "s8note": {
+   "x": 560,
+   "y": 17400,
+   "w": 520,
+   "fill": "orange",
+   "text": "가정: 다시 이관 = 지금 데이터를 원본 파일 내용으로 바꾼다 (R-IM-6은 경고만 정함). 결과 수치 중 35,197 · 27,260 · 17,766은 SPEC 실측값, 나머지는 예시."
   }
  },
  "designSystems": []

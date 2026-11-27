@@ -5,20 +5,25 @@
 
 ## 출처
 
-- Claude Design 캔버스: https://claude.ai/artifact/DcZFiS7d77SdViTqvht1Wc (「SageLM 화면 디자인 — S1 · S6」)
-- **로컬 사본 (기준)**: `docs/design/*.dc.html` 16개 + `canvas.json` (2026-11-27 수령). 원본이 바뀌어도 이 사본으로 잰다
+- Claude Design 캔버스: https://claude.ai/artifact/DcZFiS7d77SdViTqvht1Wc (「SageLM 화면 디자인 — S1~S8」)
+- **로컬 사본 (기준)**: `docs/design/*.dc.html` 48개 + `canvas.json` (2026-11-27 S1·S6 1차, S2~S8 2차 수령). 원본이 바뀌어도 이 사본으로 잰다
 - 치수·색은 각 파일의 인라인 `style`에 있다. 사본은 Pretendard를 원격 주소로 불러오므로 로컬에서 열면 대체 서체로 보일 수 있다 — 글자 폭은 목업이 아니라 GDI로 실측한다 (`sagelm-ui` 「크기와 좌표」)
 
 | 화면 | 파일 |
 |---|---|
-| S1 선납서 | `Main`(기본) · `S1-groups` · `S1-empty` · `S1-loading` · `S1-error` · `S1-align-proposal`(B안) · `S1-dialog-edit` · `S1-dialog-confirm` |
+| S1 선납서 | `Main`(기본, B안) · `S1-groups` · `S1-empty` · `S1-loading` · `S1-error` · `S1-dialog-edit` · `S1-dialog-confirm` |
 | S6 거래명세서 | `S6-main` · `S6-rule-error` · `S6-empty` · `S6-saving` · `S6-done` · `S6-dialog-over300` · `S6-dialog-split` |
-| 규격 변경 제안 | `Spec-proposals` |
-| 미수령 | S2 · S3 · S4 · S5 · S7 · S8 |
+| S2 선수금현황 | `S2-main` · `S2-empty` · `S2-loading` · `S2-error` · `S2-dialog-deposit` · `S2-dialog-offset` |
+| S3 주문 입력 | `S3-main` · `S3-empty` · `S3-loading` · `S3-error` · `S3-dialog-leave` |
+| S4 단가 | `S4-main` · `S4-empty` · `S4-loading` · `S4-error` · `S4-dialog-delete` |
+| S5 납품서 | `S5-main` · `S5-empty` · `S5-loading` · `S5-done` · `S5-error` · `S5-dialog-price` — **블록마다 날짜(R-DN-7) 수정 요청 중** |
+| S7 거래처 설정 | `S7-main` · `S7-empty` · `S7-loading` · `S7-error` · `S7-dialog-add` |
+| S8 엑셀 이관 | `S8-main` · `S8-empty` · `S8-running` · `S8-done` · `S8-error` · `S8-dialog-rerun` |
+| 규격 변경 제안 · 결정 기록 | `Spec-proposals` |
 
 ## 채택 결정 (2026-11-27 사용자 결정)
 
-Claude Design의 규격 변경 제안 4건을 **모두 채택**한다. 목업 본안(`Main`)은 현행 규격으로, 제안은 `S1-align-proposal`에만 그려져 있다 — **구현 기준은 B안이다.**
+Claude Design의 규격 변경 제안 4건을 **모두 채택**한다. 2차 수령분부터 **모든 목업이 B안 규격**이다 (S1 본안 포함, 제안 아트보드는 없앴다).
 
 | # | 항목 | 현재 규격 (`sagelm-ui`) | 채택 값 | 범위 |
 |---|---|---|---|---|
@@ -37,6 +42,11 @@ Claude Design의 규격 변경 제안 4건을 **모두 채택**한다. 목업 �
 | 4 | 배지 색 4조합 (목업 가정) | **채택** — 확정·통과 `#EEF4EE/#D5E0D3/#41603F` · 견적·제외 `#FBF5EE/#EBDCC6/#8A6A32` · 위반 `#F8EBE9/#E0BDB6/#9C4433` · 중립 `#F2EEE7/#E4DFD7/#6E655B` | 기존 토큰의 조합이다 |
 | 5 | 스크롤바 17 · 상태바 24 (목업 가정) | 구현 때 실측해 목업과 비교 | 시스템 값이라 목업이 정할 수 없다 |
 | 6 | 「권장 범위 밖」 배지 | **중립 배지** (경고 아님) | SPEC R-TS-5 — 남은 장은 290만 미만이어도 정상. 9월 실물 중 2,988,700원 장도 범위 밖이다 |
+| 7 | S2 입금 합계 = 공급가액 × 1.1 자동 (목업 가정) | **채택** — SPEC R-PP-4 | 원본 실측 99.8% 일치 |
+| 8 | S5 납품서 날짜 — 파일 하나에 하나 (목업 가정) | **버린다** — 교수님 블록마다 날짜 (SPEC R-DN-7). Claude Design에 수정 요청 | 사용자 결정, 실물 납품서도 블록마다 다르다 |
+| 9 | S5 파일 이름 `<상호> 납품서 (YYYY-MM-DD).xls` (목업 가정) | **채택** — SPEC R-DN-8 | |
+| 10 | S7 거래처 이름 3종 (목업 가정) | **채택** — SPEC 4.5 | 사용자 결정, 실데이터에 3종이 다 있다 |
+| 11 | S8 「다시 이관」 = 원본으로 교체 (목업 가정) | **채택** — SPEC R-IM-6 | 이관은 한 번 하는 작업이다 |
 
 ### 새 상수가 필요한 요소 (목업 실측, 규격 안)
 
@@ -56,7 +66,7 @@ Claude Design의 규격 변경 제안 4건을 **모두 채택**한다. 목업 �
 | D1 | 채택 규격 정비 — `sagelm-ui` 규칙 갱신 + `SageDefine.h` 상수 + 표 정렬·경계선·탭 숨김 + 고정폭 숫자 파생 서체 | 샘플 업무 화면 캡처에서 정렬·경계선이 B안과 같고, 동작은 그대로 (verify 통과) | 대기 |
 | D2 | S1 적용 | 기능 Step 3과 함께 — 그 Step의 verify | 대기 · D1 먼저 |
 | D3 | S6 적용 | 기능 Step 7과 함께 | 대기 · D1 먼저 |
-| D4 | S2~S5 · S7 · S8 수령 후 적용 | — | 디자인 미수령 |
+| D4 | S2~S5 · S7 · S8 적용 | 각 기능 Step과 함께 | 디자인 받음 (S5 수정 대기) · D1 먼저 |
 
 ### Step 간 의존
 

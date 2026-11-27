@@ -43,3 +43,8 @@
 - **목적**: Claude Design S1·S6 결과 수령과 채택 결정 기록
 - **변경 내용**: 목업 사본 16개 + `canvas.json`, `DESIGN_PLAN.md` 신설(제안 4건 채택, 어긋나는 지점 6곳, 적용 Step D1~D4), SPEC Q-5 확정(R-TS-9 수정), 계획 상태 갱신
 - **검증**: verify 통과 (코드 변경 없음 — `-SkipBuild`)
+
+## [2026-11-27] docs/design-s2-s8
+- **목적**: Claude Design S2~S8 수령과 목업 가정 결정
+- **변경 내용**: 목업 사본 48개로 갱신(S1-align-proposal 제거), SPEC R-IM-6·R-PP-4·R-DN-7·R-DN-8·4.5 추가/수정과 Q-7 확정, DESIGN_PLAN 결정 7~11, 계획의 디자인 대기 표시 정리
+- **검증**: verify 통과 (코드 변경 없음 — `-SkipBuild`)
