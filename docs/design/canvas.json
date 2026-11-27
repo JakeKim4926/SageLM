@@ -1,0 +1,182 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-27T04:19:58Z"
+ },
+ "title": "SageLM 화면 디자인 — S1 · S6",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "title": "S1 선납서 · 기본 (3행 선택)"
+  },
+  "S1-groups.dc.html": {
+   "x": 2000,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "title": "S1 · 열 그룹 접기"
+  },
+  "S1-empty.dc.html": {
+   "x": 4000,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "title": "S1 · 빈 상태"
+  },
+  "S1-loading.dc.html": {
+   "x": 6000,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "title": "S1 · 로딩"
+  },
+  "S1-error.dc.html": {
+   "x": 8000,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "title": "S1 · 오류"
+  },
+  "S1-align-proposal.dc.html": {
+   "x": 10000,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "title": "S1 · 제안 B안 (정렬·경계선·고정폭 숫자)"
+  },
+  "S1-dialog-edit.dc.html": {
+   "x": 0,
+   "y": 1200,
+   "w": 1160,
+   "h": 740,
+   "title": "S1 · 행 수정 다이얼로그"
+  },
+  "S1-dialog-confirm.dc.html": {
+   "x": 1240,
+   "y": 1200,
+   "w": 800,
+   "h": 224,
+   "title": "S1 · 확인 메시지"
+  },
+  "S6-main.dc.html": {
+   "x": 0,
+   "y": 2400,
+   "w": 1920,
+   "h": 1080,
+   "title": "S6 거래명세서 · 기본"
+  },
+  "S6-rule-error.dc.html": {
+   "x": 2000,
+   "y": 2400,
+   "w": 1920,
+   "h": 1080,
+   "title": "S6 · 오류 (금지 규칙 위반)"
+  },
+  "S6-empty.dc.html": {
+   "x": 4000,
+   "y": 2400,
+   "w": 1920,
+   "h": 1080,
+   "title": "S6 · 빈 상태"
+  },
+  "S6-saving.dc.html": {
+   "x": 6000,
+   "y": 2400,
+   "w": 1920,
+   "h": 1080,
+   "title": "S6 · 로딩 (저장 중)"
+  },
+  "S6-done.dc.html": {
+   "x": 8000,
+   "y": 2400,
+   "w": 1920,
+   "h": 1080,
+   "title": "S6 · 저장 완료"
+  },
+  "S6-dialog-over300.dc.html": {
+   "x": 0,
+   "y": 3600,
+   "w": 480,
+   "h": 264,
+   "title": "S6 · 300만~350만 확인"
+  },
+  "S6-dialog-split.dc.html": {
+   "x": 560,
+   "y": 3600,
+   "w": 480,
+   "h": 392,
+   "title": "S6 · 수량 나누기"
+  },
+  "Spec-proposals.dc.html": {
+   "x": 0,
+   "y": 4392,
+   "w": 1600,
+   "h": 1100,
+   "title": "규격 변경 제안"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "S1-groups.dc.html",
+  "S1-empty.dc.html",
+  "S1-loading.dc.html",
+  "S1-error.dc.html",
+  "S1-align-proposal.dc.html",
+  "S1-dialog-edit.dc.html",
+  "S1-dialog-confirm.dc.html",
+  "S6-main.dc.html",
+  "S6-rule-error.dc.html",
+  "S6-empty.dc.html",
+  "S6-saving.dc.html",
+  "S6-done.dc.html",
+  "S6-dialog-over300.dc.html",
+  "S6-dialog-split.dc.html",
+  "Spec-proposals.dc.html"
+ ],
+ "notes": {
+  "t_s1": {
+   "x": 0,
+   "y": -300,
+   "text": "S1 선납서 (주문 원장)",
+   "kind": "title1",
+   "maxW": 11920
+  },
+  "t_s6": {
+   "x": 0,
+   "y": 2100,
+   "text": "S6 거래명세서 만들기",
+   "kind": "title1",
+   "maxW": 9920
+  },
+  "t_spec": {
+   "x": 0,
+   "y": 4092,
+   "text": "규격 변경 제안",
+   "kind": "title1",
+   "maxW": 1600
+  },
+  "q5": {
+   "x": 1120,
+   "y": 3600,
+   "w": 420,
+   "fill": "orange",
+   "text": "SPEC Q-5 미결 — 300만~350만 확인 다이얼로그는 「나누지 않고 한 장으로 둘지 묻는다」는 가정으로 그렸다. 「한 장으로」는 R-TS-4(장 합계 < 300만)와 충돌하므로 고객 확인 전에는 구현하지 않는다."
+  },
+  "s1note": {
+   "x": 2160,
+   "y": 1200,
+   "w": 520,
+   "fill": "gray",
+   "text": "S1 32열 읽기: ① 체크·상태·입고 + A~E(날짜~품목명) 고정 ② 그룹 머리글(판매 F–K · 선납·계산서 L–R · 결제 S–V · 매입 W–AF) ③ 머리글에 엑셀 열 문자 ④ 열 그룹 체크로 숨기기 ⑤ 품목명은 말줄임 + 선택 행 상세 줄에 전체 표시."
+  }
+ },
+ "designSystems": []
+}
