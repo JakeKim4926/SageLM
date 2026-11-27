@@ -28,3 +28,8 @@
 - **목적**: 작업 루프를 PR 없이 `develop` 머지까지 에이전트가 끝내도록 확정 (사용자 결정)
 - **변경 내용**: `git-workflow`에 「develop 머지」 절차(squash → 재검증 → push → 브랜치 삭제), CLAUDE.md 루프 9단계 교체, `PR_LOG.md` → `MERGE_LOG.md`
 - **검증**: verify 통과 (단위 테스트 4)
+
+## [2026-11-27] chore/allow-merge-git
+- **목적**: develop 머지 절차가 권한 확인 없이 돌도록 (사용자 승인)
+- **변경 내용**: `.claude/settings.json`에 머지 절차의 git 명령 8종 허용 — checkout · add · commit · merge --squash · reset --merge · pull/push origin develop · branch -D
+- **검증**: verify 통과 (단위 테스트 4)
