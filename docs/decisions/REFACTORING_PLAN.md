@@ -128,7 +128,12 @@
   - [x] 수정 창 `SageLedgerRowDlg` — 3칸 32열, 계산 열 실시간, 원문 보존 표시, 숫자 칸 오류는 칸 테두리 + 인라인 한 줄
   - [x] core `SageLedgerRowEditor`(R-LV-5·6·9·10) — 테스트 · 저장소 `LoadEditOptions`·`SaveRecord`·`DeleteRecords`
   - [x] 공통 컨트롤: `CSageEdit` 글자 안쪽 여백·세로 가운데(비클라이언트), 읽기 전용 면, `CSageComboBox` 테두리·선택 글자 직접 그리기
-- 4-C 주문 입력 화면 (`S3`, 여러 줄 · 단가 DB 자동완성 · 수주번호 자동, Q-4 일련문자) — 4-B 뒤 상세화
+- 4-C 주문 입력 — 둘로 나눈다 (2026-12-01)
+  - 4-C1 주문 입력 화면과 저장 (`feature/order-entry`) — ✅ 2026-12-01
+    - [x] core `SageOrderNumber`(R-OR-4 · Q-4 일련문자 A~Z → a~z → 1, 2, …) · `SageOrderEntry`(R-OR-5·6·7 검사·레코드 만들기·합계) — 테스트 14
+    - [x] 저장소 `SageOrderRepository` — 그날 번호 읽기, 원장 중복 검사, 한 트랜잭션 저장
+    - [x] 사이드바 「원장 > 주문 입력」, `SageOrderPanel`(S3) — 정보 카드, 품목 표 칸 편집(Tab·Enter·Esc), 지우기, 합계·오류 줄, 견적/확정, 초기화·저장. 저장 뒤 선납서는 다음에 열 때 다시 조회
+  - 4-C2 단가 DB 자동완성(R-OR-2) · 떠날 때 확인(`S3-dialog-leave`) · 확정할 때 빈 수주번호 부여(R-QT-5) — 대기
 
 ## Step 6 — 납품서 (F8)
 

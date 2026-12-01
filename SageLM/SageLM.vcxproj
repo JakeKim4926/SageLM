@@ -219,6 +219,15 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SageOrderPanel.h" />
+    <ClInclude Include="app\ui\order\SageOrderLoader.h" />
+    <ClInclude Include="app\infra\db\SageOrderRepository.h" />
+    <ClInclude Include="app\core\order\SageOrderAccess.h" />
+    <ClInclude Include="app\core\order\ISageOrderStore.h" />
+    <ClInclude Include="app\core\order\SageOrderEntry.h" />
+    <ClInclude Include="app\core\order\SageOrderNumber.h" />
+    <ClInclude Include="app\core\order\SageOrderDto.h" />
+    <ClInclude Include="app\core\order\SageOrderDefine.h" />
     <ClInclude Include="app\ui\dialogs\SageLedgerRowDlg.h" />
     <ClInclude Include="app\core\ledger\SageLedgerRowEditor.h" />
     <ClInclude Include="app\common\SageIsoDate.h" />
@@ -337,6 +346,12 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\panels\SageOrderPanel.cpp" />
+    <ClCompile Include="app\ui\order\SageOrderLoader.cpp" />
+    <ClCompile Include="app\infra\db\SageOrderRepository.cpp" />
+    <ClCompile Include="app\core\order\SageOrderAccess.cpp" />
+    <ClCompile Include="app\core\order\SageOrderEntry.cpp" />
+    <ClCompile Include="app\core\order\SageOrderNumber.cpp" />
     <ClCompile Include="app\ui\dialogs\SageLedgerRowDlg.cpp" />
     <ClCompile Include="app\core\ledger\SageLedgerRowEditor.cpp" />
     <ClCompile Include="app\common\SageIsoDate.cpp" />

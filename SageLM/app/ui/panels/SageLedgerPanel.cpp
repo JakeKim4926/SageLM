@@ -83,7 +83,8 @@ SageLedgerPanel::SageLedgerPanel()
 	, m_bFirstPagePending(FALSE)
 	, m_nQueryStartTick(0)
 	, m_nViewState(SAGE_LEDGER_VIEW_LOADING)
-	, m_bUpdating(FALSE) {
+	, m_bUpdating(FALSE)
+	, m_bDataChanged(FALSE) {
 }
 
 BOOL SageLedgerPanel::Create(CWnd* pParent, UINT nId) {
@@ -380,11 +381,16 @@ BOOL SageLedgerPanel::PreTranslateMessage(MSG* pMsg) {
 }
 
 void SageLedgerPanel::Activate() {
-	if (m_bActivated)
+	if (m_bActivated && !m_bDataChanged)
 		return;
 	m_bActivated = TRUE;
+	m_bDataChanged = FALSE;
 	m_loader.SubmitOptions(GetSafeHwnd(), CString());
 	StartQuery();
+}
+
+void SageLedgerPanel::MarkDataChanged() {
+	m_bDataChanged = TRUE;
 }
 
 BOOL SageLedgerPanel::IsValidDateText(const CString& strText) const {

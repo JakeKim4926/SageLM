@@ -117,8 +117,12 @@ void CSageEdit::OnNcPaint() {
 	dc.ExcludeClipRect(rectClient);
 	dc.FillSolidRect(rectFrame, GetFieldColor());
 	dc.RestoreDC(nSaved);
-	CBrush brushFrame(m_nState == SAGE_EDIT_ERROR
-		? SAGE_COLOR_ERROR : SAGE_COLOR_BORDER);
+	COLORREF clrFrame = SAGE_COLOR_BORDER;
+	if (m_nState == SAGE_EDIT_ERROR)
+		clrFrame = SAGE_COLOR_ERROR;
+	else if (m_nState == SAGE_EDIT_ACTIVE)
+		clrFrame = SAGE_COLOR_PRIMARY;
+	CBrush brushFrame(clrFrame);
 	dc.FrameRect(rectFrame, &brushFrame);
 }
 

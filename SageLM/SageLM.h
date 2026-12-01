@@ -14,6 +14,7 @@ class SageExcelWorkbookReader;
 class SageLedgerImportRepository;
 class SageLedgerRepository;
 class SageDeliveryRepository;
+class SageOrderRepository;
 class SageDeliveryExcelWriter;
 
 // CSageLMApp:
@@ -41,6 +42,7 @@ private:
 	SageLedgerImportRepository* m_pLedgerImportRepository;
 	SageLedgerRepository* m_pLedgerRepository;
 	SageDeliveryRepository* m_pDeliveryRepository;
+	SageOrderRepository* m_pOrderRepository;
 	SageDeliveryExcelWriter* m_pDeliveryWriter;
 
 	HANDLE LoadPrivateFont(UINT nResourceId);

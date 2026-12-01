@@ -164,6 +164,20 @@ void CSageGridCtrl::SetScrollBarsVisible(BOOL bVisible) {
 	}
 }
 
+BOOL CSageGridCtrl::FindCellRect(int nRow, int nColumn, CRect& rectCell) const {
+	CRect rectBody = GetBodyRect();
+	if (nRow < m_nTopRow || nRow >= m_nRowCount)
+		return FALSE;
+	int nTop = rectBody.top + (nRow - m_nTopRow) * SAGE_LIST_ROW_HEIGHT;
+	if (nTop + SAGE_LIST_ROW_HEIGHT > rectBody.bottom)
+		return FALSE;
+	return FindColumnRect(nColumn, nTop, nTop + SAGE_LIST_ROW_HEIGHT, rectCell);
+}
+
+void CSageGridCtrl::ScrollRowIntoView(int nRow) {
+	EnsureRowVisible(nRow);
+}
+
 void CSageGridCtrl::SelectRows(const std::vector<int>& arrRows) {
 	m_selection.Clear();
 	for (int nRow : arrRows) {
@@ -754,6 +768,8 @@ void CSageGridCtrl::OnLButtonDown(UINT nFlags, CPoint point) {
 	m_nFocusRow = nRow;
 	Invalidate(FALSE);
 	NotifyParent(WM_SAGE_GRID_SELECTION_CHANGED, 0, 0);
+	if (nColumn != SAGE_GRID_NO_COLUMN)
+		NotifyParent(WM_SAGE_GRID_CELL_CLICKED, static_cast<WPARAM>(nRow), static_cast<LPARAM>(nColumn));
 }
 
 void CSageGridCtrl::OnLButtonDblClk(UINT nFlags, CPoint point) {

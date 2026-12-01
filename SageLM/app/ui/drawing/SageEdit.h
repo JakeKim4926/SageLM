@@ -3,7 +3,8 @@
 enum SageEditState
 {
 	SAGE_EDIT_NORMAL,
-	SAGE_EDIT_ERROR
+	SAGE_EDIT_ERROR,
+	SAGE_EDIT_ACTIVE
 };
 
 class CSageEdit : public CEdit

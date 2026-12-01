@@ -143,3 +143,8 @@
 - **목적**: Step 4-B 선납서 행 추가·수정·삭제 (R-LV-5·6·9·10)
 - **변경 내용**: core `SageLedgerRowEditor`(칸별 입력 규칙·원문 보존·계산 열·새 행 기본값), 날짜 검사를 common `SageIsoDate`로 옮김(납품서도 사용). 저장소 `LoadEditOptions`·`SaveRecord`(값+원문 열)·`DeleteRecords`, 삭제는 상태 바꾸기 경로(`SAGE_LEDGER_UPDATE_DELETE`). 수정 창 `SageLedgerRowDlg`, 선택 바 버튼별 켜짐 조건(늘·한 행·선택), 그리드 더블클릭 알림, 선택 바 액션 ID를 41600번대로. `CSageEdit` 안쪽 여백·세로 가운데·읽기 전용 면, `CSageComboBox` 테두리·선택 글자 그리기·글자 시작 맞춤, 경고 글자색 역할
 - **검증**: verify 통과(테스트 130, 신규 11). 앱 실행 — 수정 창 「2박스」 오류(칸 테두리·인라인), 수량 3·단가 500,000 저장 → DB 공급가 1,500,000·부가세 150,000·계산서 년 원문 「처리」 보존, 저장 뒤 선택 유지·요약 갱신, 행 추가(원본 행 0·오늘·확정·미입고, 2 × 1,234.5 계산), 삭제 확인(예/아니오) 후 DB 삭제, 글자 시작 위치 실측(에디트·콤보 128~130), 1920 폭 선택 바. 시험 후 개발 DB 되돌림
+
+## [2026-12-01] feature/order-entry
+- **목적**: Step 4-C1 주문 입력 화면과 저장 (R-OR-1·3·4·5·6·7, Q-4)
+- **변경 내용**: core `SageOrderNumber`(날짜 코드·일련문자 A~Z → a~z → 1, 2, …·품목 번호) · `SageOrderEntry`(줄 번호 다시 매기기·검사·레코드·합계) · `ISageOrderStore`/`SageOrderAccess`. infra `SageOrderRepository`(그날 번호·원장 중복·한 트랜잭션 저장, 레코드 쓰기는 원장 저장소 재사용). ui `SageOrderLoader`(워커) · `SageOrderPanel`(S3) · 사이드바 「원장 > 주문 입력」. 공통: `CSageGridCtrl` 칸 클릭 알림·칸 위치·행 보이기, `CSageEdit` 편집 중 상태, 선납서 `MarkDataChanged`(저장 뒤 다음에 열 때 재조회)
+- **검증**: verify 통과(테스트 144, 신규 14). 앱 실행 — 첫 번호 LM261201A, 2줄 Tab 입력·합계 25,500/2,550/28,050, 저장 → DB 확정·미입고·메모 2줄 모두·원가 있는 줄만 매입수량 2, 저장 뒤 다음 번호 B, 숫자 아닌 단가·원장에 있는 수주번호는 저장 안 하고 오류 줄 표시, 선납서 재조회 35,199행. 시험 행 2건 지워 개발 DB 되돌림

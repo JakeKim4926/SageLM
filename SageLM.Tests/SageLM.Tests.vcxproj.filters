@@ -22,8 +22,23 @@
     <Filter Include="테스트\core\delivery">
       <UniqueIdentifier>{24B5FB16-7C18-4399-9B5E-3524B2C3EDD6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="테스트\core\order">
+      <UniqueIdentifier>{0D5328C7-A8CA-45E8-8A70-615E56F05DA9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\order\SageOrderEntryTests.cpp">
+      <Filter>테스트\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="core\order\SageOrderNumberTests.cpp">
+      <Filter>테스트\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderEntry.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderNumber.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\SageLedgerRowEditorTests.cpp">
       <Filter>테스트\core</Filter>
     </ClCompile>

@@ -35,6 +35,7 @@ public:
     BOOL Create(CWnd* pParent, UINT nId);
     void Layout(const CRect& rectPanel);
     void Activate();
+    void MarkDataChanged();
     virtual BOOL FindCell(int nRow, int nColumn, SageGridCell& cell) const;
 
 protected:
@@ -130,6 +131,7 @@ private:
     std::set<__int64> m_setRestoreIds;
     CString m_strPendingStatus;
     BOOL m_bUpdating;
+    BOOL m_bDataChanged;
 
     CSageLabel m_wndPeriodLabel;
     CEdit m_wndDateFrom;

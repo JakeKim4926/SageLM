@@ -5,6 +5,7 @@
 #include "app/ui/panels/SageWorkspacePanel.h"
 #include "app/ui/panels/SageLedgerPanel.h"
 #include "app/ui/panels/SageDeliveryPanel.h"
+#include "app/ui/panels/SageOrderPanel.h"
 #include "app/ui/drawing/SageLabel.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/ui/panels/SageHeaderPanel.h"
@@ -43,6 +44,7 @@ protected:
     SageWorkspacePanel m_panelWorkspace;
     SageLedgerPanel m_panelLedger;
     SageDeliveryPanel m_panelDelivery;
+    SageOrderPanel m_panelOrder;
     DWORD_PTR m_nScreen;
 
 protected:
@@ -68,6 +70,7 @@ protected:
     afx_msg LRESULT OnWorkspaceTabChanged(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceStatus(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceStateChanged(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnLedgerDataChanged(WPARAM wParam, LPARAM lParam);
     afx_msg void OnDropFiles(HDROP hDropInfo);
 
     DECLARE_MESSAGE_MAP()

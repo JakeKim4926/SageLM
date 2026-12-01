@@ -89,6 +89,8 @@ public:
     void SelectAll();
     void SelectOnlyRow(int nRow);
     void SelectRows(const std::vector<int>& arrRows);
+    BOOL FindCellRect(int nRow, int nColumn, CRect& rectCell) const;
+    void ScrollRowIntoView(int nRow);
 
     int GetRowCount() const;
     const SageGridSelection& GetSelection() const;

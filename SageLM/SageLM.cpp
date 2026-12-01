@@ -14,6 +14,8 @@
 #include "app/infra/db/SageDeliveryRepository.h"
 #include "app/infra/office/SageDeliveryExcelWriter.h"
 #include "app/core/delivery/SageDeliveryAccess.h"
+#include "app/infra/db/SageOrderRepository.h"
+#include "app/core/order/SageOrderAccess.h"
 #include "app/infra/office/SageExcelWorkbookReader.h"
 #include "app/core/workflow/SageWorkflowRegistry.h"
 #include "app/ui/frame/MainFrm.h"
@@ -44,6 +46,7 @@ CSageLMApp::CSageLMApp() noexcept
 	, m_pLedgerImportRepository(NULL)
 	, m_pLedgerRepository(NULL)
 	, m_pDeliveryRepository(NULL)
+	, m_pOrderRepository(NULL)
 	, m_pDeliveryWriter(NULL) {
 	for (int i = 0; i < SAGE_PRIVATE_FONT_COUNT; ++i)
 		m_hPrivateFonts[i] = NULL;
@@ -198,9 +201,14 @@ void CSageLMApp::ConnectDelivery() {
 	m_pDeliveryRepository = new SageDeliveryRepository(sageDBMgr.GetSqlContext());
 	m_pDeliveryWriter = new SageDeliveryExcelWriter();
 	SageDeliveryAccess::Connect(m_pDeliveryRepository, m_pDeliveryWriter);
+	m_pOrderRepository = new SageOrderRepository(sageDBMgr.GetSqlContext(), m_pLedgerRepository);
+	SageOrderAccess::ConnectStore(m_pOrderRepository);
 }
 
 void CSageLMApp::DisconnectDelivery() {
+	SageOrderAccess::DisconnectStore();
+	delete m_pOrderRepository;
+	m_pOrderRepository = NULL;
 	SageDeliveryAccess::Disconnect();
 	delete m_pDeliveryRepository;
 	m_pDeliveryRepository = NULL;

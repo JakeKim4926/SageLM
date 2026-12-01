@@ -153,6 +153,24 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\panels\SageOrderPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\order\SageOrderLoader.cpp">
+      <Filter>소스 파일\app\ui\order</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageOrderRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\order\SageOrderAccess.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\order\SageOrderEntry.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\order\SageOrderNumber.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\dialogs\SageLedgerRowDlg.cpp">
       <Filter>소스 파일\app\ui\dialogs</Filter>
     </ClCompile>
@@ -444,8 +462,47 @@
     <Filter Include="소스 파일\app\ui\delivery">
       <UniqueIdentifier>{B5CE6863-1793-48AC-A760-F2118ADF0952}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\app\core\order">
+      <UniqueIdentifier>{0AFE55AF-CA65-4F72-BA0C-C85CA92EFB69}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\order">
+      <UniqueIdentifier>{899868CC-59E0-4D5E-8D27-C9BCB24E874A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\order">
+      <UniqueIdentifier>{5B79F6FE-1CCE-4A31-8AF2-F612786F67CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\order">
+      <UniqueIdentifier>{80DC7579-B9FE-48D9-8DB7-8A9817E3168E}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SageOrderPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\order\SageOrderLoader.h">
+      <Filter>헤더 파일\app\ui\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageOrderRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderAccess.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\ISageOrderStore.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderEntry.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderNumber.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderDto.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderDefine.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\dialogs\SageLedgerRowDlg.h">
       <Filter>헤더 파일\app\ui\dialogs</Filter>
     </ClInclude>
