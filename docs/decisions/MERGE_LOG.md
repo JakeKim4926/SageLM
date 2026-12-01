@@ -178,3 +178,8 @@
 - **목적**: Step 7-A 거래처 설정 (SPEC 4.5 · R-TS-2·3·12 준비)
 - **변경 내용**: core `app/core/customer`(DTO · `ISageCustomerStore` · `SageCustomerAccess` · `SageCustomerSettings` 거르기·정렬·상호 추가 검사). infra `SageCustomerRepository`(원장 상호·교수님과 `SageCompany`·`SageCustomer`를 합쳐 읽고, 이름·분할 규칙 UPSERT, 최근 거래명세서 날짜). ui `SageCustomerLoader` · `SageCustomerPanel`(`SageCompanyNamesPanel` + `SageSplitRulePanel`) · `SageCompanyAddDlg` · 사이드바 「설정 > 거래처 설정」 · 떠날 때 확인. 공통 표에 토글·메모 셀. `SAGE_ISSUED_DOC_STATEMENT` 추가
 - **검증**: verify 통과(테스트 167, 신규 5). 앱 실행 — 상호 81곳 · 거래처 343곳, 가나다 순(처음엔 UTF-16LE 바이트 순이라 뒤섞였다 → core 정렬로 고침), 「고대구로」 검색, 정식명칭·약칭 칸 편집 → 「고친 칸 2」·배지 81→80, 최은서 토글 → 「켜짐 1」·「바뀜 — 저장 전」, 이름 저장 뒤에도 규칙 수정 유지 → 규칙 저장, DB `SageCompany`·`SageCustomer` 반영, 상호 추가 창 중복·정식명칭 빈 칸 오류·추가 저장. 시험 뒤 개발 DB 백업으로 되돌림
+
+## [2026-12-02] fix/trim-customer-names
+- **목적**: 앞뒤 공백만 다른 상호·교수님이 다른 거래처로 갈리는 문제 (R-IM-8)
+- **변경 내용**: 이관 열 종류 `SAGE_FIELD_NAME`(다듬은 글자) — 선납서·선수금현황의 상호·교수님. `SqlInitializer::TrimCustomerNames` — 앱 시작 때 선납서·선수금현황·발행 기록의 상호·교수님 앞뒤 공백·탭·개행을 지운다(이미 정리됐으면 바뀌는 행 없음). 주문 입력·행 수정 창은 이미 다듬고 있었다
+- **검증**: verify 통과(테스트 168, 신규 1). 앱 실행 뒤 개발 DB — 공백 붙은 상호·교수님 0행(선납서·선수금현황), 행 수 그대로(35,197 · 27,253 · 단가 17,764 · 메모 18,592), 거래처 설정 상호 81→77 · 거래처 343→322, 「고대구로병원」 한 곳 125명, 최은서 1,147행. 이 정리는 의도한 결과라 개발 DB를 되돌리지 않았다

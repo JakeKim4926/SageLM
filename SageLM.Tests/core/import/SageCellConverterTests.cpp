@@ -122,6 +122,15 @@ public:
         Assert::IsTrue(value.strRaw.IsEmpty() == TRUE);
     }
 
+    TEST_METHOD(ConvertCell_R_IM_8_NameColumnTrimsSpacesAndNewlines) {
+        SageFieldValue value;
+        SageCellConverter::ConvertCell(SageImportCell(SAGE_CELL_TEXT, L" 고대구로병원\r\n"), SAGE_FIELD_NAME, value);
+        Assert::IsTrue(value.bHasValue == TRUE);
+        Assert::AreEqual(L"고대구로병원", (LPCWSTR)value.strText);
+        SageCellConverter::ConvertCell(SageImportCell(SAGE_CELL_TEXT, L" 고려대 "), SAGE_FIELD_TEXT, value);
+        Assert::AreEqual(L" 고려대 ", (LPCWSTR)value.strText);
+    }
+
     TEST_METHOD(ConvertCell_WhitespaceOnly_IsBlank) {
         SageFieldValue value;
         SageCellConverter::ConvertCell(SageImportCell(SAGE_CELL_TEXT, L" \r\n"), SAGE_FIELD_TEXT, value);

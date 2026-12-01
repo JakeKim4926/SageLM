@@ -150,6 +150,17 @@ const LPCTSTR g_arrCreateStatements[] = {
 
 constexpr int SQL_CREATE_STATEMENT_COUNT = sizeof(g_arrCreateStatements) / sizeof(g_arrCreateStatements[0]);
 
+const TCHAR* const g_arrTrimNameStatements[] = {
+    _T("UPDATE SageOrderItem SET company = NULLIF(trim(company, ' ' || char(9) || char(10) || char(13)), '') WHERE company <> trim(company, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SageOrderItem SET professor = NULLIF(trim(professor, ' ' || char(9) || char(10) || char(13)), '') WHERE professor <> trim(professor, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SagePrepayment SET company = NULLIF(trim(company, ' ' || char(9) || char(10) || char(13)), '') WHERE company <> trim(company, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SagePrepayment SET professor = NULLIF(trim(professor, ' ' || char(9) || char(10) || char(13)), '') WHERE professor <> trim(professor, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SageIssuedDocument SET company = trim(company, ' ' || char(9) || char(10) || char(13)) WHERE company <> trim(company, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SageIssuedDocument SET professor = NULLIF(trim(professor, ' ' || char(9) || char(10) || char(13)), '') WHERE professor <> trim(professor, ' ' || char(9) || char(10) || char(13));")
+};
+
+constexpr int SQL_TRIM_NAME_STATEMENT_COUNT = sizeof(g_arrTrimNameStatements) / sizeof(g_arrTrimNameStatements[0]);
+
 }
 
 SqlInitializer::SqlInitializer(SqlContext* pSqlContext) {
@@ -175,7 +186,7 @@ BOOL SqlInitializer::Initialize(CString& strError) {
         return FALSE;
     }
 
-    if (CreateTables(strError) == FALSE) {
+    if (CreateTables(strError) == FALSE || TrimCustomerNames(strError) == FALSE) {
         m_pSqlContext->Rollback(strRollbackError);
         return FALSE;
     }
@@ -195,5 +206,13 @@ BOOL SqlInitializer::CreateTables(CString& strError) {
         }
     }
 
+    return TRUE;
+}
+
+BOOL SqlInitializer::TrimCustomerNames(CString& strError) {
+    for (int i = 0; i < SQL_TRIM_NAME_STATEMENT_COUNT; ++i) {
+        if (m_pSqlContext->Execute(g_arrTrimNameStatements[i], strError) == FALSE)
+            return FALSE;
+    }
     return TRUE;
 }

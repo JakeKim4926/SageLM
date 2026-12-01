@@ -216,6 +216,12 @@ void ConvertCell(const SageImportCell& cell, SageFieldType nType, SageFieldValue
         return;
     }
 
+    if (nType == SAGE_FIELD_NAME) {
+        outValue.bHasValue = TRUE;
+        outValue.strText = TrimImportText(cell.strText);
+        return;
+    }
+
     if (cell.nKind == SAGE_CELL_ERROR) {
         outValue.strRaw = cell.strText;
         return;

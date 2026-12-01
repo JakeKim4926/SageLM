@@ -163,6 +163,7 @@
   - [x] core `app/core/customer`(`SageCustomerSettings` 걸러내기·정렬·상호 추가 검사) — 테스트 5 · 저장소 `SageCustomerRepository`(원장 상호·교수님 + `SageCompany`·`SageCustomer` 합치기, 이름·규칙 UPSERT)
   - [x] 사이드바 「설정 > 거래처 설정」, `SageCustomerPanel` = `SageCompanyNamesPanel`(칸 편집 · 정식명칭 없음 배지 · 고친 칸 수) + `SageSplitRulePanel`(검색 · 켜짐/꺼짐 pill · 토글 칸 · 바뀜 표시) + `SageCompanyAddDlg`
   - 교훈: DB 인코딩이 UTF-16LE라 SQL `ORDER BY`가 바이트(낮은 바이트 먼저) 순서다 — 「대전」이 「대구」보다 앞에 왔다. 화면 정렬은 core에서 한다
+- 공백 정리 (`fix/trim-customer-names`, R-IM-8) — ✅ 2026-12-02: 이관 때 상호·교수님 다듬기 + 앱 시작 때 기존 행 고치기. 상호 77곳 · 거래처 322곳
 - 7-B 거래명세서 내용·파일 (`feature/statement-writer`) — 대기
 - 7-C 거래명세서 화면 (`feature/statement-view`) — S6 수정본 받은 뒤
 

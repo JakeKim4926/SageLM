@@ -63,6 +63,7 @@ struct SageWorkbookContent
 enum SageFieldType
 {
     SAGE_FIELD_TEXT,
+    SAGE_FIELD_NAME,
     SAGE_FIELD_MONEY,
     SAGE_FIELD_INTEGER,
     SAGE_FIELD_DATE

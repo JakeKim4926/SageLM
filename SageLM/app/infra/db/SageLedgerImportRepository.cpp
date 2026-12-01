@@ -127,7 +127,7 @@ BOOL BindRecordFields(
             : BindOptionalText(pStatement, nIndex++, value.bHasValue, value.strText, strError);
         if (!bBound)
             return FALSE;
-        if (nType == SAGE_FIELD_TEXT)
+        if (nType == SAGE_FIELD_TEXT || nType == SAGE_FIELD_NAME)
             continue;
         if (!BindOptionalText(pStatement, nIndex++, !value.strRaw.IsEmpty(), value.strRaw, strError))
             return FALSE;
