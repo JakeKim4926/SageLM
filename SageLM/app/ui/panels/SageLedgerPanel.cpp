@@ -2,6 +2,9 @@
 #include "app/common/SageGridIdSelection.h"
 #include "app/core/ledger/SageLedgerStatusUpdate.h"
 #include "app/ui/dialogs/SageMessageBoxDlg.h"
+#include "app/ui/dialogs/SageLedgerRowDlg.h"
+#include "app/core/ledger/SageLedgerRowEditor.h"
+#include "app/common/SageIsoDate.h"
 #include "app/ui/panels/SageLedgerPanel.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/ledger/SageLedgerColumns.h"
@@ -65,6 +68,12 @@ BEGIN_MESSAGE_MAP(SageLedgerPanel, CWnd)
 	ON_COMMAND(ID_SAGE_LEDGER_CONFIRM_CMD, &SageLedgerPanel::OnConfirmAction)
 	ON_COMMAND(ID_SAGE_LEDGER_QUOTE_CMD, &SageLedgerPanel::OnQuoteAction)
 	ON_MESSAGE(WM_SAGE_LEDGER_UPDATE_DONE, &SageLedgerPanel::OnUpdateDone)
+	ON_COMMAND(ID_SAGE_LEDGER_ADD_CMD, &SageLedgerPanel::OnAddAction)
+	ON_COMMAND(ID_SAGE_LEDGER_EDIT_CMD, &SageLedgerPanel::OnEditAction)
+	ON_COMMAND(ID_SAGE_LEDGER_DELETE_CMD, &SageLedgerPanel::OnDeleteAction)
+	ON_MESSAGE(WM_SAGE_GRID_ROW_ACTIVATED, &SageLedgerPanel::OnGridRowActivated)
+	ON_MESSAGE(WM_SAGE_LEDGER_ROW_LOADED, &SageLedgerPanel::OnRowLoaded)
+	ON_MESSAGE(WM_SAGE_LEDGER_ROW_SAVED, &SageLedgerPanel::OnRowSaved)
 	ON_COMMAND(ID_SAGE_LEDGER_STATE_ACTION, &SageLedgerPanel::OnStateAction)
 END_MESSAGE_MAP()
 
@@ -140,11 +149,14 @@ void SageLedgerPanel::CreateResultControls() {
 	m_wndSummary.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_SUMMARY);
 	m_wndSelection.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_SELECTION);
 	m_wndSelection.SetCommands(ID_SAGE_LEDGER_SELECT_ALL_CMD, ID_SAGE_LEDGER_CLEAR_CMD);
-	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_RECEIVE, ID_SAGE_LEDGER_RECEIVE_CMD, SAGE_BUTTON_PRIMARY);
-	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_UNRECEIVE, ID_SAGE_LEDGER_UNRECEIVE_CMD, SAGE_BUTTON_SECONDARY);
-	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_CONFIRM, ID_SAGE_LEDGER_CONFIRM_CMD, SAGE_BUTTON_SECONDARY);
-	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_QUOTE, ID_SAGE_LEDGER_QUOTE_CMD, SAGE_BUTTON_SECONDARY);
-	m_wndSelection.AddAction(SAGE_UI_DELIVERY_ACTION, ID_SAGE_LEDGER_DELIVERY_CMD, SAGE_BUTTON_SECONDARY);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_RECEIVE, ID_SAGE_LEDGER_RECEIVE_CMD, SAGE_BUTTON_PRIMARY, SAGE_SELECTION_ENABLE_ANY);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_UNRECEIVE, ID_SAGE_LEDGER_UNRECEIVE_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ANY);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_CONFIRM, ID_SAGE_LEDGER_CONFIRM_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ANY);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_QUOTE, ID_SAGE_LEDGER_QUOTE_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ANY);
+	m_wndSelection.AddAction(SAGE_UI_DELIVERY_ACTION, ID_SAGE_LEDGER_DELIVERY_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ANY);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_ADD, ID_SAGE_LEDGER_ADD_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ALWAYS);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_EDIT, ID_SAGE_LEDGER_EDIT_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_SINGLE);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_DELETE, ID_SAGE_LEDGER_DELETE_CMD, SAGE_BUTTON_DANGER, SAGE_SELECTION_ENABLE_ANY);
 	m_wndGrid.Create(this, ID_SAGE_LEDGER_GRID);
 	m_wndDetail.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_DETAIL);
 	m_wndDetail.SetPlaceholder(SAGE_UI_LEDGER_DETAIL_PLACEHOLDER);
@@ -726,25 +738,128 @@ void SageLedgerPanel::OnQuoteAction() {
 }
 
 void SageLedgerPanel::StartUpdate(SageLedgerUpdateKind nKind) {
-	if (m_bUpdating)
-		return;
 	std::vector<__int64> arrIds;
 	CollectSelectedIds(arrIds);
-	if (arrIds.empty())
-		return;
-	if (SageLedgerStatusUpdate::NeedsConfirmation(nKind)) {
-		CString strQuestion;
-		strQuestion.Format(SAGE_UI_LEDGER_CONFIRM_QUESTION_FORMAT, static_cast<int>(arrIds.size()));
-		if (ShowSageMessageBox(strQuestion, MB_OKCANCEL) != IDOK)
-			return;
+	StartUpdateIds(nKind, arrIds);
+}
+
+BOOL SageLedgerPanel::ConfirmUpdate(SageLedgerUpdateKind nKind, int nCount) {
+	if (!SageLedgerStatusUpdate::NeedsConfirmation(nKind))
+		return TRUE;
+	CString strQuestion;
+	if (nKind == SAGE_LEDGER_UPDATE_DELETE) {
+		strQuestion.Format(SAGE_UI_LEDGER_DELETE_QUESTION_FORMAT, nCount);
+		return (ShowSageMessageBox(strQuestion, MB_YESNO | MB_ICONWARNING) == IDYES) ? TRUE : FALSE;
 	}
-	m_bUpdating = TRUE;
-	m_wndSelection.EnableControls(FALSE);
+	strQuestion.Format(SAGE_UI_LEDGER_CONFIRM_QUESTION_FORMAT, nCount);
+	return (ShowSageMessageBox(strQuestion, MB_OKCANCEL) == IDOK) ? TRUE : FALSE;
+}
+
+void SageLedgerPanel::SetBusy(BOOL bBusy) {
+	m_bUpdating = bBusy;
+	m_wndSelection.EnableControls(bBusy ? FALSE : TRUE);
+}
+
+void SageLedgerPanel::StartUpdateIds(SageLedgerUpdateKind nKind, const std::vector<__int64>& arrIds) {
+	if (m_bUpdating || arrIds.empty())
+		return;
+	if (!ConfirmUpdate(nKind, static_cast<int>(arrIds.size())))
+		return;
+	SetBusy(TRUE);
 	if (m_loader.SubmitUpdate(GetSafeHwnd(), nKind, arrIds))
 		return;
-	m_bUpdating = FALSE;
-	m_wndSelection.EnableControls(TRUE);
+	SetBusy(FALSE);
 	ShowSageMessageBox(SAGE_UI_WORKFLOW_START_FAILED, MB_ICONERROR);
+}
+
+void SageLedgerPanel::OnAddAction() {
+	StartRowLoad(0);
+}
+
+void SageLedgerPanel::OnEditAction() {
+	std::vector<__int64> arrIds;
+	CollectSelectedIds(arrIds);
+	if (arrIds.size() == 1)
+		StartRowLoad(arrIds[0]);
+}
+
+void SageLedgerPanel::OnDeleteAction() {
+	StartUpdate(SAGE_LEDGER_UPDATE_DELETE);
+}
+
+LRESULT SageLedgerPanel::OnGridRowActivated(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(lParam);
+	int nRow = static_cast<int>(wParam);
+	if (nRow >= 0 && nRow < static_cast<int>(m_arrIds.size()))
+		StartRowLoad(m_arrIds[nRow]);
+	return 0;
+}
+
+void SageLedgerPanel::StartRowLoad(__int64 nId) {
+	if (m_bUpdating)
+		return;
+	SetBusy(TRUE);
+	if (m_loader.SubmitRowLoad(GetSafeHwnd(), nId))
+		return;
+	SetBusy(FALSE);
+	ShowSageMessageBox(SAGE_UI_WORKFLOW_START_FAILED, MB_ICONERROR);
+}
+
+LRESULT SageLedgerPanel::OnRowLoaded(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(wParam);
+	SageLedgerRowLoadResult* pResult = reinterpret_cast<SageLedgerRowLoadResult*>(lParam);
+	if (pResult == NULL)
+		return 0;
+	SetBusy(FALSE);
+	if (!pResult->bSuccess) {
+		CString strError = pResult->strError;
+		delete pResult;
+		ShowSageMessageBox(strError, MB_ICONERROR);
+		return 0;
+	}
+	if (pResult->nRequestedId != 0 && !pResult->bFound) {
+		delete pResult;
+		ShowSageMessageBox(SAGE_UI_LEDGER_ROW_MISSING, MB_ICONWARNING);
+		return 0;
+	}
+	SageLedgerRecord record = pResult->bFound ? pResult->record : SageLedgerRowEditor::CreateNewRecord(SageIsoDate::Today());
+	SageLedgerEditOptions options = pResult->options;
+	delete pResult;
+
+	SageLedgerRowDlg dlg(record, options, AfxGetMainWnd());
+	INT_PTR nResult = dlg.DoModal();
+	if (nResult == SAGE_ROW_DLG_RESULT_DELETE) {
+		StartUpdateIds(SAGE_LEDGER_UPDATE_DELETE, std::vector<__int64>(1, record.nId));
+		return 0;
+	}
+	if (nResult != IDOK)
+		return 0;
+	SetBusy(TRUE);
+	if (!m_loader.SubmitRowSave(GetSafeHwnd(), dlg.GetRecord())) {
+		SetBusy(FALSE);
+		ShowSageMessageBox(SAGE_UI_WORKFLOW_START_FAILED, MB_ICONERROR);
+	}
+	return 0;
+}
+
+LRESULT SageLedgerPanel::OnRowSaved(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(wParam);
+	SageLedgerRowSaveResult* pResult = reinterpret_cast<SageLedgerRowSaveResult*>(lParam);
+	if (pResult == NULL)
+		return 0;
+	SetBusy(FALSE);
+	if (!pResult->bSuccess) {
+		CString strError = pResult->strError;
+		delete pResult;
+		ShowSageMessageBox(strError, MB_ICONERROR);
+		return 0;
+	}
+	m_setRestoreIds.clear();
+	m_setRestoreIds.insert(pResult->nSavedId);
+	m_strPendingStatus = SAGE_UI_LEDGER_DONE_SAVE;
+	delete pResult;
+	StartQuery();
+	return 0;
 }
 
 LRESULT SageLedgerPanel::OnUpdateDone(WPARAM wParam, LPARAM lParam) {
@@ -752,8 +867,7 @@ LRESULT SageLedgerPanel::OnUpdateDone(WPARAM wParam, LPARAM lParam) {
 	SageLedgerUpdateResult* pResult = reinterpret_cast<SageLedgerUpdateResult*>(lParam);
 	if (pResult == NULL)
 		return 0;
-	m_bUpdating = FALSE;
-	m_wndSelection.EnableControls(TRUE);
+	SetBusy(FALSE);
 	if (!pResult->bSuccess) {
 		CString strError = pResult->strError;
 		delete pResult;
@@ -776,6 +890,8 @@ CString SageLedgerPanel::BuildUpdateDoneText(SageLedgerUpdateKind nKind, int nCo
 		pszFormat = SAGE_UI_LEDGER_DONE_CONFIRM_FORMAT;
 	else if (nKind == SAGE_LEDGER_UPDATE_QUOTE)
 		pszFormat = SAGE_UI_LEDGER_DONE_QUOTE_FORMAT;
+	else if (nKind == SAGE_LEDGER_UPDATE_DELETE)
+		pszFormat = SAGE_UI_LEDGER_DONE_DELETE_FORMAT;
 	CString strText;
 	strText.Format(pszFormat, nCount);
 	return strText;

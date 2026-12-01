@@ -15,7 +15,30 @@ BEGIN_MESSAGE_MAP(CSageEdit, CEdit)
 END_MESSAGE_MAP()
 
 CSageEdit::CSageEdit()
-	: m_nState(SAGE_EDIT_NORMAL) {
+	: m_nState(SAGE_EDIT_NORMAL)
+	, m_nTextHeight(0) {
+}
+
+void CSageEdit::ApplyTextInset() {
+	if (!::IsWindow(GetSafeHwnd()))
+		return;
+	CClientDC dc(this);
+	CFont* pFont = GetFont();
+	CFont* pOldFont = (pFont != NULL) ? dc.SelectObject(pFont) : NULL;
+	TEXTMETRIC metric = {};
+	dc.GetTextMetrics(&metric);
+	if (pOldFont != NULL)
+		dc.SelectObject(pOldFont);
+	m_nTextHeight = metric.tmHeight;
+	SetWindowPos(NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+}
+
+COLORREF CSageEdit::GetFieldColor() const {
+	if (!IsWindowEnabled())
+		return SAGE_COLOR_LIST_HEADER;
+	if ((GetStyle() & ES_READONLY) != 0)
+		return SAGE_COLOR_APP_BACKGROUND;
+	return SAGE_COLOR_PANEL;
 }
 
 BOOL CSageEdit::PreTranslateMessage(MSG* pMsg) {
@@ -36,6 +59,20 @@ void CSageEdit::OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS* lpncsp) {
 	CEdit::OnNcCalcSize(bCalcValidRects, lpncsp);
 	::InflateRect(&lpncsp->rgrc[0],
 		-SAGE_BORDER_THICKNESS, -SAGE_BORDER_THICKNESS);
+	if (m_nTextHeight <= 0)
+		return;
+	RECT& rectClient = lpncsp->rgrc[0];
+	int nInsetY = SAGE_EDIT_MULTILINE_PAD_Y;
+	if ((GetStyle() & ES_MULTILINE) == 0) {
+		nInsetY = (rectClient.bottom - rectClient.top - m_nTextHeight) / 2;
+		if (nInsetY < 0)
+			nInsetY = 0;
+	}
+	::InflateRect(&rectClient, -SAGE_LEDGER_EDIT_TEXT_PAD_X, -nInsetY);
+	if (rectClient.right < rectClient.left)
+		rectClient.right = rectClient.left;
+	if (rectClient.bottom < rectClient.top)
+		rectClient.bottom = rectClient.top;
 }
 
 void CSageEdit::SetState(SageEditState nState) {
@@ -48,6 +85,11 @@ void CSageEdit::SetState(SageEditState nState) {
 }
 
 HBRUSH CSageEdit::CtlColor(CDC* pDC, UINT nCtlColor) {
+	if (IsWindowEnabled() && (GetStyle() & ES_READONLY) != 0) {
+		pDC->SetTextColor(SAGE_COLOR_TEXT);
+		pDC->SetBkColor(SAGE_COLOR_APP_BACKGROUND);
+		return SageUiResources::GetBrush(SAGE_BG_APP);
+	}
 	if (IsWindowEnabled()) {
 		pDC->SetTextColor(SAGE_COLOR_TEXT);
 		pDC->SetBkColor(SAGE_COLOR_PANEL);
@@ -65,6 +107,16 @@ void CSageEdit::OnNcPaint() {
 	rectFrame.OffsetRect(-rectFrame.left, -rectFrame.top);
 
 	CWindowDC dc(this);
+	CRect rectClient;
+	GetClientRect(&rectClient);
+	ClientToScreen(&rectClient);
+	CRect rectWindow;
+	GetWindowRect(&rectWindow);
+	rectClient.OffsetRect(-rectWindow.left, -rectWindow.top);
+	int nSaved = dc.SaveDC();
+	dc.ExcludeClipRect(rectClient);
+	dc.FillSolidRect(rectFrame, GetFieldColor());
+	dc.RestoreDC(nSaved);
 	CBrush brushFrame(m_nState == SAGE_EDIT_ERROR
 		? SAGE_COLOR_ERROR : SAGE_COLOR_BORDER);
 	dc.FrameRect(rectFrame, &brushFrame);

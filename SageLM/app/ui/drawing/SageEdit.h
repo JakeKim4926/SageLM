@@ -15,6 +15,7 @@ public:
 	CSageEdit();
 
 	void SetState(SageEditState nState);
+	void ApplyTextInset();
 
 protected:
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
@@ -26,6 +27,9 @@ protected:
 
 private:
 	SageEditState m_nState;
+	int m_nTextHeight;
+
+	COLORREF GetFieldColor() const;
 };
 
 BOOL SageHandleEditSelectAll(MSG* pMsg);

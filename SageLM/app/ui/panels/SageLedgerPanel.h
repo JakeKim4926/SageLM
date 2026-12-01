@@ -63,6 +63,12 @@ protected:
     afx_msg void OnConfirmAction();
     afx_msg void OnQuoteAction();
     afx_msg LRESULT OnUpdateDone(WPARAM wParam, LPARAM lParam);
+    afx_msg void OnAddAction();
+    afx_msg void OnEditAction();
+    afx_msg void OnDeleteAction();
+    afx_msg LRESULT OnGridRowActivated(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnRowLoaded(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnRowSaved(WPARAM wParam, LPARAM lParam);
     afx_msg void OnStateAction();
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     DECLARE_MESSAGE_MAP()
@@ -84,6 +90,10 @@ private:
     BOOL IsValidDateText(const CString& strText) const;
     void StartQuery();
     void StartUpdate(SageLedgerUpdateKind nKind);
+    void StartUpdateIds(SageLedgerUpdateKind nKind, const std::vector<__int64>& arrIds);
+    BOOL ConfirmUpdate(SageLedgerUpdateKind nKind, int nCount);
+    void StartRowLoad(__int64 nId);
+    void SetBusy(BOOL bBusy);
     void CollectSelectedIds(std::vector<__int64>& arrIds) const;
     void RestoreSelection();
     CString BuildUpdateDoneText(SageLedgerUpdateKind nKind, int nCount) const;

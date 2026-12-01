@@ -73,7 +73,8 @@ enum SageLedgerUpdateKind
     SAGE_LEDGER_UPDATE_RECEIVE,
     SAGE_LEDGER_UPDATE_UNRECEIVE,
     SAGE_LEDGER_UPDATE_CONFIRM,
-    SAGE_LEDGER_UPDATE_QUOTE
+    SAGE_LEDGER_UPDATE_QUOTE,
+    SAGE_LEDGER_UPDATE_DELETE
 };
 
 enum SageLedgerFieldKind
@@ -158,6 +159,20 @@ struct SageLedgerRecord
     int nStatus;
     int nReceived;
     std::vector<SageFieldValue> arrFields;
+};
+
+struct SageLedgerCustomerPair
+{
+    CString strCompany;
+    CString strProfessor;
+};
+
+struct SageLedgerEditOptions
+{
+    std::vector<CString> arrCompanies;
+    std::vector<SageLedgerCustomerPair> arrCustomers;
+    std::vector<CString> arrUnits;
+    std::vector<CString> arrPaymentMethods;
 };
 
 struct SageLedgerCustomerOptions

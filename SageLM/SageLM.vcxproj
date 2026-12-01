@@ -219,6 +219,9 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\dialogs\SageLedgerRowDlg.h" />
+    <ClInclude Include="app\core\ledger\SageLedgerRowEditor.h" />
+    <ClInclude Include="app\common\SageIsoDate.h" />
     <ClInclude Include="app\ui\drawing\SageScrollBar.h" />
     <ClInclude Include="app\core\ledger\SageLedgerStatusUpdate.h" />
     <ClInclude Include="app\common\SageGridIdSelection.h" />
@@ -334,6 +337,9 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\dialogs\SageLedgerRowDlg.cpp" />
+    <ClCompile Include="app\core\ledger\SageLedgerRowEditor.cpp" />
+    <ClCompile Include="app\common\SageIsoDate.cpp" />
     <ClCompile Include="app\ui\drawing\SageScrollBar.cpp" />
     <ClCompile Include="app\core\ledger\SageLedgerStatusUpdate.cpp" />
     <ClCompile Include="app\common\SageGridIdSelection.cpp" />

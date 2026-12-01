@@ -153,6 +153,15 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\dialogs\SageLedgerRowDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\ledger\SageLedgerRowEditor.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\common\SageIsoDate.cpp">
+      <Filter>소스 파일\app\common</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\drawing\SageScrollBar.cpp">
       <Filter>소스 파일\app\ui\drawing</Filter>
     </ClCompile>
@@ -437,6 +446,15 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\dialogs\SageLedgerRowDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerRowEditor.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\common\SageIsoDate.h">
+      <Filter>헤더 파일\app\common</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\drawing\SageScrollBar.h">
       <Filter>헤더 파일\app\ui\drawing</Filter>
     </ClInclude>

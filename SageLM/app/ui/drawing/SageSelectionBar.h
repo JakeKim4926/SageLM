@@ -3,16 +3,25 @@
 #include "app/ui/drawing/SageButton.h"
 #include "app/ui/drawing/SageUiResources.h"
 
+enum SageSelectionActionEnable
+{
+	SAGE_SELECTION_ENABLE_ANY,
+	SAGE_SELECTION_ENABLE_SINGLE,
+	SAGE_SELECTION_ENABLE_ALWAYS
+};
+
 struct SageSelectionAction
 {
 	SageSelectionAction() {
 		nCommandId = 0;
 		nVariant = SAGE_BUTTON_SECONDARY;
+		nEnable = SAGE_SELECTION_ENABLE_ANY;
 	}
 
 	CString strLabel;
 	UINT nCommandId;
 	SageButtonVariant nVariant;
+	SageSelectionActionEnable nEnable;
 };
 
 class CSageSelectionBar : public CStatic
@@ -24,7 +33,7 @@ public:
 	virtual ~CSageSelectionBar();
 
 	void SetCommands(UINT nSelectAllCommandId, UINT nClearCommandId);
-	void AddAction(const CString& strLabel, UINT nCommandId, SageButtonVariant nVariant);
+	void AddAction(const CString& strLabel, UINT nCommandId, SageButtonVariant nVariant, SageSelectionActionEnable nEnable);
 	void SetCounts(int nTotalCount, int nSelectedCount);
 	void SetAllChecked(BOOL bChecked);
 	void EnableControls(BOOL bEnable);

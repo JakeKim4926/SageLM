@@ -36,7 +36,15 @@ public:
         return TRUE;
     }
 
+    virtual BOOL LoadEditOptions(SageLedgerEditOptions&, CString&) { return TRUE; }
+    virtual BOOL SaveRecord(const SageLedgerRecord&, __int64&, CString&) { return TRUE; }
+    virtual BOOL DeleteRecords(const std::vector<__int64>& arrIds, CString&) {
+        m_arrDeletedIds = arrIds;
+        return TRUE;
+    }
+
     std::vector<__int64> m_arrIds;
+    std::vector<__int64> m_arrDeletedIds;
     int m_nStatus;
     int m_nReceived;
 };
@@ -85,8 +93,17 @@ public:
         Assert::AreEqual(TEST_NOT_CALLED, store.m_nStatus);
     }
 
-    TEST_METHOD(NeedsConfirmation_R_QT_4_OnlyConfirm) {
+    TEST_METHOD(Apply_R_LV_5_DeletesSelectedIds) {
+        FakeLedgerStore store;
+        CString strError;
+        Assert::IsTrue(SageLedgerStatusUpdate::Apply(store, SAGE_LEDGER_UPDATE_DELETE, MakeIds(), strError) == TRUE);
+        Assert::AreEqual(static_cast<size_t>(2), store.m_arrDeletedIds.size());
+        Assert::AreEqual(TEST_NOT_CALLED, store.m_nStatus);
+    }
+
+    TEST_METHOD(NeedsConfirmation_R_QT_4_R_LV_5_ConfirmAndDelete) {
         Assert::IsTrue(SageLedgerStatusUpdate::NeedsConfirmation(SAGE_LEDGER_UPDATE_CONFIRM) == TRUE);
+        Assert::IsTrue(SageLedgerStatusUpdate::NeedsConfirmation(SAGE_LEDGER_UPDATE_DELETE) == TRUE);
         Assert::IsFalse(SageLedgerStatusUpdate::NeedsConfirmation(SAGE_LEDGER_UPDATE_QUOTE) == TRUE);
         Assert::IsFalse(SageLedgerStatusUpdate::NeedsConfirmation(SAGE_LEDGER_UPDATE_RECEIVE) == TRUE);
         Assert::IsFalse(SageLedgerStatusUpdate::NeedsConfirmation(SAGE_LEDGER_UPDATE_UNRECEIVE) == TRUE);

@@ -3,6 +3,7 @@
 #include "app/core/ledger/SageLedgerAccess.h"
 #include "app/core/ledger/SageLedgerFormatter.h"
 #include "app/core/ledger/SageLedgerStatusUpdate.h"
+#include "app/core/import/SageImportDefine.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
@@ -31,6 +32,65 @@ struct SageLedgerOptionsTask
     HWND hNotifyWnd;
     CString strCompany;
 };
+
+struct SageLedgerRowTask
+{
+    HWND hNotifyWnd;
+    __int64 nId;
+    SageLedgerRecord record;
+};
+
+BOOL IsStoredRecord(const SageLedgerRecord& record) {
+    return (record.nStatus == SAGE_ORDER_STATUS_QUOTE || record.nStatus == SAGE_ORDER_STATUS_CONFIRMED) ? TRUE : FALSE;
+}
+
+template <typename TResult>
+void PostLedgerResult(HWND hWnd, UINT nMessage, TResult* pResult) {
+    if (!::IsWindow(hWnd) || !::PostMessage(hWnd, nMessage, 0, reinterpret_cast<LPARAM>(pResult)))
+        delete pResult;
+}
+
+UINT RunLedgerRowLoadWorker(LPVOID pParam) {
+    SageLedgerRowTask* pTask = static_cast<SageLedgerRowTask*>(pParam);
+    SageLedgerRowLoadResult* pResult = new SageLedgerRowLoadResult();
+    pResult->nRequestedId = pTask->nId;
+    ISageLedgerStore* pStore = SageLedgerAccess::FindStore();
+    if (pStore == NULL) {
+        pResult->strError = SAGE_UI_LEDGER_STORE_MISSING;
+    }
+    else {
+        pResult->bSuccess = pStore->LoadEditOptions(pResult->options, pResult->strError);
+        if (pResult->bSuccess && pTask->nId != 0) {
+            std::vector<__int64> arrIds(1, pTask->nId);
+            std::vector<SageLedgerRecord> arrRecords;
+            pResult->bSuccess = pStore->LoadRecords(arrIds, arrRecords, pResult->strError);
+            if (pResult->bSuccess && !arrRecords.empty() && IsStoredRecord(arrRecords[0])) {
+                pResult->record = arrRecords[0];
+                pResult->bFound = TRUE;
+            }
+        }
+    }
+    HWND hNotifyWnd = pTask->hNotifyWnd;
+    delete pTask;
+    PostLedgerResult(hNotifyWnd, WM_SAGE_LEDGER_ROW_LOADED, pResult);
+    ::InterlockedDecrement(&g_nRunningWorkers);
+    return 0;
+}
+
+UINT RunLedgerRowSaveWorker(LPVOID pParam) {
+    SageLedgerRowTask* pTask = static_cast<SageLedgerRowTask*>(pParam);
+    SageLedgerRowSaveResult* pResult = new SageLedgerRowSaveResult();
+    ISageLedgerStore* pStore = SageLedgerAccess::FindStore();
+    if (pStore == NULL)
+        pResult->strError = SAGE_UI_LEDGER_STORE_MISSING;
+    else
+        pResult->bSuccess = pStore->SaveRecord(pTask->record, pResult->nSavedId, pResult->strError);
+    HWND hNotifyWnd = pTask->hNotifyWnd;
+    delete pTask;
+    PostLedgerResult(hNotifyWnd, WM_SAGE_LEDGER_ROW_SAVED, pResult);
+    ::InterlockedDecrement(&g_nRunningWorkers);
+    return 0;
+}
 
 struct SageLedgerUpdateTask
 {
@@ -215,6 +275,27 @@ BOOL SageLedgerLoader::SubmitUpdate(HWND hNotifyWnd, SageLedgerUpdateKind nKind,
     pTask->nKind = nKind;
     pTask->arrIds = arrIds;
     if (StartWorker(RunLedgerUpdateWorker, pTask))
+        return TRUE;
+    delete pTask;
+    return FALSE;
+}
+
+BOOL SageLedgerLoader::SubmitRowLoad(HWND hNotifyWnd, __int64 nId) {
+    SageLedgerRowTask* pTask = new SageLedgerRowTask();
+    pTask->hNotifyWnd = hNotifyWnd;
+    pTask->nId = nId;
+    if (StartWorker(RunLedgerRowLoadWorker, pTask))
+        return TRUE;
+    delete pTask;
+    return FALSE;
+}
+
+BOOL SageLedgerLoader::SubmitRowSave(HWND hNotifyWnd, const SageLedgerRecord& record) {
+    SageLedgerRowTask* pTask = new SageLedgerRowTask();
+    pTask->hNotifyWnd = hNotifyWnd;
+    pTask->nId = record.nId;
+    pTask->record = record;
+    if (StartWorker(RunLedgerRowSaveWorker, pTask))
         return TRUE;
     delete pTask;
     return FALSE;

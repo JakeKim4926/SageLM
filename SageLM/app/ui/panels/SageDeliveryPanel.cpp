@@ -5,6 +5,7 @@
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/delivery/SageDeliveryPlanner.h"
 #include "app/core/ledger/SageLedgerFormatter.h"
+#include "app/common/SageIsoDate.h"
 #include "SageDefine.h"
 
 namespace {
@@ -409,11 +410,7 @@ HBRUSH SageDeliveryPanel::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor) {
 }
 
 CString SageDeliveryPanel::BuildToday() const {
-    SYSTEMTIME now = {};
-    ::GetLocalTime(&now);
-    CString strToday;
-    strToday.Format(SAGE_DELIVERY_DATE_FORMAT, now.wYear, now.wMonth, now.wDay);
-    return strToday;
+    return SageIsoDate::Today();
 }
 
 void SageDeliveryPanel::StartWithItems(const std::vector<__int64>& arrOrderItemIds) {

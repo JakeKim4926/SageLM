@@ -12,6 +12,7 @@ BEGIN_MESSAGE_MAP(CSageGridCtrl, CWnd)
 	ON_WM_HSCROLL()
 	ON_WM_MOUSEWHEEL()
 	ON_WM_LBUTTONDOWN()
+	ON_WM_LBUTTONDBLCLK()
 	ON_WM_NCCALCSIZE()
 	ON_WM_NCPAINT()
 	ON_WM_KEYDOWN()
@@ -753,6 +754,17 @@ void CSageGridCtrl::OnLButtonDown(UINT nFlags, CPoint point) {
 	m_nFocusRow = nRow;
 	Invalidate(FALSE);
 	NotifyParent(WM_SAGE_GRID_SELECTION_CHANGED, 0, 0);
+}
+
+void CSageGridCtrl::OnLButtonDblClk(UINT nFlags, CPoint point) {
+	UNREFERENCED_PARAMETER(nFlags);
+	CRect rectBody = GetBodyRect();
+	if (!rectBody.PtInRect(point))
+		return;
+	int nRow = SageGridLayout::HitTestRow(point.y - rectBody.top, m_nTopRow, SAGE_LIST_ROW_HEIGHT, m_nRowCount);
+	if (nRow == SAGE_GRID_NO_ROW)
+		return;
+	NotifyParent(WM_SAGE_GRID_ROW_ACTIVATED, static_cast<WPARAM>(nRow), 0);
 }
 
 void CSageGridCtrl::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags) {

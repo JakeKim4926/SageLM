@@ -60,7 +60,8 @@ void CSageSelectionBar::DestroyActionButtons() {
 	m_arrActionButtons.clear();
 }
 
-void CSageSelectionBar::AddAction(const CString& strLabel, UINT nCommandId, SageButtonVariant nVariant) {
+void CSageSelectionBar::AddAction(const CString& strLabel, UINT nCommandId, SageButtonVariant nVariant,
+	SageSelectionActionEnable nEnable) {
 	UINT nButtonId = ID_SAGE_SELECTION_ACTION_FIRST + static_cast<UINT>(m_arrActionButtons.size());
 	if (!::IsWindow(GetSafeHwnd()) || nButtonId > ID_SAGE_SELECTION_ACTION_LAST)
 		return;
@@ -76,6 +77,7 @@ void CSageSelectionBar::AddAction(const CString& strLabel, UINT nCommandId, Sage
 	action.strLabel = strLabel;
 	action.nCommandId = nCommandId;
 	action.nVariant = nVariant;
+	action.nEnable = nEnable;
 	m_arrActions.push_back(action);
 	m_arrActionButtons.push_back(pButton);
 	UpdateActionState();
@@ -83,8 +85,14 @@ void CSageSelectionBar::AddAction(const CString& strLabel, UINT nCommandId, Sage
 }
 
 void CSageSelectionBar::UpdateActionState() {
-	for (CSageButton* pButton : m_arrActionButtons)
-		pButton->EnableWindow((m_bControlsEnabled && m_nSelectedCount > 0) ? TRUE : FALSE);
+	for (size_t i = 0; i < m_arrActionButtons.size(); ++i) {
+		BOOL bEnabled = m_bControlsEnabled;
+		if (m_arrActions[i].nEnable == SAGE_SELECTION_ENABLE_ANY)
+			bEnabled = bEnabled && m_nSelectedCount > 0;
+		else if (m_arrActions[i].nEnable == SAGE_SELECTION_ENABLE_SINGLE)
+			bEnabled = bEnabled && m_nSelectedCount == 1;
+		m_arrActionButtons[i]->EnableWindow(bEnabled ? TRUE : FALSE);
+	}
 }
 
 void CSageSelectionBar::SetCounts(int nTotalCount, int nSelectedCount) {

@@ -16,4 +16,7 @@ public:
                                      CString& strError) = 0;
     virtual BOOL UpdateStatus(const std::vector<__int64>& arrIds, int nStatus, CString& strError) = 0;
     virtual BOOL UpdateReceived(const std::vector<__int64>& arrIds, int nReceived, CString& strError) = 0;
+    virtual BOOL LoadEditOptions(SageLedgerEditOptions& options, CString& strError) = 0;
+    virtual BOOL SaveRecord(const SageLedgerRecord& record, __int64& nSavedId, CString& strError) = 0;
+    virtual BOOL DeleteRecords(const std::vector<__int64>& arrIds, CString& strError) = 0;
 };

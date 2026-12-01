@@ -24,6 +24,15 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\SageLedgerRowEditorTests.cpp">
+      <Filter>테스트\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerRowEditor.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\common\SageIsoDate.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\SageLedgerStatusUpdateTests.cpp">
       <Filter>테스트\core</Filter>
     </ClCompile>

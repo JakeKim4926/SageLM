@@ -15,11 +15,13 @@ BOOL SageLedgerStatusUpdate::Apply(ISageLedgerStore& store, SageLedgerUpdateKind
         return store.UpdateStatus(arrIds, SAGE_ORDER_STATUS_CONFIRMED, strError);
     case SAGE_LEDGER_UPDATE_QUOTE:
         return store.UpdateStatus(arrIds, SAGE_ORDER_STATUS_QUOTE, strError);
+    case SAGE_LEDGER_UPDATE_DELETE:
+        return store.DeleteRecords(arrIds, strError);
     default:
         return FALSE;
     }
 }
 
 BOOL SageLedgerStatusUpdate::NeedsConfirmation(SageLedgerUpdateKind nKind) {
-    return (nKind == SAGE_LEDGER_UPDATE_CONFIRM) ? TRUE : FALSE;
+    return (nKind == SAGE_LEDGER_UPDATE_CONFIRM || nKind == SAGE_LEDGER_UPDATE_DELETE) ? TRUE : FALSE;
 }

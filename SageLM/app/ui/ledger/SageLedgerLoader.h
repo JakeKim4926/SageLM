@@ -60,6 +60,34 @@ struct SageLedgerUpdateResult
     std::vector<__int64> arrIds;
 };
 
+struct SageLedgerRowLoadResult
+{
+    SageLedgerRowLoadResult() {
+        bSuccess = FALSE;
+        bFound = FALSE;
+        nRequestedId = 0;
+    }
+
+    BOOL bSuccess;
+    BOOL bFound;
+    __int64 nRequestedId;
+    CString strError;
+    SageLedgerRecord record;
+    SageLedgerEditOptions options;
+};
+
+struct SageLedgerRowSaveResult
+{
+    SageLedgerRowSaveResult() {
+        bSuccess = FALSE;
+        nSavedId = 0;
+    }
+
+    BOOL bSuccess;
+    CString strError;
+    __int64 nSavedId;
+};
+
 class SageLedgerLoader
 {
 public:
@@ -67,5 +95,7 @@ public:
     BOOL SubmitPage(HWND hNotifyWnd, int nGeneration, int nPage, const std::vector<__int64>& arrIds);
     BOOL SubmitOptions(HWND hNotifyWnd, const CString& strCompany);
     BOOL SubmitUpdate(HWND hNotifyWnd, SageLedgerUpdateKind nKind, const std::vector<__int64>& arrIds);
+    BOOL SubmitRowLoad(HWND hNotifyWnd, __int64 nId);
+    BOOL SubmitRowSave(HWND hNotifyWnd, const SageLedgerRecord& record);
     void WaitForIdle();
 };

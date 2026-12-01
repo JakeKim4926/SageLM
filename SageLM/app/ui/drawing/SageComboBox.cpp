@@ -10,7 +10,38 @@ BEGIN_MESSAGE_MAP(CSageComboBox, CComboBox)
 END_MESSAGE_MAP()
 
 CSageComboBox::CSageComboBox()
-	: m_bFittingField(FALSE) {
+	: m_bFittingField(FALSE)
+	, m_bFrameVisible(FALSE) {
+}
+
+void CSageComboBox::SetFrameVisible(BOOL bVisible) {
+	m_bFrameVisible = bVisible;
+	if (!::IsWindow(GetSafeHwnd()))
+		return;
+	ApplyTextRect();
+	Invalidate();
+}
+
+void CSageComboBox::DrawSelectedText(CDC& dc, const CRect& rectField) {
+	if ((GetStyle() & CBS_DROPDOWNLIST) != CBS_DROPDOWNLIST)
+		return;
+	int nSelected = GetCurSel();
+	if (nSelected == CB_ERR)
+		return;
+	CString strText;
+	GetLBText(nSelected, strText);
+	CFont* pOldFont = dc.SelectObject(GetFont());
+	int nOldMode = dc.SetBkMode(TRANSPARENT);
+	COLORREF clrOld = dc.SetTextColor(IsWindowEnabled() ? SAGE_COLOR_TEXT : SAGE_COLOR_TEXT_PLACEHOLDER);
+	CRect rectText(rectField);
+	if (m_bFrameVisible)
+		rectText.left = SAGE_BORDER_THICKNESS + SAGE_LEDGER_EDIT_TEXT_PAD_X;
+	else
+		rectText.left += SAGE_COMBO_FIELD_INSET;
+	dc.DrawText(strText, rectText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+	dc.SetTextColor(clrOld);
+	dc.SetBkMode(nOldMode);
+	dc.SelectObject(pOldFont);
 }
 
 void CSageComboBox::ApplyFieldHeight() {
@@ -65,9 +96,10 @@ void CSageComboBox::ApplyTextRect() {
 	if (metric.tmHeight <= 0 || metric.tmHeight > nFieldHeight)
 		return;
 
+	int nTextLeft = m_bFrameVisible ? SAGE_BORDER_THICKNESS + SAGE_LEDGER_EDIT_TEXT_PAD_X : info.rcItem.left;
 	::SetWindowPos(info.hwndItem, NULL,
-		info.rcItem.left, info.rcItem.top + (nFieldHeight - metric.tmHeight) / 2,
-		info.rcItem.right - info.rcItem.left, metric.tmHeight,
+		nTextLeft, info.rcItem.top + (nFieldHeight - metric.tmHeight) / 2,
+		info.rcItem.right - nTextLeft, metric.tmHeight,
 		SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
@@ -92,8 +124,17 @@ void CSageComboBox::OnPaint() {
 		return;
 
 	CRect rcField = cbi.rcItem;
-	if (!rcField.IsRectEmpty())
+	if (m_bFrameVisible) {
+		CRect rcClient;
+		GetClientRect(&rcClient);
+		dc.FillSolidRect(rcClient, SAGE_COLOR_PANEL);
+		CBrush brushFrame(SAGE_COLOR_BORDER);
+		dc.FrameRect(rcClient, &brushFrame);
+	}
+	if (!rcField.IsRectEmpty()) {
 		dc.FillSolidRect(rcField, SAGE_COLOR_PANEL);
+		DrawSelectedText(dc, rcField);
+	}
 
 	CRect rcButton = cbi.rcButton;
 	if (rcButton.IsRectEmpty())

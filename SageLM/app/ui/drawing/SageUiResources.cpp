@@ -33,7 +33,7 @@ const COLORREF g_backgroundColors[SAGE_BG_COUNT] = {
 
 CBrush g_brushes[SAGE_BG_COUNT];
 
-constexpr int SAGE_TEXT_COUNT = SAGE_TEXT_MUTED + 1;
+constexpr int SAGE_TEXT_COUNT = SAGE_TEXT_WARNING + 1;
 
 const COLORREF g_textColors[SAGE_TEXT_COUNT] = {
 	SAGE_COLOR_TEXT,
@@ -43,7 +43,8 @@ const COLORREF g_textColors[SAGE_TEXT_COUNT] = {
 	SAGE_COLOR_ERROR,
 	SAGE_COLOR_SIDEBAR_TEXT,
 	SAGE_COLOR_SIDEBAR_CATEGORY,
-	SAGE_COLOR_TEXT_MUTED
+	SAGE_COLOR_TEXT_MUTED,
+	SAGE_COLOR_INLINE_WARN_TEXT
 };
 
 void CreateBoldVariant(CFont& fontBase, CFont& fontBold) {

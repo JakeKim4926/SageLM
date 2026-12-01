@@ -9,6 +9,7 @@ public:
 
 	void ApplyFieldHeight();
 	void ApplyTextRect();
+	void SetFrameVisible(BOOL bVisible);
 
 protected:
 	afx_msg void OnPaint();
@@ -17,4 +18,7 @@ protected:
 
 private:
 	BOOL m_bFittingField;
+	BOOL m_bFrameVisible;
+
+	void DrawSelectedText(CDC& dc, const CRect& rectField);
 };
