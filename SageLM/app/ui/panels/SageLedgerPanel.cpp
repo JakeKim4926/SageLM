@@ -439,6 +439,8 @@ LRESULT SageLedgerPanel::OnQueryDone(WPARAM wParam, LPARAM lParam) {
 	}
 	m_arrIds.swap(pResult->arrIds);
 	m_summary = pResult->summary;
+	if (!pResult->arrFirstPage.empty())
+		StorePage(0, pResult->arrFirstPage);
 	delete pResult;
 
 	UpdatePills();
@@ -449,6 +451,8 @@ LRESULT SageLedgerPanel::OnQueryDone(WPARAM wParam, LPARAM lParam) {
 	SageGridRowRange visible = m_wndGrid.GetVisibleRows();
 	if (visible.nFirst != SAGE_GRID_NO_ROW)
 		RequestVisiblePages(visible.nFirst, visible.nLast);
+	if (m_mapPages.find(0) != m_mapPages.end())
+		ReportFirstPaint();
 	return 0;
 }
 
@@ -492,14 +496,22 @@ LRESULT SageLedgerPanel::OnPageDone(WPARAM wParam, LPARAM lParam) {
 		delete pResult;
 		return 0;
 	}
-	m_mapPages[nPage].swap(pResult->arrRecords);
-	m_arrPageOrder.push_back(nPage);
+	StorePage(nPage, pResult->arrRecords);
 	delete pResult;
-	EvictPages(nPage);
+	ReportFirstPaint();
+	return 0;
+}
 
+void SageLedgerPanel::StorePage(int nPage, std::vector<SageLedgerRecord>& arrRecords) {
+	m_mapPages[nPage].swap(arrRecords);
+	m_arrPageOrder.push_back(nPage);
+	EvictPages(nPage);
 	int nFirstRow = nPage * SAGE_LEDGER_PAGE_SIZE;
 	m_wndGrid.InvalidateRows(nFirstRow, nFirstRow + SAGE_LEDGER_PAGE_SIZE - 1);
 	UpdateDetailLine();
+}
+
+void SageLedgerPanel::ReportFirstPaint() {
 	if (m_bFirstPagePending) {
 		m_bFirstPagePending = FALSE;
 		m_wndGrid.UpdateWindow();
@@ -511,7 +523,6 @@ LRESULT SageLedgerPanel::OnPageDone(WPARAM wParam, LPARAM lParam) {
 			static_cast<unsigned long>((nElapsed % SAGE_LEDGER_MS_PER_SECOND) / SAGE_LEDGER_CENTISECOND_MS));
 		NotifyStatus(strStatus);
 	}
-	return 0;
 }
 
 void SageLedgerPanel::EvictPages(int nKeepPage) {

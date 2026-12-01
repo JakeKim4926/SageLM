@@ -15,6 +15,7 @@ struct SageLedgerQueryResult
     BOOL bSuccess;
     CString strError;
     std::vector<__int64> arrIds;
+    std::vector<SageLedgerRecord> arrFirstPage;
     SageLedgerSummary summary;
     DWORD dwElapsedMs;
 };

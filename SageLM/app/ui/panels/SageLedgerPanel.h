@@ -80,6 +80,8 @@ private:
     void RequestVisiblePages(int nFirstRow, int nLastRow);
     void RequestPage(int nPage);
     void EvictPages(int nKeepPage);
+    void StorePage(int nPage, std::vector<SageLedgerRecord>& arrRecords);
+    void ReportFirstPaint();
     const SageLedgerRecord* FindRecord(int nRow) const;
     void ApplyCustomerOptions(const SageLedgerCustomerOptions& options, BOOL bCompanies);
     void FillCombo(CComboBox& wndCombo, const std::vector<CString>& arrItems, const CString& strSelected);

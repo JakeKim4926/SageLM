@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "app/ui/ledger/SageLedgerLoader.h"
 #include "app/core/ledger/SageLedgerAccess.h"
+#include "app/core/ledger/SageLedgerFormatter.h"
+#include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
 namespace {
@@ -46,6 +48,39 @@ void PostOptionsResult(HWND hWnd, SageLedgerOptionsResult* pResult) {
         delete pResult;
 }
 
+void WarmListGlyphs(const std::vector<SageLedgerRecord>& arrRecords) {
+    HDC hdc = ::CreateCompatibleDC(NULL);
+    if (hdc == NULL)
+        return;
+    HBITMAP hBitmap = ::CreateCompatibleBitmap(hdc, SAGE_LEDGER_WARM_SURFACE_WIDTH, SAGE_LEDGER_WARM_SURFACE_HEIGHT);
+    HGDIOBJ hOldBitmap = ::SelectObject(hdc, hBitmap);
+    HGDIOBJ hOldFont = ::SelectObject(hdc, SageUiResources::GetFont(SAGE_FONT_LIST)->GetSafeHandle());
+    RECT rect = { 0, 0, SAGE_LEDGER_WARM_SURFACE_WIDTH, SAGE_LEDGER_WARM_SURFACE_HEIGHT };
+    size_t nCount = (arrRecords.size() < static_cast<size_t>(SAGE_LEDGER_WARM_ROW_COUNT))
+        ? arrRecords.size() : static_cast<size_t>(SAGE_LEDGER_WARM_ROW_COUNT);
+    for (size_t i = 0; i < nCount; ++i) {
+        for (int nColumn = 0; nColumn < SAGE_LEDGER_VIEW_COL_COUNT; ++nColumn) {
+            CString strText = SageLedgerFormatter::FormatField(arrRecords[i], nColumn);
+            if (!strText.IsEmpty())
+                ::DrawTextW(hdc, strText, strText.GetLength(), &rect, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+        }
+    }
+    ::SelectObject(hdc, hOldFont);
+    ::SelectObject(hdc, hOldBitmap);
+    ::DeleteObject(hBitmap);
+    ::DeleteDC(hdc);
+}
+
+BOOL LoadFirstPage(ISageLedgerStore* pStore, SageLedgerQueryResult* pResult) {
+    size_t nCount = (pResult->arrIds.size() < static_cast<size_t>(SAGE_LEDGER_PAGE_SIZE))
+        ? pResult->arrIds.size() : static_cast<size_t>(SAGE_LEDGER_PAGE_SIZE);
+    std::vector<__int64> arrFirstIds(pResult->arrIds.begin(), pResult->arrIds.begin() + nCount);
+    if (!pStore->LoadRecords(arrFirstIds, pResult->arrFirstPage, pResult->strError))
+        return FALSE;
+    WarmListGlyphs(pResult->arrFirstPage);
+    return TRUE;
+}
+
 UINT RunLedgerQueryWorker(LPVOID pParam) {
     SageLedgerQueryTask* pTask = static_cast<SageLedgerQueryTask*>(pParam);
     SageLedgerQueryResult* pResult = new SageLedgerQueryResult();
@@ -55,8 +90,9 @@ UINT RunLedgerQueryWorker(LPVOID pParam) {
     ISageLedgerStore* pStore = SageLedgerAccess::FindStore();
     if (pStore == NULL)
         pResult->strError = SAGE_UI_LEDGER_STORE_MISSING;
-    else if (pStore->QueryIds(pTask->filter, pTask->sort, pResult->arrIds, pResult->strError))
-        pResult->bSuccess = pStore->QuerySummary(pTask->filter, pResult->summary, pResult->strError);
+    else if (pStore->QueryIds(pTask->filter, pTask->sort, pResult->arrIds, pResult->strError)
+             && pStore->QuerySummary(pTask->filter, pResult->summary, pResult->strError))
+        pResult->bSuccess = LoadFirstPage(pStore, pResult);
 
     pResult->dwElapsedMs = static_cast<DWORD>(::GetTickCount64() - nStart);
     HWND hNotifyWnd = pTask->hNotifyWnd;
