@@ -108,3 +108,8 @@
 - **목적**: 납품서 결정 반영과 Step 6 계획
 - **변경 내용**: SPEC R-DN-1(체크한 행·섞인 행 포함)·R-DN-5(마지막 쪽 전체 합계)·R-DN-9(앱 계산값), 계획에 Step 6(6-A 내용·파일 / 6-B 화면)
 - **검증**: verify 통과 (코드 변경 없음 — `-SkipBuild`)
+
+## [2026-12-01] feature/delivery-note-engine
+- **목적**: Step 6-A 납품서 내용 계산
+- **변경 내용**: `app/core/delivery/` 신규 — `SageDeliveryPlanner`(상호별 파일·교수님별 블록·31줄 쪽·마지막 쪽 전체 합계·파일 이름·섞인 행 집계), `SageDeliveryPriceCheck`(단가 DB와 없음/다름 분류). 세액은 R-CA-2 계산(`CalcStatementTax`)을 그대로 쓴다. 엑셀 쓰기·저장은 6-B로 옮겼다
+- **검증**: verify 통과 (테스트 106, 신규 18)

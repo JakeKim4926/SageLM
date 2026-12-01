@@ -310,6 +310,10 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementDefine.h" />
     <ClInclude Include="app\core\statement\SageStatementDto.h" />
     <ClInclude Include="app\core\statement\SageStatementAmount.h" />
+    <ClInclude Include="app\core\delivery\SageDeliveryDefine.h" />
+    <ClInclude Include="app\core\delivery\SageDeliveryDto.h" />
+    <ClInclude Include="app\core\delivery\SageDeliveryPlanner.h" />
+    <ClInclude Include="app\core\delivery\SageDeliveryPriceCheck.h" />
     <ClInclude Include="app\core\statement\SageStatementRuleChecker.h" />
     <ClInclude Include="app\core\statement\SageStatementSupplySearch.h" />
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
@@ -397,6 +401,8 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClCompile Include="app\infra\office\SageExcelWorkbookReader.cpp" />
     <ClCompile Include="app\infra\db\SageLedgerImportRepository.cpp" />
     <ClCompile Include="app\core\statement\SageStatementAmount.cpp" />
+    <ClCompile Include="app\core\delivery\SageDeliveryPlanner.cpp" />
+    <ClCompile Include="app\core\delivery\SageDeliveryPriceCheck.cpp" />
     <ClCompile Include="app\core\statement\SageStatementRuleChecker.cpp" />
     <ClCompile Include="app\core\statement\SageStatementSupplySearch.cpp" />
     <ClCompile Include="app\core\statement\SageStatementSplitter.cpp" />

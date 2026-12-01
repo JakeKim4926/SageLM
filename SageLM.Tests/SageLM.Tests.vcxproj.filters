@@ -19,6 +19,9 @@
     <Filter Include="테스트\core\statement">
       <UniqueIdentifier>{5D9A1E3C-7B2F-4E6D-8A4C-1F7B3D9E5A62}</UniqueIdentifier>
     </Filter>
+    <Filter Include="테스트\core\delivery">
+      <UniqueIdentifier>{24B5FB16-7C18-4399-9B5E-3524B2C3EDD6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="core\SageLedgerFormatterTests.cpp">
@@ -60,6 +63,12 @@
     <ClCompile Include="..\SageLM\app\core\import\SageLedgerImporter.cpp">
       <Filter>테스트 대상</Filter>
     </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryPlanner.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryPriceCheck.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="..\SageLM\app\core\statement\SageStatementAmount.cpp">
       <Filter>테스트 대상</Filter>
     </ClCompile>
@@ -90,6 +99,12 @@
     <ClInclude Include="core\import\SageImportTestRows.h">
       <Filter>테스트\core\import</Filter>
     </ClInclude>
+    <ClCompile Include="core\delivery\SageDeliveryPlannerTests.cpp">
+      <Filter>테스트\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="core\delivery\SageDeliveryPriceCheckTests.cpp">
+      <Filter>테스트\core\delivery</Filter>
+    </ClCompile>
     <ClCompile Include="core\statement\SageStatementAmountTests.cpp">
       <Filter>테스트\core\statement</Filter>
     </ClCompile>

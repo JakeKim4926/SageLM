@@ -145,6 +145,12 @@
     <Filter Include="헤더 파일\app\core\statement">
       <UniqueIdentifier>{8F3A6D24-1C9E-4B7F-A5D2-7E4B9C1F6A83}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\app\core\delivery">
+      <UniqueIdentifier>{E8C1DE98-AE78-4824-A5CD-2CFD0A777394}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\delivery">
+      <UniqueIdentifier>{DE0DF27F-92B6-4510-97DB-846DD78515F6}</UniqueIdentifier>
+    </Filter>
 </ItemGroup>
   <ItemGroup>
     <ClCompile Include="app\ui\panels\SageLedgerPanel.cpp">
@@ -356,6 +362,12 @@
     </ClCompile>
     <ClCompile Include="app\infra\db\SageLedgerImportRepository.cpp">
       <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\delivery\SageDeliveryPlanner.cpp">
+      <Filter>소스 파일\app\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\delivery\SageDeliveryPriceCheck.cpp">
+      <Filter>소스 파일\app\core\delivery</Filter>
     </ClCompile>
     <ClCompile Include="app\core\statement\SageStatementAmount.cpp">
       <Filter>소스 파일\app\core\statement</Filter>
@@ -646,6 +658,18 @@
     </ClInclude>
     <ClInclude Include="app\core\statement\SageStatementDto.h">
       <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryDefine.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryDto.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryPlanner.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryPriceCheck.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
     </ClInclude>
     <ClInclude Include="app\core\statement\SageStatementAmount.h">
       <Filter>헤더 파일\app\core\statement</Filter>
