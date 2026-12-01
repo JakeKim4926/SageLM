@@ -65,6 +65,8 @@ void SageSidebarPanel::BuildTree() {
 
 	HTREEITEM hSettings = m_wndTree.InsertItem(SAGE_UI_SIDEBAR_GROUP_SETTINGS, TVI_ROOT, TVI_LAST);
 	m_wndTree.SetItemData(hSettings, SAGE_SIDEBAR_ACTION_NONE);
+	HTREEITEM hCustomerScreen = m_wndTree.InsertItem(SAGE_UI_CUSTOMER_SCREEN_TITLE, hSettings, TVI_LAST);
+	m_wndTree.SetItemData(hCustomerScreen, SAGE_SIDEBAR_SCREEN_CUSTOMER);
 	HTREEITEM hLedgerImport = m_wndTree.InsertItem(SAGE_UI_LEDGER_IMPORT_NAME, hSettings, TVI_LAST);
 	m_wndTree.SetItemData(hLedgerImport, SAGE_WORKFLOW_LEDGER_IMPORT);
 
@@ -92,7 +94,8 @@ CString SageSidebarPanel::GetSelectedCategory() const {
 
 BOOL SageSidebarPanel::IsScreenItem(DWORD_PTR nItemData) const {
 	return (nItemData == SAGE_SIDEBAR_SCREEN_LEDGER || nItemData == SAGE_SIDEBAR_SCREEN_ORDER
-		|| nItemData == SAGE_SIDEBAR_SCREEN_PRICE || nItemData == SAGE_SIDEBAR_SCREEN_DELIVERY) ? TRUE : FALSE;
+		|| nItemData == SAGE_SIDEBAR_SCREEN_PRICE || nItemData == SAGE_SIDEBAR_SCREEN_DELIVERY
+		|| nItemData == SAGE_SIDEBAR_SCREEN_CUSTOMER) ? TRUE : FALSE;
 }
 
 HTREEITEM SageSidebarPanel::FindScreenItem(DWORD_PTR nScreen) const {

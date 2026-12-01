@@ -173,3 +173,8 @@
 - **목적**: Step 5-B 단가 고치기·추가·삭제 (R-PR-2)
 - **변경 내용**: core `SagePriceItemEditor`(입력 검사·이름 중복·되돌리기 비교). 저장소 `SavePriceItem`(추가/수정)·`DeletePriceItems`(500건씩 한 트랜잭션). 워커 저장·삭제. `SagePriceDetailPanel` 편집 폼(수정 중 표시·되돌리기·저장·오류 두 줄), `SagePricePanel` 새 품목·삭제·저장 뒤 다시 읽기·저장 안 한 수정 확인(다른 품목·새 품목·화면 이동·창 닫기). 화면 떠남 메시지를 `WM_SAGE_LEAVE_READY`로 일반화(주문 입력과 함께 씀). 공통 `CSageEmptyState`: 부모가 숨어 있을 때 액션 버튼이 배치되지 않던 문제(주문 입력 빈 상태의 「행 추가」도 안 보였다) — 자기 `WS_VISIBLE`로 판단
 - **검증**: verify 통과(테스트 162, 신규 4). 앱 실행 — 단가 고침 → 「1행 · 수정 중」, 다른 행 클릭 → 확인 창 → 취소면 그대로, 저장 → DB 72,500·「2~3주」 반영·같은 행 유지, 새 품목에 이미 있는 이름(뒤 공백)·「18,4OO」 → 「…12행과 같습니다」「원가에 숫자만 입력하세요」, 고쳐 저장 → 17,765개, 그 품목 삭제 확인(예/아니오) → 17,764개, 고친 채 선납서 클릭 → 「다른 화면으로 가면」 확인 창, 빈 상태 「새 품목 추가」·주문 입력 빈 상태 「행 추가」 버튼 보임. 시험 뒤 개발 DB 백업으로 되돌림
+
+## [2026-12-02] feature/customer-settings
+- **목적**: Step 7-A 거래처 설정 (SPEC 4.5 · R-TS-2·3·12 준비)
+- **변경 내용**: core `app/core/customer`(DTO · `ISageCustomerStore` · `SageCustomerAccess` · `SageCustomerSettings` 거르기·정렬·상호 추가 검사). infra `SageCustomerRepository`(원장 상호·교수님과 `SageCompany`·`SageCustomer`를 합쳐 읽고, 이름·분할 규칙 UPSERT, 최근 거래명세서 날짜). ui `SageCustomerLoader` · `SageCustomerPanel`(`SageCompanyNamesPanel` + `SageSplitRulePanel`) · `SageCompanyAddDlg` · 사이드바 「설정 > 거래처 설정」 · 떠날 때 확인. 공통 표에 토글·메모 셀. `SAGE_ISSUED_DOC_STATEMENT` 추가
+- **검증**: verify 통과(테스트 167, 신규 5). 앱 실행 — 상호 81곳 · 거래처 343곳, 가나다 순(처음엔 UTF-16LE 바이트 순이라 뒤섞였다 → core 정렬로 고침), 「고대구로」 검색, 정식명칭·약칭 칸 편집 → 「고친 칸 2」·배지 81→80, 최은서 토글 → 「켜짐 1」·「바뀜 — 저장 전」, 이름 저장 뒤에도 규칙 수정 유지 → 규칙 저장, DB `SageCompany`·`SageCustomer` 반영, 상호 추가 창 중복·정식명칭 빈 칸 오류·추가 저장. 시험 뒤 개발 DB 백업으로 되돌림

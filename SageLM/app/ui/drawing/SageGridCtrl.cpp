@@ -624,6 +624,14 @@ void CSageGridCtrl::DrawCell(CDC& dc, int nRow, int nColumn, const CRect& rectCe
 	case SAGE_GRID_CELL_CHECK_MARK:
 		DrawCheckMark(dc, rectCell);
 		return;
+	case SAGE_GRID_CELL_TOGGLE:
+		DrawToggle(dc, cell, rectText);
+		return;
+	case SAGE_GRID_CELL_NOTE:
+		dc.SelectObject(SageUiResources::GetFont(SAGE_FONT_CAPTION));
+		dc.SetTextColor(SAGE_COLOR_PRIMARY);
+		dc.DrawText(cell.strText, rectText, column.nAlign | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+		return;
 	case SAGE_GRID_CELL_EMPTY_MARK:
 		dc.SelectObject(SageUiResources::GetFont(SAGE_FONT_LIST));
 		dc.SetTextColor(SAGE_COLOR_TEXT_PLACEHOLDER);
@@ -672,6 +680,18 @@ void CSageGridCtrl::DrawCheckMark(CDC& dc, const CRect& rectCell) {
 	dc.LineTo(nLeft + SAGE_GRID_MARK_MID_X, nTop + SAGE_GRID_MARK_MID_Y);
 	dc.LineTo(nLeft + SAGE_GRID_MARK_END_X, nTop + SAGE_GRID_MARK_END_Y);
 	dc.SelectObject(pOldPen);
+}
+
+void CSageGridCtrl::DrawToggle(CDC& dc, const SageGridCell& cell, const CRect& rectCell) {
+	dc.SelectObject(SageUiResources::GetFont(cell.bChecked ? SAGE_FONT_LIST_SEMIBOLD : SAGE_FONT_LIST));
+	int nTextWidth = dc.GetTextExtent(cell.strText).cx;
+	int nLeft = rectCell.left + (rectCell.Width() - SAGE_LIST_CHECK_BOX_SIZE - SAGE_GRID_TOGGLE_GAP - nTextWidth) / 2;
+	CRect rectBox(0, 0, SAGE_LIST_CHECK_BOX_SIZE, SAGE_LIST_CHECK_BOX_SIZE);
+	rectBox.OffsetRect(nLeft, rectCell.top + (rectCell.Height() - SAGE_LIST_CHECK_BOX_SIZE) / 2);
+	SageUiStyle::DrawCheckBox(dc, rectBox, cell.bChecked);
+	CRect rectText(rectBox.right + SAGE_GRID_TOGGLE_GAP, rectCell.top, rectCell.right, rectCell.bottom);
+	dc.SetTextColor(SAGE_COLOR_TEXT);
+	dc.DrawText(cell.strText, rectText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 }
 
 void CSageGridCtrl::DrawFrozenBorder(CDC& dc, const CRect& rectBody) {

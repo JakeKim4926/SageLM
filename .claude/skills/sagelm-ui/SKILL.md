@@ -574,7 +574,7 @@ namespace SageUiStyle {
 | `CSageInlineError` | 인라인 오류·경고 1줄, 값이 비면 숨김 | `CStatic::DrawItem` | 구현됨 (D5a) |
 | `CSageSelectionBar` | `N건 중 M건 선택됨` + 액션 묶음 | `CStatic::DrawItem` | 구현됨 (D5c) |
 | `CSageEdit` | 테두리 1px + 오류 상태 | `WM_NCCALCSIZE` + `WM_NCPAINT` | **다이얼로그만 구현됨** (D5a) |
-| `CSageGridCtrl` | 원장용 가상 표 — 보이는 행만 그림, 왼쪽 고정 열 + 경계선, 그룹 머리글 28 · 엑셀 열 문자 머리글 36 · 행 34, 배지·체크 표시 셀, 그룹 접기. 데이터는 `ISageGridDataSource`로 받고 정렬 요청·선택·보이는 행 변경을 부모에 알린다 | `CWnd::OnPaint` (메모리 DC) | 구현됨 (Step 3) |
+| `CSageGridCtrl` | 원장용 가상 표 — 보이는 행만 그림, 왼쪽 고정 열 + 경계선, 그룹 머리글 28 · 엑셀 열 문자 머리글 36 · 행 34, 배지·체크 표시·토글(체크 상자 + 켜짐/꺼짐)·메모(캡션 카멜) 셀, 그룹 접기. 데이터는 `ISageGridDataSource`로 받고 정렬 요청·선택·보이는 행 변경을 부모에 알린다 | `CWnd::OnPaint` (메모리 DC) | 구현됨 (Step 3) |
 | `CSageScrollBar` | 세로·가로 스크롤바 — 두께 12, 화살표 없음, 막대 3상태(기본·올림·끌기), 트랙 클릭 반복. 부모에게 `WM_VSCROLL`/`WM_HSCROLL`로 알리고 위치는 `GetTrackPos()`로 읽는다(16비트 `nPos`는 10만 행을 못 담는다). 수치는 DESIGN_PLAN 5번 | `CWnd::OnPaint` | 구현됨 (2026-12-01). `CSageGridCtrl`·납품서 미리보기가 쓴다. 콤보 드롭다운·`CListCtrl` 표는 아직 시스템 스크롤바 |
 | `CSageDetailLine` | 표 아래 상세 줄 — 키 + `라벨 값` 쌍, 한 값이 남은 폭을 채움, 비면 안내문 | `CStatic::DrawItem` | 구현됨 (Step 3) |
 | `CSageSuggestList` | 입력 칸 아래 자동완성 목록 — 머리 줄(안내 + 값 열 이름 2개), 행마다 글자(굵게 표시 구간) + 값 2개, 선택 행 면 + 카멜 바, 8행 넘으면 `CSageScrollBar`. 데이터는 `ISageSuggestDataSource`로 받고 클릭은 부모에 `WM_SAGE_SUGGEST_CHOSEN`. **포커스를 가져가지 않는다** — 키는 입력 칸을 가진 부모가 넘긴다 | `CWnd::OnPaint` (메모리 DC) | 구현됨 (4-C2) |

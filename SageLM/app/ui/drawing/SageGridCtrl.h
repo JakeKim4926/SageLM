@@ -10,7 +10,9 @@ enum SageGridCellStyle
     SAGE_GRID_CELL_TEXT,
     SAGE_GRID_CELL_EMPTY_MARK,
     SAGE_GRID_CELL_CHECK_MARK,
-    SAGE_GRID_CELL_BADGE
+    SAGE_GRID_CELL_BADGE,
+    SAGE_GRID_CELL_TOGGLE,
+    SAGE_GRID_CELL_NOTE
 };
 
 struct SageGridCell
@@ -18,11 +20,13 @@ struct SageGridCell
     SageGridCell() {
         nStyle = SAGE_GRID_CELL_TEXT;
         nBadge = 0;
+        bChecked = FALSE;
     }
 
     CString strText;
     SageGridCellStyle nStyle;
     int nBadge;
+    BOOL bChecked;
 };
 
 struct SageGridColumnSpec
@@ -137,6 +141,7 @@ private:
     void DrawCell(CDC& dc, int nRow, int nColumn, const CRect& rectCell);
     void DrawBadge(CDC& dc, const SageGridCell& cell, const CRect& rectCell, UINT nAlign);
     void DrawCheckMark(CDC& dc, const CRect& rectCell);
+    void DrawToggle(CDC& dc, const SageGridCell& cell, const CRect& rectCell);
     void DrawFrozenBorder(CDC& dc, const CRect& rectBody);
     BOOL FindColumnRect(int nColumn, int nTop, int nBottom, CRect& rectColumn) const;
 

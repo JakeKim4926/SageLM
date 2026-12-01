@@ -153,6 +153,30 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\dialogs\SageCompanyAddDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageCustomerPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageSplitRulePanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageCompanyNamesPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\customer\SageCustomerLoader.cpp">
+      <Filter>소스 파일\app\ui\customer</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageCustomerRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\customer\SageCustomerSettings.cpp">
+      <Filter>소스 파일\app\core\customer</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\customer\SageCustomerAccess.cpp">
+      <Filter>소스 파일\app\core\customer</Filter>
+    </ClCompile>
     <ClCompile Include="app\core\price\SagePriceItemEditor.cpp">
       <Filter>소스 파일\app\core\price</Filter>
     </ClCompile>
@@ -516,8 +540,50 @@
     <Filter Include="소스 파일\app\ui\price">
       <UniqueIdentifier>{86F0C81A-1B1C-47EF-A03A-ECD8FE1A2D5C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\app\core\customer">
+      <UniqueIdentifier>{31A172FC-6543-4A6B-B539-54B7C5A9DF69}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\customer">
+      <UniqueIdentifier>{F6697566-014A-466F-8626-96E0AEBB7F89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\customer">
+      <UniqueIdentifier>{11E4216C-063D-4CA1-88F3-86B656AD4370}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\customer">
+      <UniqueIdentifier>{F786C38A-F81F-42AE-ACBB-7F11201CCF43}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\dialogs\SageCompanyAddDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageCustomerPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageSplitRulePanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageCompanyNamesPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\customer\SageCustomerLoader.h">
+      <Filter>헤더 파일\app\ui\customer</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageCustomerRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\customer\SageCustomerSettings.h">
+      <Filter>헤더 파일\app\core\customer</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\customer\SageCustomerAccess.h">
+      <Filter>헤더 파일\app\core\customer</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\customer\ISageCustomerStore.h">
+      <Filter>헤더 파일\app\core\customer</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\customer\SageCustomerDto.h">
+      <Filter>헤더 파일\app\core\customer</Filter>
+    </ClInclude>
     <ClInclude Include="app\core\price\SagePriceItemEditor.h">
       <Filter>헤더 파일\app\core\price</Filter>
     </ClInclude>
