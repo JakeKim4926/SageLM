@@ -24,6 +24,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\delivery\SageDeliveryServiceTests.cpp">
+      <Filter>테스트\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryService.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\SageLedgerFormatterTests.cpp">
       <Filter>테스트\core</Filter>
     </ClCompile>

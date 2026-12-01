@@ -219,6 +219,18 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\dialogs\SageDeliveryPriceDlg.h" />
+    <ClInclude Include="app\ui\panels\SageDeliveryPanel.h" />
+    <ClInclude Include="app\ui\panels\SageDeliveryPreviewPanel.h" />
+    <ClInclude Include="app\ui\panels\SageDeliveryBlockPanel.h" />
+    <ClInclude Include="app\ui\delivery\SageDeliveryLoader.h" />
+    <ClInclude Include="app\infra\office\SageDeliveryExcelWriter.h" />
+    <ClInclude Include="app\infra\office\SageExcelApp.h" />
+    <ClInclude Include="app\infra\db\SageDeliveryRepository.h" />
+    <ClInclude Include="app\core\delivery\SageDeliveryService.h" />
+    <ClInclude Include="app\core\delivery\SageDeliveryAccess.h" />
+    <ClInclude Include="app\core\delivery\ISageDeliveryWriter.h" />
+    <ClInclude Include="app\core\delivery\ISageDeliveryStore.h" />
     <ClInclude Include="app\ui\panels\SageLedgerPanel.h" />
     <ClInclude Include="app\ui\drawing\SageDetailLine.h" />
     <ClInclude Include="app\ui\ledger\SageLedgerLoader.h" />
@@ -319,6 +331,16 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\dialogs\SageDeliveryPriceDlg.cpp" />
+    <ClCompile Include="app\ui\panels\SageDeliveryPanel.cpp" />
+    <ClCompile Include="app\ui\panels\SageDeliveryPreviewPanel.cpp" />
+    <ClCompile Include="app\ui\panels\SageDeliveryBlockPanel.cpp" />
+    <ClCompile Include="app\ui\delivery\SageDeliveryLoader.cpp" />
+    <ClCompile Include="app\infra\office\SageDeliveryExcelWriter.cpp" />
+    <ClCompile Include="app\infra\office\SageExcelApp.cpp" />
+    <ClCompile Include="app\infra\db\SageDeliveryRepository.cpp" />
+    <ClCompile Include="app\core\delivery\SageDeliveryService.cpp" />
+    <ClCompile Include="app\core\delivery\SageDeliveryAccess.cpp" />
     <ClCompile Include="external\sqlite\sqlite3.c">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>

@@ -21,6 +21,12 @@ constexpr LPCWSTR SAGE_EXCEL_METHOD_OPEN = L"Open";
 constexpr LPCWSTR SAGE_EXCEL_METHOD_CLOSE = L"Close";
 constexpr LPCWSTR SAGE_EXCEL_METHOD_QUIT = L"Quit";
 constexpr LPCWSTR SAGE_EXCEL_METHOD_TEXT = L"Text";
+constexpr LPCWSTR SAGE_EXCEL_METHOD_COPY = L"Copy";
+constexpr LPCWSTR SAGE_EXCEL_METHOD_ADD = L"Add";
+constexpr LPCWSTR SAGE_EXCEL_METHOD_SAVE_AS = L"SaveAs";
+constexpr LPCWSTR SAGE_EXCEL_PROP_H_PAGE_BREAKS = L"HPageBreaks";
+constexpr LPCWSTR SAGE_EXCEL_PROP_WRAP_TEXT = L"WrapText";
+constexpr int SAGE_EXCEL_FILE_FORMAT_XLS = 56;
 
 constexpr int SAGE_EXCEL_UPDATE_LINKS_NEVER = 0;
 enum SageExcelOpenArg
@@ -64,4 +70,7 @@ constexpr LPCWSTR SAGE_UI_COM_INIT_FAILED_FORMAT = L"COM 초기화에 실패했�
 constexpr LPCWSTR SAGE_UI_COM_CREATE_FAILED_FORMAT = L"Excel을 실행할 수 없습니다. Excel 설치를 확인하세요. (HRESULT=0x%08X)";
 constexpr LPCWSTR SAGE_UI_COM_CALL_FAILED_FORMAT = L"Excel 호출 실패: %s (HRESULT=0x%08X)";
 constexpr LPCWSTR SAGE_UI_COM_UNEXPECTED_RESULT_FORMAT = L"Excel 응답 형식이 예상과 다릅니다: %s";
+constexpr LPCWSTR SAGE_UI_DELIVERY_TEMPLATE_MISSING_FORMAT = L"납품서 양식 파일이 없습니다: %s";
+constexpr LPCWSTR SAGE_UI_DELIVERY_FILE_EXISTS_FORMAT = L"같은 이름의 파일이 이미 있습니다: %s";
+constexpr LPCWSTR SAGE_UI_DELIVERY_PATH_FAILED = L"실행 파일 위치를 찾지 못했습니다.";
 constexpr LPCWSTR SAGE_UI_EXCEL_SHEET_NOT_FOUND_FORMAT = L"시트를 찾을 수 없습니다: %s";

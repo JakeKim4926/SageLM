@@ -14,6 +14,7 @@ public:
     void BuildTree();
     int  GetSelectedWorkflow() const;
     CString GetSelectedCategory() const;
+    void SelectScreen(DWORD_PTR nScreen);
 
 protected:
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
@@ -24,6 +25,8 @@ protected:
 private:
     void CreateControls();
     void NotifyParent(UINT nMessage, WPARAM wParam);
+    BOOL IsScreenItem(DWORD_PTR nItemData) const;
+    HTREEITEM FindScreenItem(DWORD_PTR nScreen) const;
 
 private:
     CSageLabel m_wndTitle;

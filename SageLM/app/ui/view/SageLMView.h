@@ -4,6 +4,7 @@
 #include "SageDefine.h"
 #include "app/ui/panels/SageWorkspacePanel.h"
 #include "app/ui/panels/SageLedgerPanel.h"
+#include "app/ui/panels/SageDeliveryPanel.h"
 #include "app/ui/drawing/SageLabel.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/ui/panels/SageHeaderPanel.h"
@@ -41,7 +42,8 @@ protected:
     SageSidebarPanel m_panelSidebar;
     SageWorkspacePanel m_panelWorkspace;
     SageLedgerPanel m_panelLedger;
-    BOOL m_bLedgerScreen;
+    SageDeliveryPanel m_panelDelivery;
+    DWORD_PTR m_nScreen;
 
 protected:
     void CreateChildControls();
@@ -51,6 +53,7 @@ protected:
     ISageWorkflowHandler* FindCurrentHandler() const;
     void InvalidateContentArea();
     void EnableFileDropForWindow(CWnd& wnd);
+    LPCWSTR GetScreenTitle(DWORD_PTR nScreen) const;
 
 protected:
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
@@ -60,6 +63,8 @@ protected:
     afx_msg void OnWorkflowChanged();
     afx_msg LRESULT OnSidebarWorkflow(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnSidebarScreen(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnDeliveryRequested(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnScreenRequested(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceTabChanged(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceStatus(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnWorkspaceStateChanged(WPARAM wParam, LPARAM lParam);

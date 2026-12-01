@@ -2,6 +2,7 @@
 #include "app/infra/office/SageExcelWorkbookReader.h"
 #include "app/infra/office/SageComObject.h"
 #include "app/infra/office/SageOfficeDefine.h"
+#include "app/infra/office/SageExcelApp.h"
 
 namespace {
 
@@ -146,55 +147,6 @@ BOOL CopyValueArray(
     return TRUE;
 }
 
-BOOL OpenWorkbook(SageComObject& excel, const CString& strPath, SageComObject& outWorkbook, CString& strError) {
-    SageComObject workbooks;
-    if (!excel.GetChild(SAGE_EXCEL_PROP_WORKBOOKS, NULL, 0, workbooks, strError))
-        return FALSE;
-
-    VARIANT args[SAGE_EXCEL_OPEN_ARG_COUNT];
-    for (int i = 0; i < SAGE_EXCEL_OPEN_ARG_COUNT; ++i)
-        ::VariantInit(&args[i]);
-    args[SAGE_EXCEL_OPEN_ARG_FILENAME].vt = VT_BSTR;
-    args[SAGE_EXCEL_OPEN_ARG_FILENAME].bstrVal = ::SysAllocString(strPath);
-    args[SAGE_EXCEL_OPEN_ARG_UPDATE_LINKS].vt = VT_I4;
-    args[SAGE_EXCEL_OPEN_ARG_UPDATE_LINKS].lVal = SAGE_EXCEL_UPDATE_LINKS_NEVER;
-    args[SAGE_EXCEL_OPEN_ARG_READ_ONLY].vt = VT_BOOL;
-    args[SAGE_EXCEL_OPEN_ARG_READ_ONLY].boolVal = VARIANT_TRUE;
-
-    BOOL bOpened = workbooks.GetChild(SAGE_EXCEL_METHOD_OPEN, args, SAGE_EXCEL_OPEN_ARG_COUNT, outWorkbook, strError);
-    for (int i = 0; i < SAGE_EXCEL_OPEN_ARG_COUNT; ++i)
-        ::VariantClear(&args[i]);
-    return bOpened;
-}
-
-void CloseWorkbook(SageComObject& workbook) {
-    VARIANT saveChanges;
-    ::VariantInit(&saveChanges);
-    saveChanges.vt = VT_BOOL;
-    saveChanges.boolVal = VARIANT_FALSE;
-    VARIANT result;
-    ::VariantInit(&result);
-    CString strIgnoredError;
-    workbook.CallMethod(SAGE_EXCEL_METHOD_CLOSE, &saveChanges, SAGE_COM_SINGLE_ARG_COUNT, result, strIgnoredError);
-    ::VariantClear(&result);
-}
-
-void QuitExcel(SageComObject& excel) {
-    VARIANT result;
-    ::VariantInit(&result);
-    CString strIgnoredError;
-    excel.CallMethod(SAGE_EXCEL_METHOD_QUIT, NULL, 0, result, strIgnoredError);
-    ::VariantClear(&result);
-}
-
-void ApplyQuietMode(SageComObject& excel) {
-    CString strIgnoredError;
-    excel.PutBool(SAGE_EXCEL_PROP_DISPLAY_ALERTS, FALSE, strIgnoredError);
-    excel.PutBool(SAGE_EXCEL_PROP_SCREEN_UPDATING, FALSE, strIgnoredError);
-    excel.PutBool(SAGE_EXCEL_PROP_ASK_TO_UPDATE_LINKS, FALSE, strIgnoredError);
-    excel.PutBool(SAGE_EXCEL_PROP_ENABLE_EVENTS, FALSE, strIgnoredError);
-}
-
 }
 
 BOOL SageExcelWorkbookReader::ReadWorkbook(
@@ -214,9 +166,9 @@ BOOL SageExcelWorkbookReader::ReadWorkbook(
     {
         SageComObject excel;
         if (excel.CreateFromProgId(SAGE_EXCEL_PROG_ID, strError)) {
-            ApplyQuietMode(excel);
+            SageExcelApp::ApplyQuietMode(excel);
             bResult = ReadWithExcel(excel, strPath, arrRequests, outContent, strError);
-            QuitExcel(excel);
+            SageExcelApp::QuitExcel(excel);
         }
     }
 
@@ -231,11 +183,11 @@ BOOL SageExcelWorkbookReader::ReadWithExcel(
     SageWorkbookContent& outContent,
     CString& strError) const {
     SageComObject workbook;
-    if (!OpenWorkbook(excel, strPath, workbook, strError))
+    if (!SageExcelApp::OpenWorkbook(excel, strPath, workbook, strError))
         return FALSE;
 
     BOOL bResult = ReadSheets(workbook, arrRequests, outContent, strError);
-    CloseWorkbook(workbook);
+    SageExcelApp::CloseWorkbook(workbook);
     return bResult;
 }
 

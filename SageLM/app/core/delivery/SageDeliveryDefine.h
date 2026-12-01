@@ -5,6 +5,23 @@
 constexpr int SAGE_DELIVERY_LINES_PER_PAGE = 31;
 constexpr int SAGE_DELIVERY_MIN_PAGE_COUNT = 1;
 constexpr LPCWSTR SAGE_DELIVERY_FILE_NAME_FORMAT = L"%s 납품서 (%s).xls";
+constexpr int SAGE_DELIVERY_DATE_LENGTH = 10;
+constexpr int SAGE_DELIVERY_DATE_YEAR_LENGTH = 4;
+constexpr int SAGE_DELIVERY_DATE_MONTH_START = 5;
+constexpr int SAGE_DELIVERY_DATE_DAY_START = 8;
+constexpr int SAGE_DELIVERY_DATE_PART_LENGTH = 2;
+constexpr int SAGE_DELIVERY_DATE_FIRST_SEPARATOR = 4;
+constexpr int SAGE_DELIVERY_DATE_SECOND_SEPARATOR = 7;
+constexpr WCHAR SAGE_DELIVERY_DATE_SEPARATOR = L'-';
+constexpr int SAGE_DELIVERY_MONTHS_PER_YEAR = 12;
+constexpr int SAGE_DELIVERY_FEBRUARY = 2;
+constexpr int SAGE_DELIVERY_LEAP_FEBRUARY_DAYS = 29;
+constexpr int SAGE_DELIVERY_LEAP_EVERY = 4;
+constexpr int SAGE_DELIVERY_LEAP_SKIP_EVERY = 100;
+constexpr int SAGE_DELIVERY_LEAP_KEEP_EVERY = 400;
+constexpr LPCWSTR SAGE_DELIVERY_PATH_SEPARATOR = L"\\";
+constexpr LPCWSTR SAGE_UI_DELIVERY_STORE_MISSING = L"납품서 저장소가 연결되지 않았습니다.";
+constexpr LPCWSTR SAGE_UI_DELIVERY_RECORD_FAILED_FORMAT = L"파일은 저장했지만 발행 기록을 남기지 못했습니다: %s";
 
 enum SageDeliveryPriceChange
 {

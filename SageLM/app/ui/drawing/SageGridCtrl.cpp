@@ -23,7 +23,10 @@ CSageGridCtrl::CSageGridCtrl()
 	, m_nScrollOffset(0)
 	, m_nFocusRow(SAGE_GRID_NO_ROW)
 	, m_nSortColumn(SAGE_GRID_NO_COLUMN)
-	, m_bSortAscending(TRUE) {
+	, m_bSortAscending(TRUE)
+	, m_bGroupRowVisible(TRUE)
+	, m_bScrollBarsVisible(TRUE)
+	, m_bToggleOnClick(FALSE) {
 }
 
 BOOL CSageGridCtrl::Create(CWnd* pParent, UINT nId) {
@@ -141,8 +144,47 @@ SageGridRowRange CSageGridCtrl::GetVisibleRows() const {
 	return SageGridLayout::CalcVisibleRows(m_nTopRow, GetVisibleRowCount(), m_nRowCount);
 }
 
+void CSageGridCtrl::SetGroupRowVisible(BOOL bVisible) {
+	m_bGroupRowVisible = bVisible;
+	if (::IsWindow(GetSafeHwnd())) {
+		LayoutScrollBars();
+		Invalidate(FALSE);
+	}
+}
+
+void CSageGridCtrl::SetScrollBarsVisible(BOOL bVisible) {
+	m_bScrollBarsVisible = bVisible;
+	if (::IsWindow(GetSafeHwnd())) {
+		LayoutScrollBars();
+		Invalidate(FALSE);
+	}
+}
+
+void CSageGridCtrl::SelectOnlyRow(int nRow) {
+	if (nRow < 0 || nRow >= m_nRowCount)
+		return;
+	m_selection.SelectOnly(nRow);
+	m_nFocusRow = nRow;
+	Invalidate(FALSE);
+}
+
+void CSageGridCtrl::SetToggleOnClick(BOOL bToggle) {
+	m_bToggleOnClick = bToggle;
+}
+
+int CSageGridCtrl::CalcHeightForRows(int nRowCount) const {
+	int nHeight = GetHeaderBottom() + nRowCount * SAGE_LIST_ROW_HEIGHT;
+	if (m_bScrollBarsVisible)
+		nHeight += ::GetSystemMetrics(SM_CYHSCROLL);
+	return nHeight;
+}
+
+int CSageGridCtrl::GetGroupRowHeight() const {
+	return m_bGroupRowVisible ? SAGE_GRID_GROUP_HEADER_HEIGHT : 0;
+}
+
 int CSageGridCtrl::GetHeaderBottom() const {
-	return SAGE_GRID_GROUP_HEADER_HEIGHT + SAGE_LIST_HEADER_HEIGHT;
+	return GetGroupRowHeight() + SAGE_LIST_HEADER_HEIGHT;
 }
 
 CRect CSageGridCtrl::GetBodyRect() const {
@@ -151,8 +193,10 @@ CRect CSageGridCtrl::GetBodyRect() const {
 		GetClientRect(&rectClient);
 	CRect rectBody(rectClient);
 	rectBody.top = GetHeaderBottom();
-	rectBody.right -= ::GetSystemMetrics(SM_CXVSCROLL);
-	rectBody.bottom -= ::GetSystemMetrics(SM_CYHSCROLL);
+	if (m_bScrollBarsVisible) {
+		rectBody.right -= ::GetSystemMetrics(SM_CXVSCROLL);
+		rectBody.bottom -= ::GetSystemMetrics(SM_CYHSCROLL);
+	}
 	if (rectBody.bottom < rectBody.top)
 		rectBody.bottom = rectBody.top;
 	if (rectBody.right < rectBody.left)
@@ -171,6 +215,8 @@ int CSageGridCtrl::GetVisibleRowCount() const {
 void CSageGridCtrl::LayoutScrollBars() {
 	if (!::IsWindow(m_wndVScroll.GetSafeHwnd()))
 		return;
+	m_wndVScroll.ShowWindow(m_bScrollBarsVisible ? SW_SHOW : SW_HIDE);
+	m_wndHScroll.ShowWindow(m_bScrollBarsVisible ? SW_SHOW : SW_HIDE);
 	CRect rectClient;
 	GetClientRect(&rectClient);
 	CRect rectBody = GetBodyRect();
@@ -332,6 +378,8 @@ BOOL CSageGridCtrl::FindColumnRect(int nColumn, int nTop, int nBottom, CRect& re
 }
 
 void CSageGridCtrl::DrawGroupRow(CDC& dc) {
+	if (!m_bGroupRowVisible)
+		return;
 	int nGroupCount = static_cast<int>(m_arrGroupLabels.size());
 	CRect rectBody = GetBodyRect();
 	for (int nGroup = 0; nGroup < nGroupCount; ++nGroup) {
@@ -380,7 +428,7 @@ void CSageGridCtrl::DrawGroupLabel(CDC& dc, int nGroup, int nLeft, int nRight) {
 
 void CSageGridCtrl::DrawHeaderRow(CDC& dc) {
 	CRect rectBody = GetBodyRect();
-	int nTop = SAGE_GRID_GROUP_HEADER_HEIGHT;
+	int nTop = GetGroupRowHeight();
 	int nBottom = GetHeaderBottom();
 	dc.FillSolidRect(0, nTop, rectBody.right, nBottom - nTop, SAGE_COLOR_LIST_HEADER);
 	dc.FillSolidRect(0, nBottom - SAGE_LIST_GRID_THICKNESS, rectBody.right, SAGE_LIST_GRID_THICKNESS, SAGE_COLOR_LIST_HEADER_BORDER);
@@ -588,8 +636,8 @@ void CSageGridCtrl::DrawFrozenBorder(CDC& dc, const CRect& rectBody) {
 	int nFrozenWidth = GetScrollViewLeft();
 	if (nFrozenWidth <= 0 || m_layout.GetFrozenCount() >= m_layout.GetColumnCount())
 		return;
-	dc.FillSolidRect(nFrozenWidth - SAGE_LIST_GRID_THICKNESS, SAGE_GRID_GROUP_HEADER_HEIGHT,
-		SAGE_LIST_GRID_THICKNESS, rectBody.bottom - SAGE_GRID_GROUP_HEADER_HEIGHT, SAGE_COLOR_BORDER);
+	dc.FillSolidRect(nFrozenWidth - SAGE_LIST_GRID_THICKNESS, GetGroupRowHeight(),
+		SAGE_LIST_GRID_THICKNESS, rectBody.bottom - GetGroupRowHeight(), SAGE_COLOR_BORDER);
 }
 
 void CSageGridCtrl::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) {
@@ -641,7 +689,12 @@ void CSageGridCtrl::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) {
 }
 
 BOOL CSageGridCtrl::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt) {
-	UNREFERENCED_PARAMETER(pt);
+	if (!m_bScrollBarsVisible) {
+		CWnd* pParent = GetParent();
+		if (pParent != NULL)
+			pParent->SendMessage(WM_MOUSEWHEEL, MAKEWPARAM(nFlags, zDelta), MAKELPARAM(pt.x, pt.y));
+		return TRUE;
+	}
 	UINT nLines = SAGE_GRID_DEFAULT_WHEEL_LINES;
 	::SystemParametersInfo(SPI_GETWHEELSCROLLLINES, 0, &nLines, 0);
 	int nSteps = zDelta / WHEEL_DELTA;
@@ -659,7 +712,7 @@ void CSageGridCtrl::OnLButtonDown(UINT nFlags, CPoint point) {
 		return;
 
 	int nColumn = m_layout.HitTestColumn(point.x, m_nScrollOffset);
-	if (point.y >= SAGE_GRID_GROUP_HEADER_HEIGHT && point.y < GetHeaderBottom()) {
+	if (point.y >= GetGroupRowHeight() && point.y < GetHeaderBottom()) {
 		if (nColumn != SAGE_GRID_NO_COLUMN && !m_arrColumns[nColumn].bSelectionCheck)
 			NotifyParent(WM_SAGE_GRID_SORT_REQUESTED, static_cast<WPARAM>(nColumn), 0);
 		return;
@@ -671,7 +724,7 @@ void CSageGridCtrl::OnLButtonDown(UINT nFlags, CPoint point) {
 	if (nRow == SAGE_GRID_NO_ROW)
 		return;
 
-	if (nColumn == FindSelectionCheckColumn() || (nFlags & MK_CONTROL) != 0)
+	if (m_bToggleOnClick || nColumn == FindSelectionCheckColumn() || (nFlags & MK_CONTROL) != 0)
 		m_selection.Toggle(nRow);
 	else if ((nFlags & MK_SHIFT) != 0)
 		m_selection.SelectRange(m_selection.GetAnchorRow(), nRow);

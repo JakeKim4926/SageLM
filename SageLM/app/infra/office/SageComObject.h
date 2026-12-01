@@ -16,11 +16,13 @@ public:
     BOOL CreateFromProgId(LPCWSTR pszProgId, CString& strError);
     void Reset();
     BOOL IsEmpty() const;
+    void CopyToVariant(VARIANT& outValue) const;
 
     BOOL GetValue(LPCWSTR pszName, VARIANT* pArgs, int nArgCount, VARIANT& outValue, CString& strError);
     BOOL GetInt(LPCWSTR pszName, int& nValue, CString& strError);
     BOOL GetChild(LPCWSTR pszName, VARIANT* pArgs, int nArgCount, SageComObject& outChild, CString& strError);
     BOOL PutBool(LPCWSTR pszName, BOOL bValue, CString& strError);
+    BOOL PutValue(LPCWSTR pszName, const VARIANT& value, CString& strError);
     BOOL CallMethod(LPCWSTR pszName, VARIANT* pArgs, int nArgCount, VARIANT& outResult, CString& strError);
 
 private:

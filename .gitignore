@@ -155,3 +155,8 @@ yarn-error.log*
 !*.ico
 !*.bmp
 !*.png
+
+# Excel files (templates and customer workbooks stay local)
+*.xls
+*.xlsx
+*.xlsm

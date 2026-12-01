@@ -56,6 +56,8 @@ BEGIN_MESSAGE_MAP(CSageLMView, CView)
 	ON_WM_CTLCOLOR()
 	ON_MESSAGE(WM_SAGE_SIDEBAR_WORKFLOW, &CSageLMView::OnSidebarWorkflow)
 	ON_MESSAGE(WM_SAGE_SIDEBAR_SCREEN, &CSageLMView::OnSidebarScreen)
+	ON_MESSAGE(WM_SAGE_DELIVERY_REQUESTED, &CSageLMView::OnDeliveryRequested)
+	ON_MESSAGE(WM_SAGE_SCREEN_REQUESTED, &CSageLMView::OnScreenRequested)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_TAB_CHANGED, &CSageLMView::OnWorkspaceTabChanged)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_STATUS, &CSageLMView::OnWorkspaceStatus)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_STATE_CHANGED, &CSageLMView::OnWorkspaceStateChanged)
@@ -64,7 +66,7 @@ END_MESSAGE_MAP()
 
 CSageLMView::CSageLMView() noexcept
 	: m_nCurrentWorkflow(SAGE_WORKFLOW_LEDGER_IMPORT)
-	, m_bLedgerScreen(FALSE)
+	, m_nScreen(SAGE_SIDEBAR_ACTION_NONE)
 	{
 	m_brushListHeader.CreateSolidBrush(SAGE_COLOR_LIST_HEADER);
 }
@@ -108,6 +110,7 @@ void CSageLMView::CreateChildControls() {
 	m_panelWorkspace.EnableFileDrop();
 	m_panelWorkspace.ShowWindow(SW_SHOW);
 	m_panelLedger.Create(this, ID_SAGE_LEDGER_PANEL);
+	m_panelDelivery.Create(this, ID_SAGE_DELIVERY_PANEL);
 
 	OnWorkflowChanged();
 	m_panelSidebar.BuildTree();
@@ -143,9 +146,13 @@ void CSageLMView::LayoutChildControls() {
 	m_panelWorkspace.RefreshVisibility();
 	if (::IsWindow(m_panelLedger.GetSafeHwnd()))
 		m_panelLedger.Layout(rectContent);
-	m_panelWorkspace.ShowWindow(m_bLedgerScreen ? SW_HIDE : SW_SHOW);
+	if (::IsWindow(m_panelDelivery.GetSafeHwnd()))
+		m_panelDelivery.Layout(rectContent);
+	m_panelWorkspace.ShowWindow((m_nScreen == SAGE_SIDEBAR_ACTION_NONE) ? SW_SHOW : SW_HIDE);
 	if (::IsWindow(m_panelLedger.GetSafeHwnd()))
-		m_panelLedger.ShowWindow(m_bLedgerScreen ? SW_SHOW : SW_HIDE);
+		m_panelLedger.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_LEDGER) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelDelivery.GetSafeHwnd()))
+		m_panelDelivery.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_DELIVERY) ? SW_SHOW : SW_HIDE);
 }
 
 void CSageLMView::OnDraw(CDC* pDC) {
@@ -171,7 +178,7 @@ int CSageLMView::GetSelectedWorkflow() const {
 }
 
 BOOL CSageLMView::IsWorkflowRunning() const {
-	return m_panelWorkspace.IsRunning();
+	return (m_panelWorkspace.IsRunning() || m_panelDelivery.IsBusy()) ? TRUE : FALSE;
 }
 
 ISageWorkflowHandler* CSageLMView::FindCurrentHandler() const {
@@ -194,21 +201,41 @@ void CSageLMView::OnWorkflowChanged() {
 		SetStatusText(SAGE_UI_READY);
 }
 
+LPCWSTR CSageLMView::GetScreenTitle(DWORD_PTR nScreen) const {
+	return (nScreen == SAGE_SIDEBAR_SCREEN_DELIVERY) ? SAGE_UI_DELIVERY_SCREEN_TITLE : SAGE_UI_LEDGER_SCREEN_TITLE;
+}
+
 LRESULT CSageLMView::OnSidebarScreen(WPARAM wParam, LPARAM lParam) {
-	UNREFERENCED_PARAMETER(wParam);
 	UNREFERENCED_PARAMETER(lParam);
 	m_panelWorkspace.SaveWorkflowState(m_nCurrentWorkflow);
-	m_bLedgerScreen = TRUE;
-	m_panelHeader.SetTitle(SAGE_UI_LEDGER_SCREEN_TITLE);
+	m_nScreen = static_cast<DWORD_PTR>(wParam);
+	m_panelHeader.SetTitle(GetScreenTitle(m_nScreen));
 	m_panelHeader.SetCategory(m_panelSidebar.GetSelectedCategory());
 	LayoutChildControls();
-	m_panelLedger.Activate();
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_LEDGER)
+		m_panelLedger.Activate();
+	return 0;
+}
+
+LRESULT CSageLMView::OnDeliveryRequested(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(wParam);
+	const std::vector<__int64>* pIds = reinterpret_cast<const std::vector<__int64>*>(lParam);
+	if (pIds == NULL)
+		return 0;
+	m_panelSidebar.SelectScreen(SAGE_SIDEBAR_SCREEN_DELIVERY);
+	m_panelDelivery.StartWithItems(*pIds);
+	return 0;
+}
+
+LRESULT CSageLMView::OnScreenRequested(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(lParam);
+	m_panelSidebar.SelectScreen(static_cast<DWORD_PTR>(wParam));
 	return 0;
 }
 
 LRESULT CSageLMView::OnSidebarWorkflow(WPARAM wParam, LPARAM lParam) {
 	UNREFERENCED_PARAMETER(lParam);
-	m_bLedgerScreen = FALSE;
+	m_nScreen = SAGE_SIDEBAR_ACTION_NONE;
 	m_panelWorkspace.SaveWorkflowState(m_nCurrentWorkflow);
 	m_nCurrentWorkflow = static_cast<int>(wParam);
 	OnWorkflowChanged();

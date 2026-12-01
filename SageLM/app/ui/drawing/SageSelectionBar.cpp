@@ -9,11 +9,14 @@ BEGIN_MESSAGE_MAP(CSageSelectionBar, CStatic)
 	ON_WM_CTLCOLOR()
 	ON_BN_CLICKED(ID_SAGE_SELECTION_CHECK, &CSageSelectionBar::OnSelectAllClicked)
 	ON_BN_CLICKED(ID_SAGE_SELECTION_CLEAR, &CSageSelectionBar::OnClearClicked)
+	ON_BN_CLICKED(ID_SAGE_SELECTION_ACTION, &CSageSelectionBar::OnActionClicked)
 END_MESSAGE_MAP()
 
 CSageSelectionBar::CSageSelectionBar()
 	: m_nSelectAllCommandId(0)
 	, m_nClearCommandId(0)
+	, m_nActionCommandId(0)
+	, m_bControlsEnabled(TRUE)
 	, m_nTotalCount(0)
 	, m_nSelectedCount(0) {
 }
@@ -39,11 +42,31 @@ void CSageSelectionBar::SetCommands(UINT nSelectAllCommandId, UINT nClearCommand
 	m_nClearCommandId = nClearCommandId;
 }
 
+void CSageSelectionBar::SetAction(const CString& strLabel, UINT nCommandId) {
+	m_strActionLabel = strLabel;
+	m_nActionCommandId = nCommandId;
+	if (!::IsWindow(GetSafeHwnd()) || ::IsWindow(m_wndActionBtn.GetSafeHwnd()))
+		return;
+	CRect rectEmpty(0, 0, 0, 0);
+	m_wndActionBtn.Create(m_strActionLabel, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
+		rectEmpty, this, ID_SAGE_SELECTION_ACTION);
+	m_wndActionBtn.SetVariant(SAGE_BUTTON_SECONDARY);
+	m_wndActionBtn.SetFont(SageUiResources::GetFont(SAGE_FONT_CONTENT));
+	UpdateActionState();
+	LayoutChildren();
+}
+
+void CSageSelectionBar::UpdateActionState() {
+	if (::IsWindow(m_wndActionBtn.GetSafeHwnd()))
+		m_wndActionBtn.EnableWindow((m_bControlsEnabled && m_nSelectedCount > 0) ? TRUE : FALSE);
+}
+
 void CSageSelectionBar::SetCounts(int nTotalCount, int nSelectedCount) {
 	m_nTotalCount = nTotalCount;
 	m_nSelectedCount = nSelectedCount;
 	if (!::IsWindow(GetSafeHwnd()))
 		return;
+	UpdateActionState();
 	LayoutChildren();
 	Invalidate();
 }
@@ -54,6 +77,8 @@ void CSageSelectionBar::SetAllChecked(BOOL bChecked) {
 }
 
 void CSageSelectionBar::EnableControls(BOOL bEnable) {
+	m_bControlsEnabled = bEnable;
+	UpdateActionState();
 	if (::IsWindow(m_wndSelectAll.GetSafeHwnd()))
 		m_wndSelectAll.EnableWindow(bEnable);
 	if (::IsWindow(m_wndClearBtn.GetSafeHwnd()))
@@ -70,6 +95,12 @@ void CSageSelectionBar::OnClearClicked() {
 	if (m_nClearCommandId == 0)
 		return;
 	GetParent()->SendMessage(WM_COMMAND, MAKEWPARAM(m_nClearCommandId, BN_CLICKED), 0);
+}
+
+void CSageSelectionBar::OnActionClicked() {
+	if (m_nActionCommandId == 0)
+		return;
+	GetParent()->SendMessage(WM_COMMAND, MAKEWPARAM(m_nActionCommandId, BN_CLICKED), 0);
 }
 
 HBRUSH CSageSelectionBar::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor) {
@@ -114,12 +145,20 @@ int CSageSelectionBar::GetClearWidth(CDC* pDC) const {
 		+ SAGE_SELECTION_CLEAR_PAD * 2;
 }
 
+int CSageSelectionBar::GetActionWidth(CDC* pDC) const {
+	if (!::IsWindow(m_wndActionBtn.GetSafeHwnd()))
+		return 0;
+	return MeasureTextWidth(pDC, m_strActionLabel, SAGE_FONT_CONTENT) + SAGE_SELECTION_ACTION_PAD * 2;
+}
+
 int CSageSelectionBar::GetContentWidth() const {
 	if (!::IsWindow(GetSafeHwnd()))
 		return 0;
 	CClientDC dc(const_cast<CSageSelectionBar*>(this));
+	int nActionWidth = GetActionWidth(&dc);
+	int nActionSpan = (nActionWidth > 0) ? nActionWidth + SAGE_SELECTION_ACTION_GAP : 0;
 	return GetCheckWidth(&dc) + SAGE_SELECTION_BAR_GAP + GetCountWidth(&dc)
-		+ SAGE_SELECTION_BAR_GAP + GetClearWidth(&dc);
+		+ SAGE_SELECTION_BAR_GAP + nActionSpan + GetClearWidth(&dc);
 }
 
 void CSageSelectionBar::LayoutChildren() {
@@ -135,7 +174,13 @@ void CSageSelectionBar::LayoutChildren() {
 	int nCheckWidth = GetCheckWidth(&dc);
 	m_wndSelectAll.MoveWindow(0, 0, nCheckWidth, rectClient.Height());
 
-	int nClearLeft = nCheckWidth + SAGE_SELECTION_BAR_GAP + GetCountWidth(&dc) + SAGE_SELECTION_BAR_GAP;
+	int nActionLeft = nCheckWidth + SAGE_SELECTION_BAR_GAP + GetCountWidth(&dc) + SAGE_SELECTION_BAR_GAP;
+	int nClearLeft = nActionLeft;
+	int nActionWidth = GetActionWidth(&dc);
+	if (nActionWidth > 0) {
+		m_wndActionBtn.MoveWindow(nActionLeft, 0, nActionWidth, rectClient.Height());
+		nClearLeft = nActionLeft + nActionWidth + SAGE_SELECTION_ACTION_GAP;
+	}
 	m_wndClearBtn.MoveWindow(nClearLeft, 0, GetClearWidth(&dc), rectClient.Height());
 }
 

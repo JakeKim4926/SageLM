@@ -56,6 +56,7 @@ BEGIN_MESSAGE_MAP(SageLedgerPanel, CWnd)
 	ON_CONTROL_RANGE(BN_CLICKED, ID_SAGE_LEDGER_GROUP_CHECK_FIRST, ID_SAGE_LEDGER_GROUP_CHECK_LAST, &SageLedgerPanel::OnGroupCheck)
 	ON_COMMAND(ID_SAGE_LEDGER_SELECT_ALL_CMD, &SageLedgerPanel::OnSelectAll)
 	ON_COMMAND(ID_SAGE_LEDGER_CLEAR_CMD, &SageLedgerPanel::OnClearSelection)
+	ON_COMMAND(ID_SAGE_LEDGER_DELIVERY_CMD, &SageLedgerPanel::OnDeliveryAction)
 	ON_COMMAND(ID_SAGE_LEDGER_STATE_ACTION, &SageLedgerPanel::OnStateAction)
 END_MESSAGE_MAP()
 
@@ -130,6 +131,7 @@ void SageLedgerPanel::CreateResultControls() {
 	m_wndSummary.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_SUMMARY);
 	m_wndSelection.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_SELECTION);
 	m_wndSelection.SetCommands(ID_SAGE_LEDGER_SELECT_ALL_CMD, ID_SAGE_LEDGER_CLEAR_CMD);
+	m_wndSelection.SetAction(SAGE_UI_DELIVERY_ACTION, ID_SAGE_LEDGER_DELIVERY_CMD);
 	m_wndGrid.Create(this, ID_SAGE_LEDGER_GRID);
 	m_wndDetail.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_DETAIL);
 	m_wndDetail.SetPlaceholder(SAGE_UI_LEDGER_DETAIL_PLACEHOLDER);
@@ -671,6 +673,20 @@ void SageLedgerPanel::OnSelectAll() {
 
 void SageLedgerPanel::OnClearSelection() {
 	m_wndGrid.ClearSelection();
+}
+
+void SageLedgerPanel::OnDeliveryAction() {
+	std::vector<int> arrRows;
+	m_wndGrid.GetSelection().GetSelectedRows(arrRows);
+	std::vector<__int64> arrIds;
+	for (int nRow : arrRows) {
+		if (nRow >= 0 && nRow < static_cast<int>(m_arrIds.size()))
+			arrIds.push_back(m_arrIds[nRow]);
+	}
+	CWnd* pParent = GetParent();
+	if (arrIds.empty() || pParent == NULL || !::IsWindow(pParent->GetSafeHwnd()))
+		return;
+	pParent->SendMessage(WM_SAGE_DELIVERY_REQUESTED, 0, reinterpret_cast<LPARAM>(&arrIds));
 }
 
 void SageLedgerPanel::OnStateAction() {

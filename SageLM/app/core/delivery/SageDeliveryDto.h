@@ -86,6 +86,7 @@ struct SageDeliveryPriceCheckDto
         m_nNewPrice = 0;
         m_bHasStoredPrice = FALSE;
         m_nStoredPrice = 0;
+        m_bApply = TRUE;
     }
 
     SageDeliveryPriceChange m_nChange;
@@ -95,4 +96,43 @@ struct SageDeliveryPriceCheckDto
     SageMoney m_nNewPrice;
     BOOL m_bHasStoredPrice;
     SageMoney m_nStoredPrice;
+    BOOL m_bApply;
+};
+
+struct SageDeliveryPreparedDto
+{
+    std::vector<SageDeliveryFileDto> m_arrFiles;
+    SageDeliveryNoticeDto m_notice;
+    std::vector<SageDeliveryPriceCheckDto> m_arrPriceChecks;
+};
+
+struct SageDeliveryIssueRequestDto
+{
+    std::vector<SageDeliveryFileDto> m_arrFiles;
+    std::vector<SageDeliveryPriceCheckDto> m_arrPriceChecks;
+    CString m_strFolder;
+    CString m_strCreatedDate;
+};
+
+struct SageDeliveryFileResultDto
+{
+    SageDeliveryFileResultDto() {
+        m_bSaved = FALSE;
+    }
+
+    SageDeliveryFileDto m_file;
+    CString m_strFilePath;
+    BOOL m_bSaved;
+    CString m_strError;
+};
+
+struct SageDeliveryIssueResultDto
+{
+    SageDeliveryIssueResultDto() {
+        m_nSavedPriceCount = 0;
+    }
+
+    std::vector<SageDeliveryFileResultDto> m_arrFiles;
+    int m_nSavedPriceCount;
+    CString m_strPriceError;
 };

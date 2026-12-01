@@ -57,6 +57,7 @@ protected:
     afx_msg void OnGroupCheck(UINT nId);
     afx_msg void OnSelectAll();
     afx_msg void OnClearSelection();
+    afx_msg void OnDeliveryAction();
     afx_msg void OnStateAction();
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     DECLARE_MESSAGE_MAP()

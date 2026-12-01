@@ -78,9 +78,14 @@ public:
     void SetGroupVisible(int nGroup, BOOL bVisible);
     void SetRowCount(int nRowCount);
     void SetSortState(int nColumn, BOOL bAscending);
+    void SetGroupRowVisible(BOOL bVisible);
+    void SetScrollBarsVisible(BOOL bVisible);
+    void SetToggleOnClick(BOOL bToggle);
+    int  CalcHeightForRows(int nRowCount) const;
     void InvalidateRows(int nFirstRow, int nLastRow);
     void ClearSelection();
     void SelectAll();
+    void SelectOnlyRow(int nRow);
 
     int GetRowCount() const;
     const SageGridSelection& GetSelection() const;
@@ -99,6 +104,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
+    int  GetGroupRowHeight() const;
     int  GetHeaderBottom() const;
     CRect GetBodyRect() const;
     int  GetScrollViewLeft() const;
@@ -141,5 +147,8 @@ private:
     int m_nFocusRow;
     int m_nSortColumn;
     BOOL m_bSortAscending;
+    BOOL m_bGroupRowVisible;
+    BOOL m_bScrollBarsVisible;
+    BOOL m_bToggleOnClick;
     SageGridRowRange m_lastNotifiedRows;
 };

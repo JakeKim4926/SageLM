@@ -11,6 +11,9 @@
 #include "app/infra/db/SageLedgerImportRepository.h"
 #include "app/infra/db/SageLedgerRepository.h"
 #include "app/core/ledger/SageLedgerAccess.h"
+#include "app/infra/db/SageDeliveryRepository.h"
+#include "app/infra/office/SageDeliveryExcelWriter.h"
+#include "app/core/delivery/SageDeliveryAccess.h"
 #include "app/infra/office/SageExcelWorkbookReader.h"
 #include "app/core/workflow/SageWorkflowRegistry.h"
 #include "app/ui/frame/MainFrm.h"
@@ -39,7 +42,9 @@ END_MESSAGE_MAP()
 CSageLMApp::CSageLMApp() noexcept
 	: m_pWorkbookReader(NULL)
 	, m_pLedgerImportRepository(NULL)
-	, m_pLedgerRepository(NULL) {
+	, m_pLedgerRepository(NULL)
+	, m_pDeliveryRepository(NULL)
+	, m_pDeliveryWriter(NULL) {
 	for (int i = 0; i < SAGE_PRIVATE_FONT_COUNT; ++i)
 		m_hPrivateFonts[i] = NULL;
 
@@ -103,6 +108,7 @@ BOOL CSageLMApp::InitInstance() {
 		return FALSE;
 	}
 	ConnectLedgerImport();
+	ConnectDelivery();
 
 	// 명령줄에 지정된 명령을 디스패치합니다.
 	// 응용 프로그램이 /RegServer, /Register, /Unregserver 또는 /Unregister로 시작된 경우 FALSE를 반환합니다.
@@ -119,6 +125,7 @@ int CSageLMApp::ExitInstance() {
 	SageUiResources::Destroy();
 	ReleasePrivateFonts();
 
+	DisconnectDelivery();
 	DisconnectLedgerImport();
 	sageDBMgr.Finalize();
 
@@ -185,6 +192,20 @@ void CSageLMApp::DisconnectLedgerImport() {
 	m_pLedgerImportRepository = NULL;
 	delete m_pWorkbookReader;
 	m_pWorkbookReader = NULL;
+}
+
+void CSageLMApp::ConnectDelivery() {
+	m_pDeliveryRepository = new SageDeliveryRepository(sageDBMgr.GetSqlContext());
+	m_pDeliveryWriter = new SageDeliveryExcelWriter();
+	SageDeliveryAccess::Connect(m_pDeliveryRepository, m_pDeliveryWriter);
+}
+
+void CSageLMApp::DisconnectDelivery() {
+	SageDeliveryAccess::Disconnect();
+	delete m_pDeliveryRepository;
+	m_pDeliveryRepository = NULL;
+	delete m_pDeliveryWriter;
+	m_pDeliveryWriter = NULL;
 }
 
 // CSageLMApp 메시지 처리기

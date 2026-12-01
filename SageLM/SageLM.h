@@ -13,6 +13,8 @@
 class SageExcelWorkbookReader;
 class SageLedgerImportRepository;
 class SageLedgerRepository;
+class SageDeliveryRepository;
+class SageDeliveryExcelWriter;
 
 // CSageLMApp:
 // 이 클래스의 구현에 대해서는 SageLM.cpp을(를) 참조하세요.
@@ -38,11 +40,15 @@ private:
 	SageExcelWorkbookReader* m_pWorkbookReader;
 	SageLedgerImportRepository* m_pLedgerImportRepository;
 	SageLedgerRepository* m_pLedgerRepository;
+	SageDeliveryRepository* m_pDeliveryRepository;
+	SageDeliveryExcelWriter* m_pDeliveryWriter;
 
 	HANDLE LoadPrivateFont(UINT nResourceId);
 	void LoadPrivateFonts();
 	void ReleasePrivateFonts();
 	void ConnectLedgerImport();
+	void ConnectDelivery();
+	void DisconnectDelivery();
 	void DisconnectLedgerImport();
 };
 

@@ -11,6 +11,7 @@ public:
 	CSageSelectionBar();
 
 	void SetCommands(UINT nSelectAllCommandId, UINT nClearCommandId);
+	void SetAction(const CString& strLabel, UINT nCommandId);
 	void SetCounts(int nTotalCount, int nSelectedCount);
 	void SetAllChecked(BOOL bChecked);
 	void EnableControls(BOOL bEnable);
@@ -23,6 +24,7 @@ protected:
 	afx_msg void OnSize(UINT nType, int cx, int cy);
 	afx_msg void OnSelectAllClicked();
 	afx_msg void OnClearClicked();
+	afx_msg void OnActionClicked();
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 
 private:
@@ -31,11 +33,17 @@ private:
 	int  GetCheckWidth(CDC* pDC) const;
 	int  GetCountWidth(CDC* pDC) const;
 	int  GetClearWidth(CDC* pDC) const;
+	int  GetActionWidth(CDC* pDC) const;
+	void UpdateActionState();
 	int  DrawTextSegment(CDC* pDC, int nLeft, const CRect& rectClient, const CString& strText, SageFontRole nRole, COLORREF color);
 
 private:
 	CButton m_wndSelectAll;
 	CSageButton m_wndClearBtn;
+	CSageButton m_wndActionBtn;
+	CString m_strActionLabel;
+	UINT m_nActionCommandId;
+	BOOL m_bControlsEnabled;
 	UINT m_nSelectAllCommandId;
 	UINT m_nClearCommandId;
 	int m_nTotalCount;

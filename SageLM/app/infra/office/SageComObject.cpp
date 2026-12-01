@@ -44,6 +44,15 @@ BOOL SageComObject::IsEmpty() const {
     return m_pDispatch == NULL;
 }
 
+void SageComObject::CopyToVariant(VARIANT& outValue) const {
+    ::VariantInit(&outValue);
+    if (m_pDispatch == NULL)
+        return;
+    m_pDispatch->AddRef();
+    outValue.vt = VT_DISPATCH;
+    outValue.pdispVal = m_pDispatch;
+}
+
 BOOL SageComObject::GetValue(LPCWSTR pszName, VARIANT* pArgs, int nArgCount, VARIANT& outValue, CString& strError) {
     return Invoke(DISPATCH_PROPERTYGET | DISPATCH_METHOD, pszName, pArgs, nArgCount, &outValue, strError);
 }
@@ -88,6 +97,11 @@ BOOL SageComObject::PutBool(LPCWSTR pszName, BOOL bValue, CString& strError) {
     value.vt = VT_BOOL;
     value.boolVal = bValue ? VARIANT_TRUE : VARIANT_FALSE;
     return Invoke(DISPATCH_PROPERTYPUT, pszName, &value, SAGE_COM_PUT_VALUE_ARG_COUNT, NULL, strError);
+}
+
+BOOL SageComObject::PutValue(LPCWSTR pszName, const VARIANT& value, CString& strError) {
+    VARIANT argument = value;
+    return Invoke(DISPATCH_PROPERTYPUT, pszName, &argument, SAGE_COM_PUT_VALUE_ARG_COUNT, NULL, strError);
 }
 
 BOOL SageComObject::CallMethod(LPCWSTR pszName, VARIANT* pArgs, int nArgCount, VARIANT& outResult, CString& strError) {

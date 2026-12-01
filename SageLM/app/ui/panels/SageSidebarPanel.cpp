@@ -53,12 +53,18 @@ void SageSidebarPanel::BuildTree() {
 	HTREEITEM hLedgerScreen = m_wndTree.InsertItem(SAGE_UI_LEDGER_SCREEN_TITLE, hLedger, TVI_LAST);
 	m_wndTree.SetItemData(hLedgerScreen, SAGE_SIDEBAR_SCREEN_LEDGER);
 
+	HTREEITEM hDocument = m_wndTree.InsertItem(SAGE_UI_SIDEBAR_GROUP_DOCUMENT, TVI_ROOT, TVI_LAST);
+	m_wndTree.SetItemData(hDocument, SAGE_SIDEBAR_ACTION_NONE);
+	HTREEITEM hDeliveryScreen = m_wndTree.InsertItem(SAGE_UI_DELIVERY_SCREEN_TITLE, hDocument, TVI_LAST);
+	m_wndTree.SetItemData(hDeliveryScreen, SAGE_SIDEBAR_SCREEN_DELIVERY);
+
 	HTREEITEM hSettings = m_wndTree.InsertItem(SAGE_UI_SIDEBAR_GROUP_SETTINGS, TVI_ROOT, TVI_LAST);
 	m_wndTree.SetItemData(hSettings, SAGE_SIDEBAR_ACTION_NONE);
 	HTREEITEM hLedgerImport = m_wndTree.InsertItem(SAGE_UI_LEDGER_IMPORT_NAME, hSettings, TVI_LAST);
 	m_wndTree.SetItemData(hLedgerImport, SAGE_WORKFLOW_LEDGER_IMPORT);
 
 	m_wndTree.Expand(hLedger, TVE_EXPAND);
+	m_wndTree.Expand(hDocument, TVE_EXPAND);
 	m_wndTree.Expand(hSettings, TVE_EXPAND);
 
 	m_wndTree.SelectItem(hLedgerScreen);
@@ -77,6 +83,26 @@ CString SageSidebarPanel::GetSelectedCategory() const {
 	if (hParent == NULL)
 		return strCategory;
 	return m_wndTree.GetItemText(hParent);
+}
+
+BOOL SageSidebarPanel::IsScreenItem(DWORD_PTR nItemData) const {
+	return (nItemData == SAGE_SIDEBAR_SCREEN_LEDGER || nItemData == SAGE_SIDEBAR_SCREEN_DELIVERY) ? TRUE : FALSE;
+}
+
+HTREEITEM SageSidebarPanel::FindScreenItem(DWORD_PTR nScreen) const {
+	for (HTREEITEM hGroup = m_wndTree.GetRootItem(); hGroup != NULL; hGroup = m_wndTree.GetNextSiblingItem(hGroup)) {
+		for (HTREEITEM hItem = m_wndTree.GetChildItem(hGroup); hItem != NULL; hItem = m_wndTree.GetNextSiblingItem(hItem)) {
+			if (m_wndTree.GetItemData(hItem) == nScreen)
+				return hItem;
+		}
+	}
+	return NULL;
+}
+
+void SageSidebarPanel::SelectScreen(DWORD_PTR nScreen) {
+	HTREEITEM hItem = FindScreenItem(nScreen);
+	if (hItem != NULL)
+		m_wndTree.SelectItem(hItem);
 }
 
 void SageSidebarPanel::Layout(const CRect& rectPanel) {
@@ -126,7 +152,7 @@ void SageSidebarPanel::OnSelectionChanged(NMHDR* pNMHDR, LRESULT* pResult) {
 	if (nItemData == SAGE_SIDEBAR_ACTION_NONE)
 		return;
 
-	if (nItemData == SAGE_SIDEBAR_SCREEN_LEDGER) {
+	if (IsScreenItem(nItemData)) {
 		m_hLastWorkflowItem = hItem;
 		m_nSelectedWorkflow = SAGE_WORKFLOW_NONE;
 		NotifyParent(WM_SAGE_SIDEBAR_SCREEN, static_cast<WPARAM>(nItemData));

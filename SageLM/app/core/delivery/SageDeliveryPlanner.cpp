@@ -14,6 +14,22 @@ SageDeliveryFileDto& FindOrAddFile(std::vector<SageDeliveryFileDto>& arrFiles, c
     return arrFiles.back();
 }
 
+const int g_arrDaysInMonth[SAGE_DELIVERY_MONTHS_PER_YEAR] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+
+BOOL IsLeapYear(int nYear) {
+    if (nYear % SAGE_DELIVERY_LEAP_KEEP_EVERY == 0)
+        return TRUE;
+    if (nYear % SAGE_DELIVERY_LEAP_SKIP_EVERY == 0)
+        return FALSE;
+    return (nYear % SAGE_DELIVERY_LEAP_EVERY == 0) ? TRUE : FALSE;
+}
+
+int GetDaysInMonth(int nYear, int nMonth) {
+    if (nMonth == SAGE_DELIVERY_FEBRUARY && IsLeapYear(nYear))
+        return SAGE_DELIVERY_LEAP_FEBRUARY_DAYS;
+    return g_arrDaysInMonth[nMonth - 1];
+}
+
 SageDeliveryBlockDto& FindOrAddBlock(SageDeliveryFileDto& file, const CString& strProfessor, const CString& strDate) {
     for (SageDeliveryBlockDto& block : file.m_arrBlocks) {
         if (block.m_strProfessor == strProfessor)
@@ -79,6 +95,22 @@ CString SageDeliveryPlanner::BuildFileName(const CString& strCompany, const CStr
     CString strFileName;
     strFileName.Format(SAGE_DELIVERY_FILE_NAME_FORMAT, static_cast<LPCWSTR>(strCompany), static_cast<LPCWSTR>(strDate));
     return strFileName;
+}
+
+BOOL SageDeliveryPlanner::IsValidDate(const CString& strDate) {
+    if (strDate.GetLength() != SAGE_DELIVERY_DATE_LENGTH)
+        return FALSE;
+    for (int i = 0; i < SAGE_DELIVERY_DATE_LENGTH; ++i) {
+        BOOL bSeparator = (i == SAGE_DELIVERY_DATE_FIRST_SEPARATOR || i == SAGE_DELIVERY_DATE_SECOND_SEPARATOR) ? TRUE : FALSE;
+        if (bSeparator ? strDate[i] != SAGE_DELIVERY_DATE_SEPARATOR : !iswdigit(strDate[i]))
+            return FALSE;
+    }
+    int nYear = _wtoi(strDate.Left(SAGE_DELIVERY_DATE_YEAR_LENGTH));
+    int nMonth = _wtoi(strDate.Mid(SAGE_DELIVERY_DATE_MONTH_START, SAGE_DELIVERY_DATE_PART_LENGTH));
+    int nDay = _wtoi(strDate.Mid(SAGE_DELIVERY_DATE_DAY_START, SAGE_DELIVERY_DATE_PART_LENGTH));
+    if (nMonth < 1 || nMonth > SAGE_DELIVERY_MONTHS_PER_YEAR || nDay < 1)
+        return FALSE;
+    return (nDay <= GetDaysInMonth(nYear, nMonth)) ? TRUE : FALSE;
 }
 
 SageDeliveryNoticeDto SageDeliveryPlanner::CollectNotices(const std::vector<SageDeliveryItemDto>& arrItems) {

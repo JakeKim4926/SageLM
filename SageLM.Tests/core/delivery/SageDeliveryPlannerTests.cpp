@@ -123,6 +123,16 @@ public:
                          static_cast<LPCWSTR>(SageDeliveryPlanner::BuildFileName(L"고대구로병원", TEST_DATE)));
     }
 
+    TEST_METHOD(IsValidDate_R_DN_7_AcceptsRealDatesOnly) {
+        Assert::IsTrue(SageDeliveryPlanner::IsValidDate(L"2026-12-01") == TRUE);
+        Assert::IsTrue(SageDeliveryPlanner::IsValidDate(L"2028-02-29") == TRUE);
+        Assert::IsFalse(SageDeliveryPlanner::IsValidDate(L"2026-02-29") == TRUE);
+        Assert::IsFalse(SageDeliveryPlanner::IsValidDate(L"2026-13-01") == TRUE);
+        Assert::IsFalse(SageDeliveryPlanner::IsValidDate(L"2026-1-01") == TRUE);
+        Assert::IsFalse(SageDeliveryPlanner::IsValidDate(L"2026/12/01") == TRUE);
+        Assert::IsFalse(SageDeliveryPlanner::IsValidDate(L"") == TRUE);
+    }
+
     TEST_METHOD(CollectNotices_R_DN_1_CountsMixedRows) {
         std::vector<SageDeliveryItemDto> arrItems;
         arrItems.push_back(MakeItem(L"A", L"P", L"N1", 1000, 1));

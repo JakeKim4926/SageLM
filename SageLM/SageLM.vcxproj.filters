@@ -153,6 +153,36 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\dialogs\SageDeliveryPriceDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageDeliveryPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageDeliveryPreviewPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageDeliveryBlockPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\delivery\SageDeliveryLoader.cpp">
+      <Filter>소스 파일\app\ui\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageDeliveryExcelWriter.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageExcelApp.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageDeliveryRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\delivery\SageDeliveryService.cpp">
+      <Filter>소스 파일\app\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\delivery\SageDeliveryAccess.cpp">
+      <Filter>소스 파일\app\core\delivery</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\panels\SageLedgerPanel.cpp">
       <Filter>소스 파일\app\ui\panels</Filter>
     </ClCompile>
@@ -390,8 +420,50 @@
     <ClCompile Include="app\infra\db\SqlInitializer.cpp">
       <Filter>소스 파일\app\infra\db</Filter>
     </ClCompile>
+    <Filter Include="헤더 파일\app\ui\delivery">
+      <UniqueIdentifier>{46A592CD-96D7-44B2-B687-9A363884AC0D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\delivery">
+      <UniqueIdentifier>{B5CE6863-1793-48AC-A760-F2118ADF0952}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\dialogs\SageDeliveryPriceDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageDeliveryPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageDeliveryPreviewPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageDeliveryBlockPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\delivery\SageDeliveryLoader.h">
+      <Filter>헤더 파일\app\ui\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageDeliveryExcelWriter.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageExcelApp.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageDeliveryRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryService.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryAccess.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\ISageDeliveryWriter.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\ISageDeliveryStore.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\panels\SageLedgerPanel.h">
       <Filter>헤더 파일\app\ui\panels</Filter>
     </ClInclude>

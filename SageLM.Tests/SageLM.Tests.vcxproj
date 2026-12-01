@@ -87,6 +87,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup Label="UnderTest">
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryService.cpp" />
     <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerFormatter.cpp" />
     <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerColumns.cpp" />
     <ClCompile Include="..\SageLM\app\common\SageGridSelection.cpp" />
@@ -105,6 +106,7 @@
     <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryPriceCheck.cpp" />
   </ItemGroup>
   <ItemGroup Label="Tests">
+    <ClCompile Include="core\delivery\SageDeliveryServiceTests.cpp" />
     <ClCompile Include="core\SageLedgerFormatterTests.cpp" />
     <ClCompile Include="common\SageGridSelectionTests.cpp" />
     <ClCompile Include="common\SageGridLayoutTests.cpp" />
