@@ -6,6 +6,21 @@
 namespace {
 
 constexpr int SAGE_EXCEL_SINGLE_ARG_COUNT = 1;
+constexpr double SAGE_EXCEL_MONEY_UNITS_PER_WON = static_cast<double>(SAGE_MONEY_UNITS_PER_WON);
+
+enum SageExcelSaveAsArg
+{
+    SAGE_EXCEL_SAVE_AS_ARG_FILENAME,
+    SAGE_EXCEL_SAVE_AS_ARG_FORMAT,
+    SAGE_EXCEL_SAVE_AS_ARG_COUNT
+};
+
+BOOL PutCell(SageComObject& sheet, LPCWSTR pszColumn, int nRow, const VARIANT& value, CString& strError) {
+    SageComObject range;
+    if (!SageExcelApp::GetRange(sheet, SageExcelApp::BuildCellAddress(pszColumn, nRow), range, strError))
+        return FALSE;
+    return range.PutValue(SAGE_EXCEL_PROP_VALUE2, value, strError);
+}
 
 }
 
@@ -66,4 +81,49 @@ BOOL SageExcelApp::GetRange(SageComObject& sheet, const CString& strAddress, Sag
     BOOL bFound = sheet.GetChild(SAGE_EXCEL_PROP_RANGE, &addressArg, SAGE_EXCEL_SINGLE_ARG_COUNT, outRange, strError);
     ::VariantClear(&addressArg);
     return bFound;
+}
+
+CString SageExcelApp::BuildCellAddress(LPCWSTR pszColumn, int nRow) {
+    CString strAddress;
+    strAddress.Format(SAGE_EXCEL_CELL_ADDRESS_FORMAT, pszColumn, nRow);
+    return strAddress;
+}
+
+BOOL SageExcelApp::PutText(SageComObject& sheet, LPCWSTR pszColumn, int nRow, const CString& strText, CString& strError) {
+    VARIANT value;
+    ::VariantInit(&value);
+    value.vt = VT_BSTR;
+    value.bstrVal = ::SysAllocString(strText);
+    BOOL bPut = PutCell(sheet, pszColumn, nRow, value, strError);
+    ::VariantClear(&value);
+    return bPut;
+}
+
+BOOL SageExcelApp::PutNumber(SageComObject& sheet, LPCWSTR pszColumn, int nRow, double dNumber, CString& strError) {
+    VARIANT value;
+    ::VariantInit(&value);
+    value.vt = VT_R8;
+    value.dblVal = dNumber;
+    return PutCell(sheet, pszColumn, nRow, value, strError);
+}
+
+BOOL SageExcelApp::PutMoney(SageComObject& sheet, LPCWSTR pszColumn, int nRow, SageMoney nMoney, CString& strError) {
+    return PutNumber(sheet, pszColumn, nRow, static_cast<double>(nMoney) / SAGE_EXCEL_MONEY_UNITS_PER_WON, strError);
+}
+
+BOOL SageExcelApp::SaveWorkbookAsXls(SageComObject& workbook, const CString& strOutputPath, CString& strError) {
+    VARIANT args[SAGE_EXCEL_SAVE_AS_ARG_COUNT];
+    for (int i = 0; i < SAGE_EXCEL_SAVE_AS_ARG_COUNT; ++i)
+        ::VariantInit(&args[i]);
+    args[SAGE_EXCEL_SAVE_AS_ARG_FILENAME].vt = VT_BSTR;
+    args[SAGE_EXCEL_SAVE_AS_ARG_FILENAME].bstrVal = ::SysAllocString(strOutputPath);
+    args[SAGE_EXCEL_SAVE_AS_ARG_FORMAT].vt = VT_I4;
+    args[SAGE_EXCEL_SAVE_AS_ARG_FORMAT].lVal = SAGE_EXCEL_FILE_FORMAT_XLS;
+    VARIANT result;
+    ::VariantInit(&result);
+    BOOL bSaved = workbook.CallMethod(SAGE_EXCEL_METHOD_SAVE_AS, args, SAGE_EXCEL_SAVE_AS_ARG_COUNT, result, strError);
+    ::VariantClear(&result);
+    for (int i = 0; i < SAGE_EXCEL_SAVE_AS_ARG_COUNT; ++i)
+        ::VariantClear(&args[i]);
+    return bSaved;
 }

@@ -153,6 +153,21 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\infra\office\SageStatementExcelWriter.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageStatementRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementPublisher.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementDocument.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementAccess.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\dialogs\SageCompanyAddDlg.cpp">
       <Filter>소스 파일\app\ui\dialogs</Filter>
     </ClCompile>
@@ -554,6 +569,30 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\infra\office\SageStatementExcelWriter.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageStatementRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementPublisher.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementDocument.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementAccess.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\ISageStatementWriter.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\ISageStatementStore.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementPublishDto.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\dialogs\SageCompanyAddDlg.h">
       <Filter>헤더 파일\app\ui\dialogs</Filter>
     </ClInclude>

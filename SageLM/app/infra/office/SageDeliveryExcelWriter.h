@@ -22,5 +22,4 @@ private:
     BOOL WriteItemRow(SageComObject& sheet, int nRow, int nNumber, const SageDeliveryItemDto& item,
                       CString& strError) const;
     BOOL WriteTotals(SageComObject& sheet, int nTopRow, const SageDeliveryBlockDto& block, CString& strError) const;
-    BOOL SaveWorkbook(SageComObject& workbook, const CString& strOutputPath, CString& strError) const;
 };

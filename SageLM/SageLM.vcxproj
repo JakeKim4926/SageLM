@@ -219,6 +219,14 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\infra\office\SageStatementExcelWriter.h" />
+    <ClInclude Include="app\infra\db\SageStatementRepository.h" />
+    <ClInclude Include="app\core\statement\SageStatementPublisher.h" />
+    <ClInclude Include="app\core\statement\SageStatementDocument.h" />
+    <ClInclude Include="app\core\statement\SageStatementAccess.h" />
+    <ClInclude Include="app\core\statement\ISageStatementWriter.h" />
+    <ClInclude Include="app\core\statement\ISageStatementStore.h" />
+    <ClInclude Include="app\core\statement\SageStatementPublishDto.h" />
     <ClInclude Include="app\ui\dialogs\SageCompanyAddDlg.h" />
     <ClInclude Include="app\ui\panels\SageCustomerPanel.h" />
     <ClInclude Include="app\ui\panels\SageSplitRulePanel.h" />
@@ -369,6 +377,11 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\infra\office\SageStatementExcelWriter.cpp" />
+    <ClCompile Include="app\infra\db\SageStatementRepository.cpp" />
+    <ClCompile Include="app\core\statement\SageStatementPublisher.cpp" />
+    <ClCompile Include="app\core\statement\SageStatementDocument.cpp" />
+    <ClCompile Include="app\core\statement\SageStatementAccess.cpp" />
     <ClCompile Include="app\ui\dialogs\SageCompanyAddDlg.cpp" />
     <ClCompile Include="app\ui\panels\SageCustomerPanel.cpp" />
     <ClCompile Include="app\ui\panels\SageSplitRulePanel.cpp" />

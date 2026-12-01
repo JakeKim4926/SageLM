@@ -164,8 +164,13 @@
   - [x] 사이드바 「설정 > 거래처 설정」, `SageCustomerPanel` = `SageCompanyNamesPanel`(칸 편집 · 정식명칭 없음 배지 · 고친 칸 수) + `SageSplitRulePanel`(검색 · 켜짐/꺼짐 pill · 토글 칸 · 바뀜 표시) + `SageCompanyAddDlg`
   - 교훈: DB 인코딩이 UTF-16LE라 SQL `ORDER BY`가 바이트(낮은 바이트 먼저) 순서다 — 「대전」이 「대구」보다 앞에 왔다. 화면 정렬은 core에서 한다
 - 공백 정리 (`fix/trim-customer-names`, R-IM-8) — ✅ 2026-12-02: 이관 때 상호·교수님 다듬기 + 앱 시작 때 기존 행 고치기. 상호 77곳 · 거래처 322곳
-- 7-B 거래명세서 내용·파일 (`feature/statement-writer`) — 대기
+- 7-B 거래명세서 내용·파일 (`feature/statement-writer`) — ✅ 2026-12-02
+  - [x] core `SageStatementDocument`(대상 품목 = 확정·남은 수량, 일자·귀하·일금 문구, 장 내용·장마다 금액, 파일 이름) · `SageStatementPublisher`(이름 확인 → 폴더에 없는 이름 고르기 → 쓰기 → 쓴 파일만 발행 기록) · `ISageStatementStore`/`ISageStatementWriter`/`SageStatementAccess` — 테스트 8
+  - [x] infra `SageStatementRepository`(대상 원천·발행 기록 한 트랜잭션) · `SageStatementExcelWriter`(양식 `templates/statement.xls`, 긴 품목명은 임시 시트에서 줄 높이를 재서 늘림 — 잴 칸은 실제 칸보다 넓지 않게) · 엑셀 셀 쓰기 도우미를 `SageExcelApp`으로 모음(납품서 작성기도 같이 씀)
+  - 결정 (2026-12-02 사용자): 폴더에 같은 이름 파일이 있으면 다음 번호(R-TS-12)
+  - 양식 정리: 원본의 품목 행마다 다르던 서식(가운데 정렬·8pt·NO 아래 정렬)을 첫 행과 같게 맞췄다 (로컬 양식, git 제외)
 - 7-C 거래명세서 화면 (`feature/statement-view`) — S6 수정본 받은 뒤
+  - verify에 더할 것: `SageStatementPublisher::Publish`를 워커에서 부르고 결과를 PostMessage로 받기, 화면에서 만든 파일·발행 기록·대상 품목 줄어듦 확인
 
 ## Step 6 — 납품서 (F8)
 

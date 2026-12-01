@@ -5,10 +5,12 @@
 struct SageStatementItemDto
 {
     SageStatementItemDto() {
+        m_nOrderItemId = 0;
         m_nQuantity = 0;
         m_nUnitPrice = 0;
     }
 
+    __int64 m_nOrderItemId;
     CString m_strOrderNo;
     CString m_strItemName;
     CString m_strUnit;

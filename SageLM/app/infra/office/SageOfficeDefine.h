@@ -26,7 +26,17 @@ constexpr LPCWSTR SAGE_EXCEL_METHOD_ADD = L"Add";
 constexpr LPCWSTR SAGE_EXCEL_METHOD_SAVE_AS = L"SaveAs";
 constexpr LPCWSTR SAGE_EXCEL_PROP_H_PAGE_BREAKS = L"HPageBreaks";
 constexpr LPCWSTR SAGE_EXCEL_PROP_WRAP_TEXT = L"WrapText";
+constexpr LPCWSTR SAGE_EXCEL_PROP_MERGE_AREA = L"MergeArea";
+constexpr LPCWSTR SAGE_EXCEL_PROP_WIDTH = L"Width";
+constexpr LPCWSTR SAGE_EXCEL_PROP_COLUMN_WIDTH = L"ColumnWidth";
+constexpr LPCWSTR SAGE_EXCEL_PROP_ROW_HEIGHT = L"RowHeight";
+constexpr LPCWSTR SAGE_EXCEL_PROP_FONT = L"Font";
+constexpr LPCWSTR SAGE_EXCEL_PROP_NAME = L"Name";
+constexpr LPCWSTR SAGE_EXCEL_PROP_SIZE = L"Size";
+constexpr LPCWSTR SAGE_EXCEL_METHOD_AUTO_FIT = L"AutoFit";
+constexpr LPCWSTR SAGE_EXCEL_METHOD_DELETE = L"Delete";
 constexpr int SAGE_EXCEL_FILE_FORMAT_XLS = 56;
+constexpr LPCWSTR SAGE_EXCEL_CELL_ADDRESS_FORMAT = L"%s%d";
 
 constexpr int SAGE_EXCEL_UPDATE_LINKS_NEVER = 0;
 enum SageExcelOpenArg
@@ -73,4 +83,9 @@ constexpr LPCWSTR SAGE_UI_COM_UNEXPECTED_RESULT_FORMAT = L"Excel 응답 형식�
 constexpr LPCWSTR SAGE_UI_DELIVERY_TEMPLATE_MISSING_FORMAT = L"납품서 양식 파일이 없습니다: %s";
 constexpr LPCWSTR SAGE_UI_DELIVERY_FILE_EXISTS_FORMAT = L"같은 이름의 파일이 이미 있습니다: %s";
 constexpr LPCWSTR SAGE_UI_DELIVERY_PATH_FAILED = L"실행 파일 위치를 찾지 못했습니다.";
+constexpr LPCWSTR SAGE_UI_STATEMENT_TEMPLATE_MISSING_FORMAT = L"거래명세서 양식 파일이 없습니다: %s";
+constexpr LPCWSTR SAGE_UI_STATEMENT_FILE_EXISTS_FORMAT = L"같은 이름의 파일이 이미 있습니다: %s";
+constexpr LPCWSTR SAGE_UI_STATEMENT_PATH_FAILED = L"실행 파일 위치를 찾지 못했습니다.";
+constexpr LPCWSTR SAGE_UI_STATEMENT_FOLDER_MISSING_FORMAT = L"저장할 폴더가 없습니다: %s";
+constexpr LPCWSTR SAGE_UI_STATEMENT_MEASURE_WIDTH_FAILED = L"품목명 줄 높이를 잴 칸 폭을 맞추지 못했습니다.";
 constexpr LPCWSTR SAGE_UI_EXCEL_SHEET_NOT_FOUND_FORMAT = L"시트를 찾을 수 없습니다: %s";

@@ -20,6 +20,9 @@
 #include "app/core/price/SagePriceAccess.h"
 #include "app/infra/db/SageCustomerRepository.h"
 #include "app/core/customer/SageCustomerAccess.h"
+#include "app/infra/db/SageStatementRepository.h"
+#include "app/infra/office/SageStatementExcelWriter.h"
+#include "app/core/statement/SageStatementAccess.h"
 #include "app/infra/office/SageExcelWorkbookReader.h"
 #include "app/core/workflow/SageWorkflowRegistry.h"
 #include "app/ui/frame/MainFrm.h"
@@ -53,7 +56,9 @@ CSageLMApp::CSageLMApp() noexcept
 	, m_pOrderRepository(NULL)
 	, m_pPriceRepository(NULL)
 	, m_pCustomerRepository(NULL)
-	, m_pDeliveryWriter(NULL) {
+	, m_pDeliveryWriter(NULL)
+	, m_pStatementRepository(NULL)
+	, m_pStatementWriter(NULL) {
 	for (int i = 0; i < SAGE_PRIVATE_FONT_COUNT; ++i)
 		m_hPrivateFonts[i] = NULL;
 
@@ -213,9 +218,17 @@ void CSageLMApp::ConnectDelivery() {
 	SagePriceAccess::ConnectStore(m_pPriceRepository);
 	m_pCustomerRepository = new SageCustomerRepository(sageDBMgr.GetSqlContext());
 	SageCustomerAccess::ConnectStore(m_pCustomerRepository);
+	m_pStatementRepository = new SageStatementRepository(sageDBMgr.GetSqlContext());
+	m_pStatementWriter = new SageStatementExcelWriter();
+	SageStatementAccess::Connect(m_pStatementRepository, m_pStatementWriter);
 }
 
 void CSageLMApp::DisconnectDelivery() {
+	SageStatementAccess::Disconnect();
+	delete m_pStatementRepository;
+	m_pStatementRepository = NULL;
+	delete m_pStatementWriter;
+	m_pStatementWriter = NULL;
 	SageCustomerAccess::DisconnectStore();
 	delete m_pCustomerRepository;
 	m_pCustomerRepository = NULL;
