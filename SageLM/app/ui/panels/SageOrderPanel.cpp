@@ -743,7 +743,7 @@ void SageOrderPanel::FinishLeave() {
     m_bLeavePending = FALSE;
     CWnd* pParent = GetParent();
     if (pParent != NULL && ::IsWindow(pParent->GetSafeHwnd()))
-        pParent->PostMessage(WM_SAGE_ORDER_LEAVE_READY, static_cast<WPARAM>(m_nLeaveTarget), m_bLeaveClosing ? 1 : 0);
+        pParent->PostMessage(WM_SAGE_LEAVE_READY, static_cast<WPARAM>(m_nLeaveTarget), m_bLeaveClosing ? 1 : 0);
 }
 
 LRESULT SageOrderPanel::OnSaved(WPARAM wParam, LPARAM lParam) {

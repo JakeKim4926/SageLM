@@ -1,7 +1,9 @@
 #include "pch.h"
 #include "app/ui/panels/SagePricePanel.h"
 #include "app/core/price/SagePriceCatalog.h"
+#include "app/core/price/SagePriceItemEditor.h"
 #include "app/core/ledger/SageLedgerFormatter.h"
+#include "app/ui/dialogs/SageMessageBoxDlg.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
@@ -60,16 +62,29 @@ BEGIN_MESSAGE_MAP(SagePricePanel, CWnd)
     ON_WM_ERASEBKGND()
     ON_WM_CTLCOLOR()
     ON_MESSAGE(WM_SAGE_PRICE_LOADED, &SagePricePanel::OnLoaded)
+    ON_MESSAGE(WM_SAGE_PRICE_SAVED, &SagePricePanel::OnSaved)
+    ON_MESSAGE(WM_SAGE_PRICE_DELETED, &SagePricePanel::OnDeleted)
+    ON_MESSAGE(WM_SAGE_PRICE_SAVE_REQUESTED, &SagePricePanel::OnSaveRequested)
     ON_MESSAGE(WM_SAGE_GRID_SORT_REQUESTED, &SagePricePanel::OnGridSortRequested)
     ON_MESSAGE(WM_SAGE_GRID_SELECTION_CHANGED, &SagePricePanel::OnGridSelectionChanged)
     ON_COMMAND(ID_SAGE_PRICE_SEARCH_CMD, &SagePricePanel::OnSearch)
     ON_COMMAND(ID_SAGE_PRICE_STOCK_PILLS_CMD, &SagePricePanel::OnStockPill)
     ON_COMMAND(ID_SAGE_PRICE_SELECT_ALL_CMD, &SagePricePanel::OnSelectAll)
     ON_COMMAND(ID_SAGE_PRICE_CLEAR_CMD, &SagePricePanel::OnClearSelection)
+    ON_COMMAND(ID_SAGE_PRICE_NEW_CMD, &SagePricePanel::OnNewItem)
+    ON_COMMAND(ID_SAGE_PRICE_DELETE_CMD, &SagePricePanel::OnDeleteItems)
 END_MESSAGE_MAP()
 
 SagePricePanel::SagePricePanel()
-    : m_bLoaded(FALSE) {
+    : m_bLoaded(FALSE)
+    , m_bWorking(FALSE)
+    , m_bSilentSelection(FALSE)
+    , m_nAfterSave(SAGE_PRICE_AFTER_SAVE_SELECT_SAVED)
+    , m_nAfterSaveTargetId(0)
+    , m_nPendingSelectId(0)
+    , m_bShowNewAfterLoad(FALSE)
+    , m_nLeaveTarget(SAGE_SIDEBAR_ACTION_NONE)
+    , m_bLeaveClosing(FALSE) {
 }
 
 BOOL SagePricePanel::Create(CWnd* pParent, UINT nId) {
@@ -116,6 +131,8 @@ void SagePricePanel::CreateControls() {
     m_wndSummary.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_PRICE_SUMMARY);
     m_wndSelection.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_PRICE_SELECTION);
     m_wndSelection.SetCommands(ID_SAGE_PRICE_SELECT_ALL_CMD, ID_SAGE_PRICE_CLEAR_CMD);
+    m_wndSelection.AddAction(SAGE_UI_PRICE_ACTION_NEW, ID_SAGE_PRICE_NEW_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ALWAYS);
+    m_wndSelection.AddAction(SAGE_UI_PRICE_ACTION_DELETE, ID_SAGE_PRICE_DELETE_CMD, SAGE_BUTTON_DANGER, SAGE_SELECTION_ENABLE_ANY);
     m_wndGrid.Create(this, ID_SAGE_PRICE_GRID);
     m_wndGrid.ModifyStyle(0, WS_CLIPSIBLINGS);
     m_wndEmpty.Create(L"", WS_CHILD | SS_OWNERDRAW, r, this, ID_SAGE_PRICE_EMPTY);
@@ -134,7 +151,6 @@ void SagePricePanel::ConfigureGrid() {
     no.clrText = SAGE_COLOR_INLINE_WARN_TEXT;
     m_wndGrid.SetBadgeStyle(SAGE_PRICE_BADGE_NO, no);
     m_wndGrid.SetGroupRowVisible(FALSE);
-    m_wndGrid.SetSortState(FindGridColumn(m_sort.nColumn), m_sort.bAscending);
     m_wndGrid.SetDataSource(this);
 }
 
@@ -172,9 +188,13 @@ void SagePricePanel::Layout(const CRect& rectPanel) {
     arrColumns[SAGE_PRICE_COL_STOCK] = MakeColumn(SAGE_UI_PRICE_LABEL_STOCK, SAGE_PRICE_COL_STOCK_WIDTH, DT_CENTER);
     arrColumns[SAGE_PRICE_COL_LEAD_TIME] = MakeColumn(SAGE_UI_PRICE_FIELD_LEAD_TIME, SAGE_PRICE_COL_LEAD_TIME_WIDTH, DT_LEFT);
     arrColumns[SAGE_PRICE_COL_EXPECTED_DATE] = MakeColumn(SAGE_UI_PRICE_FIELD_EXPECTED_DATE, SAGE_PRICE_COL_DATE_WIDTH, DT_CENTER);
+    __int64 nKeepId = FindSelectedId();
+    m_bSilentSelection = TRUE;
     m_wndGrid.SetColumns(arrColumns, std::vector<CString>(), 0);
     m_wndGrid.SetSortState(FindGridColumn(m_sort.nColumn), m_sort.bAscending);
     m_wndGrid.SetRowCount(static_cast<int>(m_arrRows.size()));
+    m_bSilentSelection = FALSE;
+    SelectItemSilently(nKeepId);
     m_wndGrid.MoveWindow(rectGrid);
     CRect rectEmpty(rectGrid);
     rectEmpty.top += SAGE_LIST_HEADER_HEIGHT;
@@ -226,14 +246,20 @@ BOOL SagePricePanel::PreTranslateMessage(MSG* pMsg) {
 }
 
 void SagePricePanel::Activate() {
-    if (!m_loader.SubmitLoad(GetSafeHwnd()))
-        NotifyStatus(SAGE_UI_WORKFLOW_START_FAILED);
-    else
+    if (m_wndDetail.IsDirty() || m_bWorking)
+        return;
+    StartLoad();
+}
+
+void SagePricePanel::StartLoad() {
+    if (m_loader.SubmitLoad(GetSafeHwnd()))
         NotifyStatus(SAGE_UI_PRICE_LOADING);
+    else
+        NotifyStatus(SAGE_UI_WORKFLOW_START_FAILED);
 }
 
 BOOL SagePricePanel::IsBusy() const {
-    return m_loader.IsBusy();
+    return (m_loader.IsBusy() || m_bWorking) ? TRUE : FALSE;
 }
 
 LRESULT SagePricePanel::OnLoaded(WPARAM wParam, LPARAM lParam) {
@@ -241,7 +267,8 @@ LRESULT SagePricePanel::OnLoaded(WPARAM wParam, LPARAM lParam) {
     SagePriceLoadResult* pResult = reinterpret_cast<SagePriceLoadResult*>(lParam);
     if (pResult == NULL)
         return 0;
-    __int64 nKeepId = FindSelectedId();
+    __int64 nKeepId = (m_nPendingSelectId != 0) ? m_nPendingSelectId : FindSelectedId();
+    m_nPendingSelectId = 0;
     m_bLoaded = pResult->bSuccess;
     m_strLoadError = pResult->strError;
     if (pResult->bSuccess) {
@@ -250,28 +277,48 @@ LRESULT SagePricePanel::OnLoaded(WPARAM wParam, LPARAM lParam) {
     }
     delete pResult;
     ApplyView(nKeepId);
+    if (m_bShowNewAfterLoad) {
+        m_bShowNewAfterLoad = FALSE;
+        ShowNewItem();
+    }
     CString strStatus;
-    if (m_bLoaded)
+    if (!m_strPendingStatus.IsEmpty())
+        strStatus = m_strPendingStatus;
+    else if (m_bLoaded)
         strStatus.Format(SAGE_UI_PRICE_LOADED_FORMAT, SageLedgerFormatter::FormatInteger(static_cast<__int64>(m_arrItems.size())).GetString());
     else
         strStatus = m_strLoadError;
+    m_strPendingStatus.Empty();
     NotifyStatus(strStatus);
     return 0;
 }
 
 void SagePricePanel::ApplyView(__int64 nKeepId) {
     SagePriceCatalog::BuildView(m_arrItems, m_arrSearchNames, m_filter, m_sort, m_arrRows);
+    m_bSilentSelection = TRUE;
     m_wndGrid.SetRowCount(static_cast<int>(m_arrRows.size()));
-    int nKeepRow = SagePriceCatalog::FindRowById(m_arrItems, m_arrRows, nKeepId);
-    if (nKeepRow != SAGE_PRICE_NO_ROW) {
-        m_wndGrid.SelectOnlyRow(nKeepRow);
-        m_wndGrid.ScrollRowIntoView(nKeepRow);
-    }
+    m_bSilentSelection = FALSE;
+    SelectItemSilently(nKeepId);
     m_wndGrid.Invalidate(FALSE);
     UpdateSummary();
     UpdateSelectionBar();
-    UpdateDetail();
+    if (!m_wndDetail.IsDirty())
+        UpdateDetail();
     UpdateEmptyState();
+}
+
+void SagePricePanel::SelectItemSilently(__int64 nId) {
+    m_bSilentSelection = TRUE;
+    int nRow = SagePriceCatalog::FindRowById(m_arrItems, m_arrRows, nId);
+    if (nRow != SAGE_PRICE_NO_ROW) {
+        m_wndGrid.SelectOnlyRow(nRow);
+        m_wndGrid.ScrollRowIntoView(nRow);
+    }
+    else {
+        m_wndGrid.ClearSelection();
+    }
+    m_bSilentSelection = FALSE;
+    UpdateSelectionBar();
 }
 
 const SagePriceItemDto* SagePricePanel::FindItem(int nRow) const {
@@ -285,6 +332,17 @@ __int64 SagePricePanel::FindSelectedId() const {
         return 0;
     const SagePriceItemDto* pItem = FindItem(m_wndGrid.GetSelection().GetFirstSelectedRow());
     return (pItem != NULL) ? pItem->nId : 0;
+}
+
+void SagePricePanel::CollectSelectedIds(std::vector<__int64>& arrIds) const {
+    arrIds.clear();
+    std::vector<int> arrSelected;
+    m_wndGrid.GetSelection().GetSelectedRows(arrSelected);
+    for (int nRow : arrSelected) {
+        const SagePriceItemDto* pItem = FindItem(nRow);
+        if (pItem != NULL)
+            arrIds.push_back(pItem->nId);
+    }
 }
 
 BOOL SagePricePanel::FindCell(int nRow, int nColumn, SageGridCell& cell) const {
@@ -331,28 +389,47 @@ LRESULT SagePricePanel::OnGridSortRequested(WPARAM wParam, LPARAM lParam) {
         m_sort.bAscending = TRUE;
     }
     m_wndGrid.SetSortState(FindGridColumn(m_sort.nColumn), m_sort.bAscending);
-    ApplyView(FindSelectedId());
+    ApplyView(m_wndDetail.IsDirty() ? m_wndDetail.GetEditingId() : FindSelectedId());
     return 0;
+}
+
+int SagePricePanel::AskUnsaved(LPCWSTR pszFormat, LPCWSTR pszDiscardLabel) {
+    return ShowSageChoiceBox(pszFormat, SAGE_UI_PRICE_SAVE, pszDiscardLabel, this);
 }
 
 LRESULT SagePricePanel::OnGridSelectionChanged(WPARAM wParam, LPARAM lParam) {
     UNREFERENCED_PARAMETER(wParam);
     UNREFERENCED_PARAMETER(lParam);
     UpdateSelectionBar();
-    UpdateDetail();
+    if (m_bSilentSelection)
+        return 0;
+    __int64 nTargetId = FindSelectedId();
+    if (!m_wndDetail.IsDirty() || (nTargetId != 0 && nTargetId == m_wndDetail.GetEditingId())) {
+        UpdateDetail();
+        return 0;
+    }
+    int nChoice = AskUnsaved(SAGE_UI_PRICE_LEAVE_ITEM, SAGE_UI_PRICE_LEAVE_DISCARD);
+    if (nChoice == IDNO) {
+        UpdateDetail();
+        return 0;
+    }
+    __int64 nEditingId = m_wndDetail.GetEditingId();
+    SelectItemSilently(nEditingId);
+    if (nChoice == IDYES)
+        StartSave(SAGE_PRICE_AFTER_SAVE_SELECT_TARGET, nTargetId);
     return 0;
 }
 
 void SagePricePanel::OnSearch() {
     m_filter.strKeyword = m_wndSearch.GetKeyword();
-    ApplyView(FindSelectedId());
+    ApplyView(m_wndDetail.IsDirty() ? m_wndDetail.GetEditingId() : FindSelectedId());
 }
 
 void SagePricePanel::OnStockPill() {
     int nIndex = m_wndStockPills.GetSelectedIndex();
     m_filter.nStock = (nIndex >= 0 && nIndex < SAGE_PRICE_STOCK_FILTER_COUNT)
         ? static_cast<SagePriceStockFilter>(nIndex) : SAGE_PRICE_STOCK_FILTER_ALL;
-    ApplyView(FindSelectedId());
+    ApplyView(m_wndDetail.IsDirty() ? m_wndDetail.GetEditingId() : FindSelectedId());
 }
 
 void SagePricePanel::OnSelectAll() {
@@ -361,6 +438,152 @@ void SagePricePanel::OnSelectAll() {
 
 void SagePricePanel::OnClearSelection() {
     m_wndGrid.ClearSelection();
+}
+
+void SagePricePanel::ShowNewItem() {
+    SelectItemSilently(0);
+    m_wndDetail.ShowNew();
+    m_wndDetail.FocusName();
+}
+
+void SagePricePanel::OnNewItem() {
+    if (m_bWorking)
+        return;
+    if (m_wndDetail.IsDirty()) {
+        int nChoice = AskUnsaved(SAGE_UI_PRICE_LEAVE_ITEM, SAGE_UI_PRICE_LEAVE_DISCARD);
+        if (nChoice == IDYES)
+            StartSave(SAGE_PRICE_AFTER_SAVE_NEW, 0);
+        if (nChoice != IDNO)
+            return;
+    }
+    ShowNewItem();
+}
+
+void SagePricePanel::OnDeleteItems() {
+    if (m_bWorking)
+        return;
+    std::vector<__int64> arrIds;
+    CollectSelectedIds(arrIds);
+    if (arrIds.empty())
+        return;
+    CString strMessage;
+    strMessage.Format(SAGE_UI_PRICE_DELETE_CONFIRM_FORMAT, static_cast<int>(arrIds.size()));
+    if (ShowSageMessageBox(strMessage, MB_YESNO | MB_ICONWARNING, this) != IDYES)
+        return;
+    if (!m_loader.SubmitDelete(GetSafeHwnd(), arrIds)) {
+        NotifyStatus(SAGE_UI_WORKFLOW_START_FAILED);
+        return;
+    }
+    SetWorking(TRUE);
+}
+
+LRESULT SagePricePanel::OnDeleted(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(wParam);
+    SagePriceDeleteResult* pResult = reinterpret_cast<SagePriceDeleteResult*>(lParam);
+    if (pResult == NULL)
+        return 0;
+    SetWorking(FALSE);
+    if (!pResult->bSuccess) {
+        CString strError = pResult->strError;
+        delete pResult;
+        ShowSageMessageBox(strError, MB_ICONERROR, this);
+        return 0;
+    }
+    m_strPendingStatus.Format(SAGE_UI_PRICE_DELETED_FORMAT, pResult->nDeletedCount);
+    delete pResult;
+    m_wndDetail.ShowNothing();
+    SelectItemSilently(0);
+    StartLoad();
+    return 0;
+}
+
+LRESULT SagePricePanel::OnSaveRequested(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(wParam);
+    UNREFERENCED_PARAMETER(lParam);
+    StartSave(SAGE_PRICE_AFTER_SAVE_SELECT_SAVED, 0);
+    return 0;
+}
+
+BOOL SagePricePanel::StartSave(SagePriceAfterSave nAfterSave, __int64 nTargetId) {
+    if (m_bWorking || !m_wndDetail.IsEditing())
+        return FALSE;
+    SagePriceItemDto item;
+    std::vector<SagePriceIssueDto> arrIssues;
+    if (!SagePriceItemEditor::Validate(m_wndDetail.ReadInput(), m_wndDetail.GetEditingId(), m_arrItems, item, arrIssues)) {
+        for (SagePriceIssueDto& issue : arrIssues) {
+            int nRow = SagePriceCatalog::FindRowById(m_arrItems, m_arrRows, issue.nDuplicateId);
+            if (issue.nDuplicateId != 0 && nRow != SAGE_PRICE_NO_ROW)
+                issue.strText.Format(SAGE_UI_PRICE_ISSUE_DUPLICATE_ROW_FORMAT, nRow + 1);
+        }
+        m_wndDetail.ShowIssues(arrIssues);
+        return FALSE;
+    }
+    if (!m_loader.SubmitSave(GetSafeHwnd(), item)) {
+        m_wndDetail.ShowError(SAGE_UI_WORKFLOW_START_FAILED);
+        return FALSE;
+    }
+    m_nAfterSave = nAfterSave;
+    m_nAfterSaveTargetId = nTargetId;
+    SetWorking(TRUE);
+    NotifyStatus(SAGE_UI_PRICE_SAVING);
+    return TRUE;
+}
+
+LRESULT SagePricePanel::OnSaved(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(wParam);
+    SagePriceSaveResult* pResult = reinterpret_cast<SagePriceSaveResult*>(lParam);
+    if (pResult == NULL)
+        return 0;
+    SetWorking(FALSE);
+    if (!pResult->bSuccess) {
+        m_wndDetail.ShowError(pResult->strError);
+        NotifyStatus(pResult->strError);
+        delete pResult;
+        return 0;
+    }
+    __int64 nSavedId = pResult->nSavedId;
+    delete pResult;
+    m_strPendingStatus = SAGE_UI_PRICE_SAVED;
+    m_wndDetail.ShowNothing();
+    if (m_nAfterSave == SAGE_PRICE_AFTER_SAVE_LEAVE) {
+        NotifyStatus(m_strPendingStatus);
+        m_strPendingStatus.Empty();
+        m_bLoaded = FALSE;
+        CWnd* pParent = GetParent();
+        if (pParent != NULL && ::IsWindow(pParent->GetSafeHwnd()))
+            pParent->PostMessage(WM_SAGE_LEAVE_READY, static_cast<WPARAM>(m_nLeaveTarget), m_bLeaveClosing ? 1 : 0);
+        return 0;
+    }
+    m_nPendingSelectId = (m_nAfterSave == SAGE_PRICE_AFTER_SAVE_SELECT_TARGET) ? m_nAfterSaveTargetId : nSavedId;
+    m_bShowNewAfterLoad = (m_nAfterSave == SAGE_PRICE_AFTER_SAVE_NEW) ? TRUE : FALSE;
+    StartLoad();
+    return 0;
+}
+
+BOOL SagePricePanel::RequestLeave(DWORD_PTR nTarget, BOOL bClosing) {
+    if (m_bWorking)
+        return FALSE;
+    if (!m_wndDetail.IsDirty())
+        return TRUE;
+    int nChoice = AskUnsaved(bClosing ? SAGE_UI_PRICE_LEAVE_CLOSE : SAGE_UI_PRICE_LEAVE_SCREEN,
+                             bClosing ? SAGE_UI_ORDER_CLOSE_DISCARD : SAGE_UI_PRICE_LEAVE_DISCARD);
+    if (nChoice == IDNO) {
+        UpdateDetail();
+        return TRUE;
+    }
+    if (nChoice == IDYES) {
+        m_nLeaveTarget = nTarget;
+        m_bLeaveClosing = bClosing;
+        StartSave(SAGE_PRICE_AFTER_SAVE_LEAVE, 0);
+    }
+    return FALSE;
+}
+
+void SagePricePanel::SetWorking(BOOL bWorking) {
+    m_bWorking = bWorking;
+    m_wndGrid.EnableWindow(bWorking ? FALSE : TRUE);
+    m_wndSelection.EnableControls(bWorking ? FALSE : TRUE);
+    m_wndDetail.SetBusy(bWorking);
 }
 
 void SagePricePanel::UpdateSummary() {
@@ -425,6 +648,7 @@ void SagePricePanel::UpdateEmptyState() {
             strDescription = SAGE_UI_PRICE_EMPTY_DESC;
         }
         m_wndEmpty.SetContent(strTitle, strDescription);
+        m_wndEmpty.SetAction(SAGE_UI_PRICE_EMPTY_ACTION, ID_SAGE_PRICE_NEW_CMD);
     }
     if (bEmpty)
         m_wndEmpty.SetWindowPos(&CWnd::wndTop, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);

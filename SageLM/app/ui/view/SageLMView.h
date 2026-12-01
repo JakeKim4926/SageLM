@@ -75,7 +75,7 @@ protected:
     afx_msg LRESULT OnWorkspaceStateChanged(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnLedgerDataChanged(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnSidebarScreenChanging(WPARAM wParam, LPARAM lParam);
-    afx_msg LRESULT OnOrderLeaveReady(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnLeaveReady(WPARAM wParam, LPARAM lParam);
     afx_msg void OnDropFiles(HDROP hDropInfo);
 
     DECLARE_MESSAGE_MAP()

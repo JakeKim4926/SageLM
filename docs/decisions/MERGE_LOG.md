@@ -168,3 +168,8 @@
 - **목적**: Step 5-A 단가 목록 보기 (R-PR-1·2)
 - **변경 내용**: core `app/core/price`(`SagePriceDto` · `ISagePriceStore` · `SagePriceAccess` · `SagePriceCatalog` 검색·재고 거르기·정렬). infra `SagePriceRepository`. ui `SagePriceLoader`(워커) · `SagePricePanel`(S4 목록) · `SagePriceDetailPanel`(품목 정보, 읽기 전용) · 사이드바 「원장 > 단가」. 공통: `CSageSummaryBar::GetContentWidth`(오른쪽 붙이기)
 - **검증**: verify 통과(테스트 158, 신규 5). 앱 실행 — 단가 DB 17,764개 목록, 「gibco 2520」 → 14개, 행 고르면 품목 정보(1행 · 71,000/64,600 · 재고 미입력), 판매 단가 머리글 두 번 → 내림차순 ▼, 재고 「있음」 → 0건 빈 상태. DB 쓰기 없음
+
+## [2026-12-01] feature/price-edit
+- **목적**: Step 5-B 단가 고치기·추가·삭제 (R-PR-2)
+- **변경 내용**: core `SagePriceItemEditor`(입력 검사·이름 중복·되돌리기 비교). 저장소 `SavePriceItem`(추가/수정)·`DeletePriceItems`(500건씩 한 트랜잭션). 워커 저장·삭제. `SagePriceDetailPanel` 편집 폼(수정 중 표시·되돌리기·저장·오류 두 줄), `SagePricePanel` 새 품목·삭제·저장 뒤 다시 읽기·저장 안 한 수정 확인(다른 품목·새 품목·화면 이동·창 닫기). 화면 떠남 메시지를 `WM_SAGE_LEAVE_READY`로 일반화(주문 입력과 함께 씀). 공통 `CSageEmptyState`: 부모가 숨어 있을 때 액션 버튼이 배치되지 않던 문제(주문 입력 빈 상태의 「행 추가」도 안 보였다) — 자기 `WS_VISIBLE`로 판단
+- **검증**: verify 통과(테스트 162, 신규 4). 앱 실행 — 단가 고침 → 「1행 · 수정 중」, 다른 행 클릭 → 확인 창 → 취소면 그대로, 저장 → DB 72,500·「2~3주」 반영·같은 행 유지, 새 품목에 이미 있는 이름(뒤 공백)·「18,4OO」 → 「…12행과 같습니다」「원가에 숫자만 입력하세요」, 고쳐 저장 → 17,765개, 그 품목 삭제 확인(예/아니오) → 17,764개, 고친 채 선납서 클릭 → 「다른 화면으로 가면」 확인 창, 빈 상태 「새 품목 추가」·주문 입력 빈 상태 「행 추가」 버튼 보임. 시험 뒤 개발 DB 백업으로 되돌림

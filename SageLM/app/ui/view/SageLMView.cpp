@@ -63,7 +63,7 @@ BEGIN_MESSAGE_MAP(CSageLMView, CView)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_STATE_CHANGED, &CSageLMView::OnWorkspaceStateChanged)
 	ON_MESSAGE(WM_SAGE_LEDGER_DATA_CHANGED, &CSageLMView::OnLedgerDataChanged)
 	ON_MESSAGE(WM_SAGE_SIDEBAR_SCREEN_CHANGING, &CSageLMView::OnSidebarScreenChanging)
-	ON_MESSAGE(WM_SAGE_ORDER_LEAVE_READY, &CSageLMView::OnOrderLeaveReady)
+	ON_MESSAGE(WM_SAGE_LEAVE_READY, &CSageLMView::OnLeaveReady)
 	ON_WM_DROPFILES()
 END_MESSAGE_MAP()
 
@@ -242,18 +242,23 @@ LRESULT CSageLMView::OnSidebarScreen(WPARAM wParam, LPARAM lParam) {
 }
 
 BOOL CSageLMView::ConfirmClose() {
-	return m_panelOrder.RequestLeave(SAGE_SIDEBAR_ACTION_NONE, TRUE);
+	return (m_panelOrder.RequestLeave(SAGE_SIDEBAR_ACTION_NONE, TRUE)
+		&& m_panelPrice.RequestLeave(SAGE_SIDEBAR_ACTION_NONE, TRUE)) ? TRUE : FALSE;
 }
 
 LRESULT CSageLMView::OnSidebarScreenChanging(WPARAM wParam, LPARAM lParam) {
 	UNREFERENCED_PARAMETER(lParam);
 	DWORD_PTR nTarget = static_cast<DWORD_PTR>(wParam);
-	if (m_nScreen != SAGE_SIDEBAR_SCREEN_ORDER || nTarget == SAGE_SIDEBAR_SCREEN_ORDER)
+	if (nTarget == m_nScreen)
 		return FALSE;
-	return m_panelOrder.RequestLeave(nTarget, FALSE) ? FALSE : TRUE;
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_ORDER)
+		return m_panelOrder.RequestLeave(nTarget, FALSE) ? FALSE : TRUE;
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_PRICE)
+		return m_panelPrice.RequestLeave(nTarget, FALSE) ? FALSE : TRUE;
+	return FALSE;
 }
 
-LRESULT CSageLMView::OnOrderLeaveReady(WPARAM wParam, LPARAM lParam) {
+LRESULT CSageLMView::OnLeaveReady(WPARAM wParam, LPARAM lParam) {
 	if (lParam != 0) {
 		CFrameWnd* pFrame = GetParentFrame();
 		if (pFrame != NULL)

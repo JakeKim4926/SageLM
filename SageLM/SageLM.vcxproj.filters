@@ -153,6 +153,9 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\core\price\SagePriceItemEditor.cpp">
+      <Filter>소스 파일\app\core\price</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\panels\SagePricePanel.cpp">
       <Filter>소스 파일\app\ui\panels</Filter>
     </ClCompile>
@@ -515,6 +518,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\core\price\SagePriceItemEditor.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\panels\SagePricePanel.h">
       <Filter>헤더 파일\app\ui\panels</Filter>
     </ClInclude>

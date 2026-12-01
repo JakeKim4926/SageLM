@@ -12,6 +12,18 @@ struct SagePriceLoadTask
     HWND hNotifyWnd;
 };
 
+struct SagePriceSaveTask
+{
+    HWND hNotifyWnd;
+    SagePriceItemDto item;
+};
+
+struct SagePriceDeleteTask
+{
+    HWND hNotifyWnd;
+    std::vector<__int64> arrIds;
+};
+
 template <typename TResult>
 void PostPriceResult(HWND hWnd, UINT nMessage, TResult* pResult) {
     if (!::IsWindow(hWnd) || !::PostMessage(hWnd, nMessage, 0, reinterpret_cast<LPARAM>(pResult)))
@@ -41,12 +53,65 @@ UINT RunPriceLoadWorker(LPVOID pParam) {
     return 0;
 }
 
+UINT RunPriceSaveWorker(LPVOID pParam) {
+    SagePriceSaveTask* pTask = static_cast<SagePriceSaveTask*>(pParam);
+    SagePriceSaveResult* pResult = new SagePriceSaveResult();
+    ISagePriceStore* pStore = SagePriceAccess::FindStore();
+    if (pStore == NULL)
+        pResult->strError = SAGE_UI_PRICE_STORE_MISSING;
+    else
+        pResult->bSuccess = pStore->SavePriceItem(pTask->item, pResult->nSavedId, pResult->strError);
+    HWND hNotifyWnd = pTask->hNotifyWnd;
+    delete pTask;
+    ::InterlockedDecrement(&g_nRunningPriceWorkers);
+    PostPriceResult(hNotifyWnd, WM_SAGE_PRICE_SAVED, pResult);
+    return 0;
+}
+
+UINT RunPriceDeleteWorker(LPVOID pParam) {
+    SagePriceDeleteTask* pTask = static_cast<SagePriceDeleteTask*>(pParam);
+    SagePriceDeleteResult* pResult = new SagePriceDeleteResult();
+    ISagePriceStore* pStore = SagePriceAccess::FindStore();
+    if (pStore == NULL) {
+        pResult->strError = SAGE_UI_PRICE_STORE_MISSING;
+    }
+    else {
+        pResult->bSuccess = pStore->DeletePriceItems(pTask->arrIds, pResult->strError);
+        pResult->nDeletedCount = pResult->bSuccess ? static_cast<int>(pTask->arrIds.size()) : 0;
+    }
+    HWND hNotifyWnd = pTask->hNotifyWnd;
+    delete pTask;
+    ::InterlockedDecrement(&g_nRunningPriceWorkers);
+    PostPriceResult(hNotifyWnd, WM_SAGE_PRICE_DELETED, pResult);
+    return 0;
+}
+
 }
 
 BOOL SagePriceLoader::SubmitLoad(HWND hNotifyWnd) {
     SagePriceLoadTask* pTask = new SagePriceLoadTask();
     pTask->hNotifyWnd = hNotifyWnd;
     if (StartPriceWorker(RunPriceLoadWorker, pTask))
+        return TRUE;
+    delete pTask;
+    return FALSE;
+}
+
+BOOL SagePriceLoader::SubmitSave(HWND hNotifyWnd, const SagePriceItemDto& item) {
+    SagePriceSaveTask* pTask = new SagePriceSaveTask();
+    pTask->hNotifyWnd = hNotifyWnd;
+    pTask->item = item;
+    if (StartPriceWorker(RunPriceSaveWorker, pTask))
+        return TRUE;
+    delete pTask;
+    return FALSE;
+}
+
+BOOL SagePriceLoader::SubmitDelete(HWND hNotifyWnd, const std::vector<__int64>& arrIds) {
+    SagePriceDeleteTask* pTask = new SagePriceDeleteTask();
+    pTask->hNotifyWnd = hNotifyWnd;
+    pTask->arrIds = arrIds;
+    if (StartPriceWorker(RunPriceDeleteWorker, pTask))
         return TRUE;
     delete pTask;
     return FALSE;

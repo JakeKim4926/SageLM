@@ -30,6 +30,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\price\SagePriceItemEditorTests.cpp">
+      <Filter>테스트\core\price</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\price\SagePriceItemEditor.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\price\SagePriceCatalogTests.cpp">
       <Filter>테스트\core\price</Filter>
     </ClCompile>
