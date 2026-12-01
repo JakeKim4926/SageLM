@@ -132,6 +132,7 @@ void SageDeliveryPriceDlg::ConfigureGrid() {
     arrColumns[SAGE_DELIVERY_PRICE_COL_NEW] = MakePriceColumn(SAGE_UI_DELIVERY_COL_PRICE_NEW, SAGE_DELIVERY_COL_PRICE_AMOUNT_WIDTH, DT_RIGHT);
     arrColumns[SAGE_DELIVERY_PRICE_COL_DIFF] = MakePriceColumn(SAGE_UI_DELIVERY_COL_PRICE_DIFF, SAGE_DELIVERY_COL_PRICE_AMOUNT_WIDTH, DT_RIGHT);
     m_wndGrid.SetGroupRowVisible(FALSE);
+    m_wndGrid.SetOutlineVisible(TRUE);
     m_wndGrid.SetScrollBarsVisible(static_cast<int>(m_arrRowIndexes.size()) > SAGE_DELIVERY_PRICE_GRID_MAX_ROWS);
     m_wndGrid.SetToggleOnClick(TRUE);
     m_wndGrid.SetColumns(arrColumns, std::vector<CString>(), 0);

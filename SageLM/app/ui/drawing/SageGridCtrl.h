@@ -81,6 +81,7 @@ public:
     void SetGroupRowVisible(BOOL bVisible);
     void SetScrollBarsVisible(BOOL bVisible);
     void SetToggleOnClick(BOOL bToggle);
+    void SetOutlineVisible(BOOL bVisible);
     int  CalcHeightForRows(int nRowCount) const;
     void InvalidateRows(int nFirstRow, int nLastRow);
     void ClearSelection();
@@ -94,6 +95,8 @@ public:
 
 protected:
     afx_msg BOOL OnEraseBkgnd(CDC* pDC);
+    afx_msg void OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS* lpncsp);
+    afx_msg void OnNcPaint();
     afx_msg void OnPaint();
     afx_msg void OnSize(UINT nType, int cx, int cy);
     afx_msg void OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
@@ -151,5 +154,6 @@ private:
     BOOL m_bGroupRowVisible;
     BOOL m_bScrollBarsVisible;
     BOOL m_bToggleOnClick;
+    BOOL m_bOutlineVisible;
     SageGridRowRange m_lastNotifiedRows;
 };

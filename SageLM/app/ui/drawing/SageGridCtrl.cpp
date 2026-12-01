@@ -12,6 +12,8 @@ BEGIN_MESSAGE_MAP(CSageGridCtrl, CWnd)
 	ON_WM_HSCROLL()
 	ON_WM_MOUSEWHEEL()
 	ON_WM_LBUTTONDOWN()
+	ON_WM_NCCALCSIZE()
+	ON_WM_NCPAINT()
 	ON_WM_KEYDOWN()
 	ON_WM_GETDLGCODE()
 END_MESSAGE_MAP()
@@ -26,7 +28,8 @@ CSageGridCtrl::CSageGridCtrl()
 	, m_bSortAscending(TRUE)
 	, m_bGroupRowVisible(TRUE)
 	, m_bScrollBarsVisible(TRUE)
-	, m_bToggleOnClick(FALSE) {
+	, m_bToggleOnClick(FALSE)
+	, m_bOutlineVisible(FALSE) {
 }
 
 BOOL CSageGridCtrl::Create(CWnd* pParent, UINT nId) {
@@ -177,12 +180,38 @@ void CSageGridCtrl::SelectOnlyRow(int nRow) {
 	Invalidate(FALSE);
 }
 
+void CSageGridCtrl::SetOutlineVisible(BOOL bVisible) {
+	m_bOutlineVisible = bVisible;
+	if (::IsWindow(GetSafeHwnd()))
+		SetWindowPos(NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+}
+
+void CSageGridCtrl::OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS* lpncsp) {
+	CWnd::OnNcCalcSize(bCalcValidRects, lpncsp);
+	if (m_bOutlineVisible)
+		::InflateRect(&lpncsp->rgrc[0], -SAGE_BORDER_THICKNESS, -SAGE_BORDER_THICKNESS);
+}
+
+void CSageGridCtrl::OnNcPaint() {
+	CWnd::OnNcPaint();
+	if (!m_bOutlineVisible)
+		return;
+	CRect rectFrame;
+	GetWindowRect(&rectFrame);
+	rectFrame.OffsetRect(-rectFrame.left, -rectFrame.top);
+	CWindowDC dc(this);
+	CBrush brushFrame(SAGE_COLOR_LIST_GRID);
+	dc.FrameRect(rectFrame, &brushFrame);
+}
+
 void CSageGridCtrl::SetToggleOnClick(BOOL bToggle) {
 	m_bToggleOnClick = bToggle;
 }
 
 int CSageGridCtrl::CalcHeightForRows(int nRowCount) const {
 	int nHeight = GetHeaderBottom() + nRowCount * SAGE_LIST_ROW_HEIGHT;
+	if (m_bOutlineVisible)
+		nHeight += SAGE_BORDER_THICKNESS * 2;
 	if (m_bScrollBarsVisible)
 		nHeight += ::GetSystemMetrics(SM_CYHSCROLL);
 	return nHeight;

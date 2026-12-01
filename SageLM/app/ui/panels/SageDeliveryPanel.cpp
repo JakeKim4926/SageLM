@@ -263,6 +263,7 @@ void SageDeliveryPanel::ConfigureCompanyGrid() {
     arrColumns[SAGE_DELIVERY_COMPANY_COL_ITEMS] = MakeColumn(SAGE_UI_DELIVERY_COL_ITEMS, SAGE_DELIVERY_COL_ITEMS_WIDTH, DT_RIGHT);
     arrColumns[SAGE_DELIVERY_COMPANY_COL_TOTAL] = MakeColumn(SAGE_UI_DELIVERY_COL_TOTAL, SAGE_DELIVERY_COL_TOTAL_WIDTH, DT_RIGHT);
     m_wndCompanyGrid.SetGroupRowVisible(FALSE);
+    m_wndCompanyGrid.SetOutlineVisible(TRUE);
     m_wndCompanyGrid.SetColumns(arrColumns, std::vector<CString>(), 0);
     m_companySource.SetFiles(&m_prepared.m_arrFiles);
     m_wndCompanyGrid.SetDataSource(&m_companySource);
@@ -278,6 +279,7 @@ void SageDeliveryPanel::ConfigureResultGrid() {
     arrColumns[SAGE_DELIVERY_RESULT_COL_FILE] = MakeColumn(SAGE_UI_DELIVERY_COL_RESULT_FILE, SAGE_DELIVERY_COL_RESULT_FILE_WIDTH, DT_LEFT);
     arrColumns[SAGE_DELIVERY_RESULT_COL_STATUS] = MakeColumn(SAGE_UI_DELIVERY_COL_RESULT_STATUS, SAGE_DELIVERY_COL_RESULT_STATUS_WIDTH, DT_LEFT);
     m_wndResultGrid.SetGroupRowVisible(FALSE);
+    m_wndResultGrid.SetOutlineVisible(TRUE);
     m_wndResultGrid.SetColumns(arrColumns, std::vector<CString>(), 0);
     m_resultSource.SetResults(&m_arrResults);
     m_wndResultGrid.SetDataSource(&m_resultSource);
