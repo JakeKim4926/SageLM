@@ -12,6 +12,7 @@ public:
 	SageMessageBoxDlg(const CString& strMessage, UINT nType, CWnd* pParent);
 
 	virtual INT_PTR DoModal();
+	void SetChoiceLabels(const CString& strAcceptLabel, const CString& strRejectLabel);
 
 protected:
 	virtual BOOL OnInitDialog();
@@ -25,8 +26,12 @@ private:
 	void CreateControls();
 	int LayoutControls();
 	void ApplyStyle();
-	void MoveButton(CSageButton& button, int nLeft, int nTop, BOOL bFocusRing);
+	void MoveButton(CSageButton& button, int nLeft, int nTop, int nWidth, BOOL bFocusRing);
+	void LayoutChoiceButtons(int nTop, int nRight);
+	int  MeasureButtonWidth(const CString& strLabel);
+	int  GetClientWidth() const;
 	BOOL IsConfirm() const;
+	BOOL IsChoice() const;
 	BOOL IsOkCancel() const;
 	int  GetAcceptResult() const;
 	int  GetRejectResult() const;
@@ -40,7 +45,11 @@ private:
 	CSageMessageBody m_wndBody;
 	CSageButton m_wndAcceptBtn;
 	CSageButton m_wndRejectBtn;
+	CSageButton m_wndCancelBtn;
+	CString m_strAcceptLabel;
+	CString m_strRejectLabel;
 	CBrush m_brushBackground;
 };
 
 int ShowSageMessageBox(LPCWSTR pszText, UINT nType = MB_OK, CWnd* pParent = NULL);
+int ShowSageChoiceBox(LPCWSTR pszText, LPCWSTR pszAcceptLabel, LPCWSTR pszRejectLabel, CWnd* pParent = NULL);

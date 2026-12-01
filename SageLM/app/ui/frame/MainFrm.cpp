@@ -80,6 +80,9 @@ void CMainFrame::OnClose() {
 		ShowSageMessageBox(SAGE_UI_CLOSE_BLOCKED_WHILE_RUNNING, MB_ICONWARNING);
 		return;
 	}
+	CSageLMView* pView = DYNAMIC_DOWNCAST(CSageLMView, GetActiveView());
+	if (pView != NULL && !pView->ConfirmClose())
+		return;
 	CFrameWnd::OnClose();
 }
 

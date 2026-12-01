@@ -137,7 +137,9 @@
   - 4-C2 단가 DB 자동완성 (`feature/order-price-suggest`, R-OR-2) — ✅ 2026-12-01
     - [x] core `SageOrderPriceSuggest`(조각 나누기·맞추기·굵게 표시) — 테스트 5 · 저장소 `LoadPriceItems`(화면에 들어올 때마다)
     - [x] 공통 컨트롤 `CSageSuggestList`(S3-main 실측: 머리 28 · 행 32 · 값 열 88 · 선택 면+카멜 바, 8행 넘으면 스크롤) · 품목명 칸 ↑↓·Enter·클릭·Esc
-  - 4-C3 떠날 때 확인 (`S3-dialog-leave`) — 대기
+  - 4-C3 떠날 때 확인 (`feature/order-leave-confirm`, `S3-dialog-leave`) — ✅ 2026-12-01
+    - [x] 메시지 상자에 세 버튼(취소 Ghost · 버리기 Secondary · 저장 Primary, 폭 440) — `ShowSageChoiceBox`
+    - [x] 사이드바가 화면을 바꾸기 전에 묻는다(`TVN_SELCHANGING`), 창 닫기도 묻는다. 「저장」은 저장이 끝난 뒤 이동·닫기, 검사에 걸리면 머문다
   - 4-C4 확정할 때 빈 수주번호 부여 (R-QT-5) — 대기
 
 ## Step 6 — 납품서 (F8)

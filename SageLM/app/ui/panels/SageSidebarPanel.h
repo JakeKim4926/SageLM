@@ -20,6 +20,7 @@ protected:
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg BOOL OnEraseBkgnd(CDC* pDC);
     afx_msg void OnSelectionChanged(NMHDR* pNMHDR, LRESULT* pResult);
+    afx_msg void OnSelectionChanging(NMHDR* pNMHDR, LRESULT* pResult);
     DECLARE_MESSAGE_MAP()
 
 private:

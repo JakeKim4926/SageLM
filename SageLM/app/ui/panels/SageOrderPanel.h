@@ -40,6 +40,7 @@ public:
     void Layout(const CRect& rectPanel);
     void Activate();
     BOOL IsBusy() const;
+    BOOL RequestLeave(DWORD_PTR nTarget, BOOL bClosing);
     virtual BOOL FindCell(int nRow, int nColumn, SageGridCell& cell) const;
     virtual BOOL FindSuggestRow(int nIndex, SageSuggestRow& row) const;
 
@@ -83,6 +84,8 @@ private:
     SageOrderHeaderDto ReadHeader() const;
     CString GetControlText(const CWnd& wnd) const;
     void NotifyStatus(const CString& strStatus);
+    BOOL StartSave();
+    void FinishLeave();
 
     BOOL IsEditableColumn(int nColumn) const;
     int  FindNextEditableColumn(int nColumn, BOOL bForward) const;
@@ -113,6 +116,9 @@ private:
     std::vector<CString> m_arrSuggestTerms;
     std::vector<int> m_arrSuggestMatches;
     BOOL m_bSettingCellText;
+    BOOL m_bLeavePending;
+    BOOL m_bLeaveClosing;
+    DWORD_PTR m_nLeaveTarget;
     BOOL m_bActivated;
     BOOL m_bSaving;
     BOOL m_bPrefixEdited;

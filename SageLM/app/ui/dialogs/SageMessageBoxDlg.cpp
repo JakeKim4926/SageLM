@@ -22,9 +22,22 @@ INT_PTR SageMessageBoxDlg::DoModal() {
 	return nResult;
 }
 
+void SageMessageBoxDlg::SetChoiceLabels(const CString& strAcceptLabel, const CString& strRejectLabel) {
+	m_strAcceptLabel = strAcceptLabel;
+	m_strRejectLabel = strRejectLabel;
+}
+
 BOOL SageMessageBoxDlg::IsConfirm() const {
 	UINT nButtons = m_nType & MB_TYPEMASK;
-	return (nButtons == MB_YESNO || nButtons == MB_OKCANCEL) ? TRUE : FALSE;
+	return (nButtons == MB_YESNO || nButtons == MB_OKCANCEL || nButtons == MB_YESNOCANCEL) ? TRUE : FALSE;
+}
+
+BOOL SageMessageBoxDlg::IsChoice() const {
+	return ((m_nType & MB_TYPEMASK) == MB_YESNOCANCEL) ? TRUE : FALSE;
+}
+
+int SageMessageBoxDlg::GetClientWidth() const {
+	return IsChoice() ? SAGE_MSGBOX_CHOICE_WIDTH : SAGE_MSGBOX_WIDTH;
 }
 
 BOOL SageMessageBoxDlg::IsOkCancel() const {
@@ -77,7 +90,7 @@ BOOL SageMessageBoxDlg::OnInitDialog() {
 	CreateCaptionBar(GetCaptionTitle());
 	CreateControls();
 	ApplyStyle();
-	SizeFramelessClient(SAGE_MSGBOX_WIDTH, LayoutControls());
+	SizeFramelessClient(GetClientWidth(), LayoutControls());
 
 	if (IsDefaultReject())
 		m_wndRejectBtn.SetFocus();
@@ -91,6 +104,13 @@ void SageMessageBoxDlg::CreateControls() {
 	CRect rectEmpty(0, 0, 0, 0);
 
 	m_wndBody.Create(NULL, WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, rectEmpty, this);
+
+	if (IsChoice()) {
+		m_wndAcceptBtn.Create(m_strAcceptLabel, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, rectEmpty, this, IDYES);
+		m_wndRejectBtn.Create(m_strRejectLabel, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, rectEmpty, this, IDNO);
+		m_wndCancelBtn.Create(SAGE_UI_MSGBOX_CANCEL, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, rectEmpty, this, IDCANCEL);
+		return;
+	}
 
 	if (IsConfirm()) {
 		m_wndAcceptBtn.Create(IsOkCancel() ? SAGE_UI_MSGBOX_OK : SAGE_UI_MSGBOX_YES,
@@ -116,14 +136,21 @@ void SageMessageBoxDlg::ApplyStyle() {
 	m_wndRejectBtn.SetFont(SageUiResources::GetFont(SAGE_FONT_CONTROL));
 	m_wndRejectBtn.SetVariant(SAGE_BUTTON_SECONDARY);
 
+	if (IsChoice()) {
+		m_wndAcceptBtn.SetVariant(SAGE_BUTTON_PRIMARY);
+		m_wndCancelBtn.SetFont(SageUiResources::GetFont(SAGE_FONT_CONTROL));
+		m_wndCancelBtn.SetVariant(SAGE_BUTTON_GHOST);
+		m_wndAcceptBtn.SetFocusRing(TRUE);
+		return;
+	}
+
 	if (IsDefaultReject())
 		m_wndRejectBtn.SetFocusRing(TRUE);
 	else
 		m_wndAcceptBtn.SetFocusRing(TRUE);
 }
 
-void SageMessageBoxDlg::MoveButton(CSageButton& button, int nLeft, int nTop, BOOL bFocusRing) {
-	int nWidth = SAGE_DIALOG_BTN_WIDTH;
+void SageMessageBoxDlg::MoveButton(CSageButton& button, int nLeft, int nTop, int nWidth, BOOL bFocusRing) {
 	int nHeight = SAGE_BUTTON_HEIGHT;
 	if (!bFocusRing) {
 		button.MoveWindow(nLeft, nTop, nWidth, nHeight);
@@ -142,7 +169,7 @@ int SageMessageBoxDlg::LayoutControls() {
 	int nGap = SAGE_ROW_GAP;
 	int nBtnW = SAGE_DIALOG_BTN_WIDTH;
 	int nBtnH = SAGE_BUTTON_HEIGHT;
-	int nClientW = SAGE_MSGBOX_WIDTH;
+	int nClientW = GetClientWidth();
 	int nBodyW = nClientW - nM * 2;
 
 	int nBodyTop = GetContentTop() + nM;
@@ -152,12 +179,15 @@ int SageMessageBoxDlg::LayoutControls() {
 	int nBtnTop = nBodyTop + nBodyHeight + nM;
 	int nBtnRight = nClientW - nM;
 
-	if (IsConfirm()) {
-		MoveButton(m_wndRejectBtn, nBtnRight - nBtnW, nBtnTop, IsDefaultReject());
-		MoveButton(m_wndAcceptBtn, nBtnRight - nBtnW * 2 - nGap, nBtnTop, IsDefaultReject() ? FALSE : TRUE);
+	if (IsChoice()) {
+		LayoutChoiceButtons(nBtnTop, nBtnRight);
+	}
+	else if (IsConfirm()) {
+		MoveButton(m_wndRejectBtn, nBtnRight - nBtnW, nBtnTop, nBtnW, IsDefaultReject());
+		MoveButton(m_wndAcceptBtn, nBtnRight - nBtnW * 2 - nGap, nBtnTop, nBtnW, IsDefaultReject() ? FALSE : TRUE);
 	}
 	else {
-		MoveButton(m_wndAcceptBtn, nBtnRight - nBtnW, nBtnTop, FALSE);
+		MoveButton(m_wndAcceptBtn, nBtnRight - nBtnW, nBtnTop, nBtnW, FALSE);
 	}
 
 	int nContentBottom = nBtnTop + nBtnH;
@@ -165,6 +195,24 @@ int SageMessageBoxDlg::LayoutControls() {
 		nContentBottom += SAGE_FOCUS_RING_WIDTH;
 
 	return nContentBottom + nM;
+}
+
+int SageMessageBoxDlg::MeasureButtonWidth(const CString& strLabel) {
+	CClientDC dc(this);
+	CFont* pOldFont = dc.SelectObject(SageUiResources::GetFont(SAGE_FONT_CONTROL));
+	int nWidth = dc.GetTextExtent(strLabel).cx + SAGE_MSGBOX_CHOICE_BUTTON_PAD_X * 2;
+	dc.SelectObject(pOldFont);
+	return nWidth;
+}
+
+void SageMessageBoxDlg::LayoutChoiceButtons(int nTop, int nRight) {
+	int nAcceptLeft = nRight - SAGE_MSGBOX_CHOICE_ACCEPT_WIDTH;
+	MoveButton(m_wndAcceptBtn, nAcceptLeft, nTop, SAGE_MSGBOX_CHOICE_ACCEPT_WIDTH, TRUE);
+	int nRejectWidth = MeasureButtonWidth(m_strRejectLabel);
+	int nRejectLeft = nAcceptLeft - SAGE_MSGBOX_CHOICE_BUTTON_GAP - nRejectWidth;
+	MoveButton(m_wndRejectBtn, nRejectLeft, nTop, nRejectWidth, FALSE);
+	int nCancelLeft = nRejectLeft - SAGE_MSGBOX_CHOICE_BUTTON_GAP - SAGE_MSGBOX_CHOICE_CANCEL_WIDTH;
+	MoveButton(m_wndCancelBtn, nCancelLeft, nTop, SAGE_MSGBOX_CHOICE_CANCEL_WIDTH, FALSE);
 }
 
 void SageMessageBoxDlg::OnYesClicked() {
@@ -185,6 +233,11 @@ void SageMessageBoxDlg::OnOK() {
 }
 
 void SageMessageBoxDlg::OnCancel() {
+	if (IsChoice()) {
+		EndDialog(IDCANCEL);
+		return;
+	}
+
 	if (IsConfirm()) {
 		EndDialog(GetRejectResult());
 		return;
@@ -204,5 +257,12 @@ HBRUSH SageMessageBoxDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor) {
 int ShowSageMessageBox(LPCWSTR pszText, UINT nType, CWnd* pParent) {
 	CWnd* pOwner = (pParent != NULL) ? pParent : AfxGetMainWnd();
 	SageMessageBoxDlg dlg(pszText, nType, pOwner);
+	return (int)dlg.DoModal();
+}
+
+int ShowSageChoiceBox(LPCWSTR pszText, LPCWSTR pszAcceptLabel, LPCWSTR pszRejectLabel, CWnd* pParent) {
+	CWnd* pOwner = (pParent != NULL) ? pParent : AfxGetMainWnd();
+	SageMessageBoxDlg dlg(pszText, MB_YESNOCANCEL | MB_ICONWARNING, pOwner);
+	dlg.SetChoiceLabels(pszAcceptLabel, pszRejectLabel);
 	return (int)dlg.DoModal();
 }

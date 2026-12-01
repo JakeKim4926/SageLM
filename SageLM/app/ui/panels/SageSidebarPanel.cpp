@@ -9,6 +9,7 @@ BEGIN_MESSAGE_MAP(SageSidebarPanel, CWnd)
 	ON_WM_CREATE()
 	ON_WM_ERASEBKGND()
 	ON_NOTIFY(TVN_SELCHANGED, ID_SAGE_SIDEBAR_TREE, &SageSidebarPanel::OnSelectionChanged)
+	ON_NOTIFY(TVN_SELCHANGING, ID_SAGE_SIDEBAR_TREE, &SageSidebarPanel::OnSelectionChanging)
 END_MESSAGE_MAP()
 
 SageSidebarPanel::SageSidebarPanel()
@@ -141,6 +142,18 @@ void SageSidebarPanel::NotifyParent(UINT nMessage, WPARAM wParam) {
 	if (pParent == NULL || !::IsWindow(pParent->GetSafeHwnd()))
 		return;
 	pParent->SendMessage(nMessage, wParam, 0);
+}
+
+void SageSidebarPanel::OnSelectionChanging(NMHDR* pNMHDR, LRESULT* pResult) {
+	*pResult = 0;
+	NMTREEVIEW* pTreeView = reinterpret_cast<NMTREEVIEW*>(pNMHDR);
+	if (pTreeView == NULL || pTreeView->itemNew.hItem == NULL)
+		return;
+	DWORD_PTR nItemData = m_wndTree.GetItemData(pTreeView->itemNew.hItem);
+	CWnd* pParent = GetParent();
+	if (nItemData == SAGE_SIDEBAR_ACTION_NONE || pParent == NULL || !::IsWindow(pParent->GetSafeHwnd()))
+		return;
+	*pResult = pParent->SendMessage(WM_SAGE_SIDEBAR_SCREEN_CHANGING, static_cast<WPARAM>(nItemData), 0);
 }
 
 void SageSidebarPanel::OnSelectionChanged(NMHDR* pNMHDR, LRESULT* pResult) {

@@ -56,8 +56,8 @@ UINT RunOrderPrepareWorker(LPVOID pParam) {
     }
     HWND hNotifyWnd = pTask->hNotifyWnd;
     delete pTask;
-    PostOrderResult(hNotifyWnd, WM_SAGE_ORDER_PREPARED, pResult);
     ::InterlockedDecrement(&g_nRunningOrderWorkers);
+    PostOrderResult(hNotifyWnd, WM_SAGE_ORDER_PREPARED, pResult);
     return 0;
 }
 
@@ -81,8 +81,8 @@ UINT RunOrderSaveWorker(LPVOID pParam) {
     }
     HWND hNotifyWnd = pTask->hNotifyWnd;
     delete pTask;
-    PostOrderResult(hNotifyWnd, WM_SAGE_ORDER_SAVED, pResult);
     ::InterlockedDecrement(&g_nRunningOrderWorkers);
+    PostOrderResult(hNotifyWnd, WM_SAGE_ORDER_SAVED, pResult);
     return 0;
 }
 

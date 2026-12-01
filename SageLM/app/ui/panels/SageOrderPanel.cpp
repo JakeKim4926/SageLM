@@ -7,6 +7,7 @@
 #include "app/core/ledger/SageLedgerFormatter.h"
 #include "app/common/SageIsoDate.h"
 #include "app/ui/drawing/SageUiResources.h"
+#include "app/ui/dialogs/SageMessageBoxDlg.h"
 #include "SageDefine.h"
 
 namespace {
@@ -76,7 +77,10 @@ SageOrderPanel::SageOrderPanel()
     , m_bSettingPrefix(FALSE)
     , m_nEditRow(SAGE_GRID_NO_ROW)
     , m_nEditColumn(SAGE_GRID_NO_COLUMN)
-    , m_bSettingCellText(FALSE) {
+    , m_bSettingCellText(FALSE)
+    , m_bLeavePending(FALSE)
+    , m_bLeaveClosing(FALSE)
+    , m_nLeaveTarget(SAGE_SIDEBAR_ACTION_NONE) {
 }
 
 BOOL SageOrderPanel::Create(CWnd* pParent, UINT nId) {
@@ -687,25 +691,59 @@ void SageOrderPanel::OnReset() {
 }
 
 void SageOrderPanel::OnSave() {
+    StartSave();
+}
+
+BOOL SageOrderPanel::StartSave() {
     if (m_bSaving)
-        return;
+        return FALSE;
     CommitEdit();
     SageOrderHeaderDto header = ReadHeader();
     std::vector<SageOrderIssueDto> arrIssues;
     SageOrderEntry::Validate(header, m_arrLines, arrIssues);
     if (!arrIssues.empty()) {
         ShowIssues(arrIssues);
-        return;
+        return FALSE;
     }
     std::vector<SageLedgerRecord> arrRecords;
     SageOrderEntry::BuildRecords(header, m_arrLines, arrRecords);
     if (!m_loader.SubmitSave(GetSafeHwnd(), arrRecords)) {
         m_wndError.SetMessage(SAGE_UI_WORKFLOW_START_FAILED, SAGE_INLINE_ERROR);
-        return;
+        return FALSE;
     }
     m_bSaving = TRUE;
     m_wndSaveBtn.EnableWindow(FALSE);
     NotifyStatus(SAGE_UI_ORDER_SAVING);
+    return TRUE;
+}
+
+BOOL SageOrderPanel::RequestLeave(DWORD_PTR nTarget, BOOL bClosing) {
+    if (m_bSaving)
+        return FALSE;
+    CommitEdit();
+    int nLineCount = SageOrderEntry::CalcTotals(m_arrLines).nLineCount;
+    if (nLineCount == 0)
+        return TRUE;
+    CString strMessage;
+    strMessage.Format(bClosing ? SAGE_UI_ORDER_LEAVE_CLOSE_FORMAT : SAGE_UI_ORDER_LEAVE_SCREEN_FORMAT, nLineCount);
+    int nChoice = ShowSageChoiceBox(strMessage, SAGE_UI_ORDER_SAVE, bClosing ? SAGE_UI_ORDER_CLOSE_DISCARD : SAGE_UI_ORDER_LEAVE_DISCARD, this);
+    if (nChoice == IDNO) {
+        ResetForm(TRUE);
+        return TRUE;
+    }
+    if (nChoice == IDYES && StartSave()) {
+        m_bLeavePending = TRUE;
+        m_bLeaveClosing = bClosing;
+        m_nLeaveTarget = nTarget;
+    }
+    return FALSE;
+}
+
+void SageOrderPanel::FinishLeave() {
+    m_bLeavePending = FALSE;
+    CWnd* pParent = GetParent();
+    if (pParent != NULL && ::IsWindow(pParent->GetSafeHwnd()))
+        pParent->PostMessage(WM_SAGE_ORDER_LEAVE_READY, static_cast<WPARAM>(m_nLeaveTarget), m_bLeaveClosing ? 1 : 0);
 }
 
 LRESULT SageOrderPanel::OnSaved(WPARAM wParam, LPARAM lParam) {
@@ -725,6 +763,7 @@ LRESULT SageOrderPanel::OnSaved(WPARAM wParam, LPARAM lParam) {
             m_wndError.SetMessage(pResult->strError, SAGE_INLINE_ERROR);
         }
         NotifyStatus(CString());
+        m_bLeavePending = FALSE;
         delete pResult;
         return 0;
     }
@@ -737,7 +776,10 @@ LRESULT SageOrderPanel::OnSaved(WPARAM wParam, LPARAM lParam) {
         pParent->SendMessage(WM_SAGE_LEDGER_DATA_CHANGED, 0, 0);
     ResetForm(TRUE);
     m_bPrefixEdited = FALSE;
-    RequestSerial(FALSE);
+    if (m_bLeavePending)
+        FinishLeave();
+    else
+        RequestSerial(FALSE);
     return 0;
 }
 
