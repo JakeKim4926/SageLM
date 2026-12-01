@@ -19,6 +19,17 @@ BOOL CSageSummaryBar::HasItems() const {
 	return m_arrItems.empty() ? FALSE : TRUE;
 }
 
+int CSageSummaryBar::GetContentWidth() {
+	CClientDC dc(this);
+	int nWidth = 0;
+	for (size_t i = 0; i < m_arrItems.size(); ++i) {
+		if (i > 0)
+			nWidth += SAGE_SUMMARY_ITEM_GAP + SAGE_BORDER_THICKNESS + SAGE_SUMMARY_ITEM_GAP;
+		nWidth += MeasureItemWidth(&dc, m_arrItems[i]);
+	}
+	return nWidth;
+}
+
 int CSageSummaryBar::FindBadgeItemIndex() const {
 	for (int i = 0; i < static_cast<int>(m_arrItems.size()); ++i) {
 		if (m_arrItems[i].badge.IsVisible())

@@ -153,6 +153,24 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\panels\SagePricePanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SagePriceDetailPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\price\SagePriceLoader.cpp">
+      <Filter>소스 파일\app\ui\price</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SagePriceRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\price\SagePriceCatalog.cpp">
+      <Filter>소스 파일\app\core\price</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\price\SagePriceAccess.cpp">
+      <Filter>소스 파일\app\core\price</Filter>
+    </ClCompile>
     <ClCompile Include="app\core\order\SageOrderNumberAssigner.cpp">
       <Filter>소스 파일\app\core\order</Filter>
     </ClCompile>
@@ -483,8 +501,47 @@
     <Filter Include="헤더 파일\app\ui\order">
       <UniqueIdentifier>{80DC7579-B9FE-48D9-8DB7-8A9817E3168E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\app\core\price">
+      <UniqueIdentifier>{BDFA148E-3279-4784-B3EF-C094B3631B96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\price">
+      <UniqueIdentifier>{8F12C699-AFB6-49EA-9C8F-CA69DC8FDAB3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\price">
+      <UniqueIdentifier>{3DFA7FAC-2C96-4AC5-864E-2FCC1371A871}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\price">
+      <UniqueIdentifier>{86F0C81A-1B1C-47EF-A03A-ECD8FE1A2D5C}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SagePricePanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SagePriceDetailPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\price\SagePriceLoader.h">
+      <Filter>헤더 파일\app\ui\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SagePriceRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\SagePriceCatalog.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\SagePriceAccess.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\ISagePriceStore.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\SagePriceDto.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\SagePriceDefine.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
     <ClInclude Include="app\core\order\SageOrderNumberAssigner.h">
       <Filter>헤더 파일\app\core\order</Filter>
     </ClInclude>

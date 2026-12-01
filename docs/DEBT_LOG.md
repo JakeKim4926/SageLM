@@ -7,6 +7,12 @@
 
 ## 열린 항목
 
+### [2026-12-01] 범위 — 단가 화면의 남은 것
+- 위치: `app/ui/panels/SagePricePanel.cpp` · `SagePriceDetailPanel.cpp`
+- 설명: ① 불러오는 중 카드(`S4-loading`) 없이 상태바 문구만 ② 재고 pill 칸 폭 280(`SAGE_PRICE_STOCK_PILLS_WIDTH`)은 목업 실측 없이 정한 값 — pill은 왼쪽부터 그려지므로 남는 칸은 빈다 ③ 재고 예상 날짜 칸의 달력 아이콘 없음 ④ 검색어와 재고 조건을 함께 걸어 0건이면 빈 상태 문구가 검색어만 말한다 ⑤ 엑셀 내보내기 버튼 없음(Step 9) ⑥ 선택 바 「N건 중」 숫자에 천 단위 쉼표가 없다(선납서와 같은 공통 컨트롤)
+- 위험도: 낮음
+- 후속: ⑤는 Step 9, 나머지는 S4 디자인 점검 때
+
 ### [2026-12-01] 패턴 불일치 — 「확정으로」만 주문 저장소 경로를 탄다
 - 위치: `app/ui/ledger/SageLedgerLoader.cpp` (`RunLedgerUpdateWorker`) · `SageLedgerStatusUpdate::Apply`
 - 설명: 확정은 수주번호를 함께 붙여야 해서 워커가 `SageOrderNumberAssigner::Confirm`(주문 저장소)으로 보낸다. 나머지 바꾸기는 `SageLedgerStatusUpdate::Apply`(원장 저장소). 그래서 `Apply`의 `CONFIRM` 분기는 앱에서 쓰이지 않고 테스트만 부른다. 확정 묶음 기준(주문일+상호+교수님)은 사용자 결정이지만 고객 실데이터로 확인하지 않았다

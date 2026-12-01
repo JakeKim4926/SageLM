@@ -22,11 +22,20 @@
     <Filter Include="테스트\core\delivery">
       <UniqueIdentifier>{24B5FB16-7C18-4399-9B5E-3524B2C3EDD6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="테스트\core\price">
+      <UniqueIdentifier>{BFFDE284-2916-48CC-B80C-037BD08B385C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="테스트\core\order">
       <UniqueIdentifier>{0D5328C7-A8CA-45E8-8A70-615E56F05DA9}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\price\SagePriceCatalogTests.cpp">
+      <Filter>테스트\core\price</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\price\SagePriceCatalog.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\order\SageOrderNumberAssignerTests.cpp">
       <Filter>테스트\core\order</Filter>
     </ClCompile>

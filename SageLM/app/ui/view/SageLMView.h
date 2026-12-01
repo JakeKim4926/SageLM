@@ -6,6 +6,7 @@
 #include "app/ui/panels/SageLedgerPanel.h"
 #include "app/ui/panels/SageDeliveryPanel.h"
 #include "app/ui/panels/SageOrderPanel.h"
+#include "app/ui/panels/SagePricePanel.h"
 #include "app/ui/drawing/SageLabel.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/ui/panels/SageHeaderPanel.h"
@@ -46,6 +47,7 @@ protected:
     SageLedgerPanel m_panelLedger;
     SageDeliveryPanel m_panelDelivery;
     SageOrderPanel m_panelOrder;
+    SagePricePanel m_panelPrice;
     DWORD_PTR m_nScreen;
 
 protected:

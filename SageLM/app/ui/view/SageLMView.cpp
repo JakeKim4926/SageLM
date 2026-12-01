@@ -115,6 +115,7 @@ void CSageLMView::CreateChildControls() {
 	m_panelLedger.Create(this, ID_SAGE_LEDGER_PANEL);
 	m_panelDelivery.Create(this, ID_SAGE_DELIVERY_PANEL);
 	m_panelOrder.Create(this, ID_SAGE_ORDER_PANEL);
+	m_panelPrice.Create(this, ID_SAGE_PRICE_PANEL);
 
 	OnWorkflowChanged();
 	m_panelSidebar.BuildTree();
@@ -154,6 +155,8 @@ void CSageLMView::LayoutChildControls() {
 		m_panelDelivery.Layout(rectContent);
 	if (::IsWindow(m_panelOrder.GetSafeHwnd()))
 		m_panelOrder.Layout(rectContent);
+	if (::IsWindow(m_panelPrice.GetSafeHwnd()))
+		m_panelPrice.Layout(rectContent);
 	m_panelWorkspace.ShowWindow((m_nScreen == SAGE_SIDEBAR_ACTION_NONE) ? SW_SHOW : SW_HIDE);
 	if (::IsWindow(m_panelLedger.GetSafeHwnd()))
 		m_panelLedger.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_LEDGER) ? SW_SHOW : SW_HIDE);
@@ -161,6 +164,8 @@ void CSageLMView::LayoutChildControls() {
 		m_panelDelivery.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_DELIVERY) ? SW_SHOW : SW_HIDE);
 	if (::IsWindow(m_panelOrder.GetSafeHwnd()))
 		m_panelOrder.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_ORDER) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelPrice.GetSafeHwnd()))
+		m_panelPrice.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_PRICE) ? SW_SHOW : SW_HIDE);
 }
 
 void CSageLMView::OnDraw(CDC* pDC) {
@@ -186,7 +191,8 @@ int CSageLMView::GetSelectedWorkflow() const {
 }
 
 BOOL CSageLMView::IsWorkflowRunning() const {
-	return (m_panelWorkspace.IsRunning() || m_panelDelivery.IsBusy() || m_panelOrder.IsBusy()) ? TRUE : FALSE;
+	return (m_panelWorkspace.IsRunning() || m_panelDelivery.IsBusy() || m_panelOrder.IsBusy()
+		|| m_panelPrice.IsBusy()) ? TRUE : FALSE;
 }
 
 ISageWorkflowHandler* CSageLMView::FindCurrentHandler() const {
@@ -214,6 +220,8 @@ LPCWSTR CSageLMView::GetScreenTitle(DWORD_PTR nScreen) const {
 		return SAGE_UI_DELIVERY_SCREEN_TITLE;
 	if (nScreen == SAGE_SIDEBAR_SCREEN_ORDER)
 		return SAGE_UI_ORDER_SCREEN_TITLE;
+	if (nScreen == SAGE_SIDEBAR_SCREEN_PRICE)
+		return SAGE_UI_PRICE_SCREEN_TITLE;
 	return SAGE_UI_LEDGER_SCREEN_TITLE;
 }
 
@@ -228,6 +236,8 @@ LRESULT CSageLMView::OnSidebarScreen(WPARAM wParam, LPARAM lParam) {
 		m_panelLedger.Activate();
 	if (m_nScreen == SAGE_SIDEBAR_SCREEN_ORDER)
 		m_panelOrder.Activate();
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_PRICE)
+		m_panelPrice.Activate();
 	return 0;
 }
 

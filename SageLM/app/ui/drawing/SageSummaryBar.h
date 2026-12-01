@@ -42,6 +42,7 @@ class CSageSummaryBar : public CStatic
 public:
 	void SetItems(const std::vector<SageSummaryBarItem>& arrItems);
 	BOOL HasItems() const;
+	int  GetContentWidth();
 
 	virtual void DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct);
 

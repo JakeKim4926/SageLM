@@ -163,3 +163,8 @@
 - **목적**: Step 4-C4 확정할 때 빈 수주번호 붙이기 (R-QT-5)
 - **변경 내용**: core `SageOrderNumberAssigner`(대상 고르기·묶기·일련문자·`Confirm` 흐름). 저장소 `LoadConfirmRows`·`ConfirmOrders`(상태 + 번호 한 트랜잭션, 500건씩). 선납서 「확정으로」 워커가 이 경로를 쓰고 결과에 붙인 건수·주문일 없는 건수, 상태바 문구. `SageOrderDefine.h` 자동완성 구분자에 들어가 있던 탭 글자를 `\t`로 고침(동작 같음)
 - **검증**: verify 통과(테스트 153, 신규 4). 앱 실행 — 시험용 견적 4행(같은 날 홍교수 2·김교수 1·주문일 없음 1) + 이미 있는 LM261201A-01 → 견적 필터·전체 선택·확정으로·확인 → 홍교수 B-01·B-02(id 순), 김교수 C-01, 주문일 없는 행은 번호 없이 확정, 상태바 「4건을 확정으로 바꿨습니다 · 수주번호 3건을 붙였습니다 · 1건은 주문일이 없어…」. 시험 뒤 개발 DB 백업으로 되돌림(35,197행)
+
+## [2026-12-01] feature/price-view
+- **목적**: Step 5-A 단가 목록 보기 (R-PR-1·2)
+- **변경 내용**: core `app/core/price`(`SagePriceDto` · `ISagePriceStore` · `SagePriceAccess` · `SagePriceCatalog` 검색·재고 거르기·정렬). infra `SagePriceRepository`. ui `SagePriceLoader`(워커) · `SagePricePanel`(S4 목록) · `SagePriceDetailPanel`(품목 정보, 읽기 전용) · 사이드바 「원장 > 단가」. 공통: `CSageSummaryBar::GetContentWidth`(오른쪽 붙이기)
+- **검증**: verify 통과(테스트 158, 신규 5). 앱 실행 — 단가 DB 17,764개 목록, 「gibco 2520」 → 14개, 행 고르면 품목 정보(1행 · 71,000/64,600 · 재고 미입력), 판매 단가 머리글 두 번 → 내림차순 ▼, 재고 「있음」 → 0건 빈 상태. DB 쓰기 없음

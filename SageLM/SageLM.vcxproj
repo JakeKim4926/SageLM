@@ -219,6 +219,15 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SagePricePanel.h" />
+    <ClInclude Include="app\ui\panels\SagePriceDetailPanel.h" />
+    <ClInclude Include="app\ui\price\SagePriceLoader.h" />
+    <ClInclude Include="app\infra\db\SagePriceRepository.h" />
+    <ClInclude Include="app\core\price\SagePriceCatalog.h" />
+    <ClInclude Include="app\core\price\SagePriceAccess.h" />
+    <ClInclude Include="app\core\price\ISagePriceStore.h" />
+    <ClInclude Include="app\core\price\SagePriceDto.h" />
+    <ClInclude Include="app\core\price\SagePriceDefine.h" />
     <ClInclude Include="app\core\order\SageOrderNumberAssigner.h" />
     <ClInclude Include="app\ui\drawing\SageSuggestList.h" />
     <ClInclude Include="app\core\order\SageOrderPriceSuggest.h" />
@@ -349,6 +358,12 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\panels\SagePricePanel.cpp" />
+    <ClCompile Include="app\ui\panels\SagePriceDetailPanel.cpp" />
+    <ClCompile Include="app\ui\price\SagePriceLoader.cpp" />
+    <ClCompile Include="app\infra\db\SagePriceRepository.cpp" />
+    <ClCompile Include="app\core\price\SagePriceCatalog.cpp" />
+    <ClCompile Include="app\core\price\SagePriceAccess.cpp" />
     <ClCompile Include="app\core\order\SageOrderNumberAssigner.cpp" />
     <ClCompile Include="app\ui\drawing\SageSuggestList.cpp" />
     <ClCompile Include="app\core\order\SageOrderPriceSuggest.cpp" />
