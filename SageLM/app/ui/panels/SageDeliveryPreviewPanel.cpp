@@ -20,8 +20,9 @@ SageDeliveryPreviewPanel::~SageDeliveryPreviewPanel() {
 
 BOOL SageDeliveryPreviewPanel::Create(CWnd* pParent, UINT nId) {
     CRect rectEmpty(0, 0, 0, 0);
-    return CWnd::CreateEx(0, AfxRegisterWndClass(0), NULL, WS_CHILD | WS_CLIPCHILDREN | WS_VSCROLL,
-                          rectEmpty, pParent, nId);
+    if (!CWnd::CreateEx(0, AfxRegisterWndClass(0), NULL, WS_CHILD | WS_CLIPCHILDREN, rectEmpty, pParent, nId))
+        return FALSE;
+    return m_wndScroll.Create(this, SAGE_SCROLLBAR_VERTICAL);
 }
 
 void SageDeliveryPreviewPanel::OnDestroy() {
@@ -64,6 +65,13 @@ void SageDeliveryPreviewPanel::Layout(const CRect& rectPanel) {
     LayoutBlocks();
 }
 
+int SageDeliveryPreviewPanel::GetBlockWidth() const {
+    CRect rectClient;
+    GetClientRect(&rectClient);
+    int nWidth = rectClient.Width() - SAGE_SCROLLBAR_THICKNESS - SAGE_SCROLLBAR_INSET * 2;
+    return (nWidth > 0) ? nWidth : 0;
+}
+
 int SageDeliveryPreviewPanel::CalcContentHeight() const {
     int nHeight = 0;
     for (size_t i = 0; i < m_arrBlockPanels.size(); ++i) {
@@ -82,20 +90,16 @@ void SageDeliveryPreviewPanel::LayoutBlocks() {
     if (m_nScrollPos > nMaxPos)
         m_nScrollPos = (nMaxPos > 0) ? nMaxPos : 0;
 
-    SCROLLINFO info = {};
-    info.cbSize = sizeof(info);
-    info.fMask = SIF_RANGE | SIF_PAGE | SIF_POS;
-    info.nMin = 0;
-    info.nMax = (nContentHeight > 0) ? nContentHeight - 1 : 0;
-    info.nPage = static_cast<UINT>(rectClient.Height() > 0 ? rectClient.Height() : 0);
-    info.nPos = m_nScrollPos;
-    SetScrollInfo(SB_VERT, &info, TRUE);
+    if (::IsWindow(m_wndScroll.GetSafeHwnd())) {
+        m_wndScroll.MoveWindow(rectClient.right - SAGE_SCROLLBAR_THICKNESS, 0, SAGE_SCROLLBAR_THICKNESS, rectClient.Height());
+        m_wndScroll.SetScrollRange(0, (nContentHeight > 0) ? nContentHeight - 1 : 0,
+                                   (rectClient.Height() > 0) ? rectClient.Height() : 0, m_nScrollPos);
+    }
 
-    GetClientRect(&rectClient);
     int nTop = -m_nScrollPos;
     for (SageDeliveryBlockPanel* pBlockPanel : m_arrBlockPanels) {
         int nHeight = pBlockPanel->CalcHeight();
-        pBlockPanel->Layout(CRect(0, nTop, rectClient.Width(), nTop + nHeight));
+        pBlockPanel->Layout(CRect(0, nTop, GetBlockWidth(), nTop + nHeight));
         nTop += nHeight + SAGE_DELIVERY_BLOCK_GAP;
     }
     Invalidate();
@@ -116,7 +120,9 @@ void SageDeliveryPreviewPanel::ScrollTo(int nPosition) {
 }
 
 void SageDeliveryPreviewPanel::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) {
-    UNREFERENCED_PARAMETER(pScrollBar);
+    UNREFERENCED_PARAMETER(nPos);
+    if (pScrollBar == NULL || pScrollBar->GetSafeHwnd() != m_wndScroll.GetSafeHwnd())
+        return;
     CRect rectClient;
     GetClientRect(&rectClient);
     switch (nSBCode) {
@@ -127,14 +133,7 @@ void SageDeliveryPreviewPanel::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pS
     case SB_TOP:           ScrollTo(0); break;
     case SB_BOTTOM:        ScrollTo(CalcContentHeight()); break;
     case SB_THUMBTRACK:
-    case SB_THUMBPOSITION: {
-        SCROLLINFO info = {};
-        info.cbSize = sizeof(info);
-        info.fMask = SIF_TRACKPOS;
-        GetScrollInfo(SB_VERT, &info);
-        ScrollTo((nSBCode == SB_THUMBTRACK) ? info.nTrackPos : static_cast<int>(nPos));
-        break;
-    }
+    case SB_THUMBPOSITION: ScrollTo(m_wndScroll.GetTrackPos()); break;
     default:
         break;
     }

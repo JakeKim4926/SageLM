@@ -2,6 +2,7 @@
 
 #include "pch.h"
 #include "app/core/delivery/SageDeliveryDto.h"
+#include "app/ui/drawing/SageScrollBar.h"
 
 class SageDeliveryBlockPanel;
 
@@ -32,9 +33,11 @@ private:
     void DestroyBlocks();
     void LayoutBlocks();
     int  CalcContentHeight() const;
+    int  GetBlockWidth() const;
     void ScrollTo(int nPosition);
 
 private:
     std::vector<SageDeliveryBlockPanel*> m_arrBlockPanels;
     int m_nScrollPos;
+    CSageScrollBar m_wndScroll;
 };

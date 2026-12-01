@@ -37,8 +37,8 @@ BOOL CSageGridCtrl::Create(CWnd* pParent, UINT nId) {
 	if (!CWnd::CreateEx(0, AfxRegisterWndClass(CS_DBLCLKS, ::LoadCursor(NULL, IDC_ARROW)), NULL,
 			WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_TABSTOP, rectEmpty, pParent, nId))
 		return FALSE;
-	m_wndVScroll.Create(WS_CHILD | WS_VISIBLE | SBS_VERT, rectEmpty, this, 0);
-	m_wndHScroll.Create(WS_CHILD | WS_VISIBLE | SBS_HORZ, rectEmpty, this, 0);
+	m_wndVScroll.Create(this, SAGE_SCROLLBAR_VERTICAL);
+	m_wndHScroll.Create(this, SAGE_SCROLLBAR_HORIZONTAL);
 	return TRUE;
 }
 
@@ -213,7 +213,7 @@ int CSageGridCtrl::CalcHeightForRows(int nRowCount) const {
 	if (m_bOutlineVisible)
 		nHeight += SAGE_BORDER_THICKNESS * 2;
 	if (m_bScrollBarsVisible)
-		nHeight += ::GetSystemMetrics(SM_CYHSCROLL);
+		nHeight += SAGE_SCROLLBAR_THICKNESS;
 	return nHeight;
 }
 
@@ -232,8 +232,8 @@ CRect CSageGridCtrl::GetBodyRect() const {
 	CRect rectBody(rectClient);
 	rectBody.top = GetHeaderBottom();
 	if (m_bScrollBarsVisible) {
-		rectBody.right -= ::GetSystemMetrics(SM_CXVSCROLL);
-		rectBody.bottom -= ::GetSystemMetrics(SM_CYHSCROLL);
+		rectBody.right -= SAGE_SCROLLBAR_THICKNESS;
+		rectBody.bottom -= SAGE_SCROLLBAR_THICKNESS;
 	}
 	if (rectBody.bottom < rectBody.top)
 		rectBody.bottom = rectBody.top;
@@ -273,26 +273,14 @@ void CSageGridCtrl::UpdateScrollBars() {
 	int nFullRows = GetBodyRect().Height() / SAGE_LIST_ROW_HEIGHT;
 	m_nTopRow = SageGridLayout::ClampTopRow(m_nTopRow, m_nRowCount, nFullRows);
 
-	SCROLLINFO info = {};
-	info.cbSize = sizeof(info);
-	info.fMask = SIF_RANGE | SIF_PAGE | SIF_POS | SIF_DISABLENOSCROLL;
-	info.nMin = 0;
-	info.nMax = (m_nRowCount > 0) ? m_nRowCount - 1 : 0;
-	info.nPage = static_cast<UINT>((nFullRows > 0) ? nFullRows : nVisibleRows);
-	info.nPos = m_nTopRow;
-	m_wndVScroll.SetScrollInfo(&info, TRUE);
+	m_wndVScroll.SetScrollRange(0, (m_nRowCount > 0) ? m_nRowCount - 1 : 0,
+		(nFullRows > 0) ? nFullRows : nVisibleRows, m_nTopRow);
 
 	int nScrollViewWidth = GetBodyRect().right - GetScrollViewLeft();
 	m_nScrollOffset = m_layout.ClampScrollOffset(m_nScrollOffset, nScrollViewWidth);
 	int nContentWidth = m_layout.GetScrollContentWidth();
-	SCROLLINFO infoH = {};
-	infoH.cbSize = sizeof(infoH);
-	infoH.fMask = SIF_RANGE | SIF_PAGE | SIF_POS | SIF_DISABLENOSCROLL;
-	infoH.nMin = 0;
-	infoH.nMax = (nContentWidth > 0) ? nContentWidth - 1 : 0;
-	infoH.nPage = static_cast<UINT>((nScrollViewWidth > 0) ? nScrollViewWidth : 0);
-	infoH.nPos = m_nScrollOffset;
-	m_wndHScroll.SetScrollInfo(&infoH, TRUE);
+	m_wndHScroll.SetScrollRange(0, (nContentWidth > 0) ? nContentWidth - 1 : 0,
+		(nScrollViewWidth > 0) ? nScrollViewWidth : 0, m_nScrollOffset);
 }
 
 void CSageGridCtrl::ScrollToTopRow(int nTopRow) {
@@ -393,9 +381,10 @@ void CSageGridCtrl::OnPaint() {
 
 	dc.FillSolidRect(rectClient, SAGE_COLOR_PANEL);
 	CRect rectBody = GetBodyRect();
-	dc.FillSolidRect(rectBody.right, 0, rectClient.right - rectBody.right, GetHeaderBottom(), SAGE_COLOR_LIST_HEADER);
-	dc.FillSolidRect(rectBody.right, rectBody.bottom, rectClient.right - rectBody.right,
-		rectClient.bottom - rectBody.bottom, ::GetSysColor(COLOR_3DFACE));
+	int nSideWidth = rectClient.right - rectBody.right;
+	dc.FillSolidRect(rectBody.right, GetGroupRowHeight(), nSideWidth, SAGE_LIST_HEADER_HEIGHT, SAGE_COLOR_LIST_HEADER);
+	dc.FillSolidRect(rectBody.right, GetHeaderBottom() - SAGE_LIST_GRID_THICKNESS, nSideWidth,
+		SAGE_LIST_GRID_THICKNESS, SAGE_COLOR_LIST_HEADER_BORDER);
 
 	DrawGroupRow(dc);
 	DrawHeaderRow(dc);
@@ -674,21 +663,19 @@ void CSageGridCtrl::DrawFrozenBorder(CDC& dc, const CRect& rectBody) {
 	int nFrozenWidth = GetScrollViewLeft();
 	if (nFrozenWidth <= 0 || m_layout.GetFrozenCount() >= m_layout.GetColumnCount())
 		return;
+	CRect rectClient;
+	GetClientRect(&rectClient);
+	int nBottom = m_bScrollBarsVisible ? rectClient.bottom : rectBody.bottom;
 	dc.FillSolidRect(nFrozenWidth - SAGE_LIST_GRID_THICKNESS, GetGroupRowHeight(),
-		SAGE_LIST_GRID_THICKNESS, rectBody.bottom - GetGroupRowHeight(), SAGE_COLOR_BORDER);
+		SAGE_LIST_GRID_THICKNESS, nBottom - GetGroupRowHeight(), SAGE_COLOR_BORDER);
 }
 
 void CSageGridCtrl::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) {
-	UNREFERENCED_PARAMETER(nPos);
-	if (pScrollBar != &m_wndVScroll) {
+	if (pScrollBar == NULL || pScrollBar->GetSafeHwnd() != m_wndVScroll.GetSafeHwnd()) {
 		CWnd::OnVScroll(nSBCode, nPos, pScrollBar);
 		return;
 	}
 	int nPage = GetBodyRect().Height() / SAGE_LIST_ROW_HEIGHT;
-	SCROLLINFO info = {};
-	info.cbSize = sizeof(info);
-	info.fMask = SIF_TRACKPOS;
-	m_wndVScroll.GetScrollInfo(&info);
 	switch (nSBCode) {
 	case SB_LINEUP:        ScrollToTopRow(m_nTopRow - 1); break;
 	case SB_LINEDOWN:      ScrollToTopRow(m_nTopRow + 1); break;
@@ -697,22 +684,17 @@ void CSageGridCtrl::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) {
 	case SB_TOP:           ScrollToTopRow(0); break;
 	case SB_BOTTOM:        ScrollToTopRow(m_nRowCount); break;
 	case SB_THUMBTRACK:
-	case SB_THUMBPOSITION: ScrollToTopRow(info.nTrackPos); break;
+	case SB_THUMBPOSITION: ScrollToTopRow(m_wndVScroll.GetTrackPos()); break;
 	default: break;
 	}
 }
 
 void CSageGridCtrl::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) {
-	UNREFERENCED_PARAMETER(nPos);
-	if (pScrollBar != &m_wndHScroll) {
+	if (pScrollBar == NULL || pScrollBar->GetSafeHwnd() != m_wndHScroll.GetSafeHwnd()) {
 		CWnd::OnHScroll(nSBCode, nPos, pScrollBar);
 		return;
 	}
 	int nPage = GetBodyRect().right - GetScrollViewLeft();
-	SCROLLINFO info = {};
-	info.cbSize = sizeof(info);
-	info.fMask = SIF_TRACKPOS;
-	m_wndHScroll.GetScrollInfo(&info);
 	switch (nSBCode) {
 	case SB_LINELEFT:      ScrollHorizontally(m_nScrollOffset - SAGE_LIST_ROW_HEIGHT); break;
 	case SB_LINERIGHT:     ScrollHorizontally(m_nScrollOffset + SAGE_LIST_ROW_HEIGHT); break;
@@ -721,7 +703,7 @@ void CSageGridCtrl::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar) {
 	case SB_LEFT:          ScrollHorizontally(0); break;
 	case SB_RIGHT:         ScrollHorizontally(m_layout.GetScrollContentWidth()); break;
 	case SB_THUMBTRACK:
-	case SB_THUMBPOSITION: ScrollHorizontally(info.nTrackPos); break;
+	case SB_THUMBPOSITION: ScrollHorizontally(m_wndHScroll.GetTrackPos()); break;
 	default: break;
 	}
 }

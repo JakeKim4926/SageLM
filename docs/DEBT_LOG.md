@@ -7,6 +7,12 @@
 
 ## 열린 항목
 
+### [2026-12-01] 디자인 공백 — 콤보 드롭다운·엑셀 이관 목록 표는 시스템 스크롤바 · 트랙 누름 반복 간격은 가정값
+- 위치: `CSageComboBox`·`CSageFilterComboBox` 드롭다운 목록 · `CSageListCtrl`(엑셀 이관 결과·실행 기록) · `CSageScrollBar`(`SAGE_SCROLLBAR_REPEAT_DELAY_MS` 400 · `_INTERVAL_MS` 50)
+- 설명: 새 스크롤바는 직접 그리는 표(`CSageGridCtrl`)와 미리보기에만 붙였다. 시스템 컨트롤 안의 스크롤바는 시스템이 그려서 그대로다. 트랙을 누르고 있을 때 반복 시작·간격은 실측 없이 정한 값이다
+- 위험도: 낮음
+- 후속: 해당 화면을 손볼 때 바꾼다. 반복이 너무 빠르거나 느리다는 말이 나오면 시스템 값(`SPI_GETKEYBOARDDELAY`)을 읽도록 바꾼다
+
 ### [2026-12-01] 가정 — 납품서 쪽마다 「일금」은 교수님 블록 전체 합계
 - 위치: `app/infra/office/SageDeliveryExcelWriter.cpp` (`WritePage`)
 - 설명: R-DN-5는 물품대·세액·합계만 마지막 쪽에 두라고 정했다. 머리의 「일금 ○○원정」은 정하지 않아, 블록이 여러 쪽이면 쪽마다 같은 블록 전체 합계를 적었다

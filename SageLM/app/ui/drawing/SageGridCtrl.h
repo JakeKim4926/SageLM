@@ -3,6 +3,7 @@
 #include "pch.h"
 #include "app/common/SageGridLayout.h"
 #include "app/common/SageGridSelection.h"
+#include "app/ui/drawing/SageScrollBar.h"
 
 enum SageGridCellStyle
 {
@@ -143,8 +144,8 @@ private:
     std::vector<SageGridBadgeStyle> m_arrBadgeStyles;
     SageGridLayout m_layout;
     SageGridSelection m_selection;
-    CScrollBar m_wndVScroll;
-    CScrollBar m_wndHScroll;
+    CSageScrollBar m_wndVScroll;
+    CSageScrollBar m_wndHScroll;
     int m_nRowCount;
     int m_nTopRow;
     int m_nScrollOffset;
