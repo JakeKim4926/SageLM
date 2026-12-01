@@ -88,3 +88,8 @@
 - **목적**: 업무 처리 중 앱을 닫으면 워커가 해제된 객체·닫힌 DB를 쓰는 부채(DEBT_LOG, 위험도 높음) 해결
 - **변경 내용**: `CMainFrame`이 처리 중이면 닫기(`OnClose`)를 안내 후 막고 로그오프 질의(`OnQueryEndSession`)에 FALSE를 돌려준다 (모든 업무 공통), `CSageLMView::IsWorkflowRunning`, 안내 문구 상수. 원장 조회 워커는 기존 OnDestroy 대기 유지 (사용자 결정)
 - **검증**: verify 통과 (테스트 88). 원본 이관(37.2초) 중 WM_CLOSE·Alt+F4가 안내 창으로 막히고 WM_QUERYENDSESSION이 0, 완료 후 1을 돌려주고 정상 종료, 이관용 Excel 잔존 없음
+
+## [2026-12-01] docs/spec-answers-1201
+- **목적**: 미결 질문 답변 반영 (사용자 2026-12-01)
+- **변경 내용**: Q-3·Q-4·Q-6·Q-9·Q-10 확정, 거래명세서는 자동 분할 없이 사용자가 나눔(R-TS-5·7·8·9·10), R-CA-2 확정, 새 미결 Q-13·Q-14, 계획의 Step 4·6·7·8 대기 조건 갱신, Step 2 자동 분할 엔진 처리 보류 기록
+- **검증**: verify 통과 (코드 변경 없음 — `-SkipBuild`)
