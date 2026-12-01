@@ -47,11 +47,25 @@ struct SageLedgerOptionsResult
     SageLedgerCustomerOptions options;
 };
 
+struct SageLedgerUpdateResult
+{
+    SageLedgerUpdateResult() {
+        bSuccess = FALSE;
+        nKind = SAGE_LEDGER_UPDATE_RECEIVE;
+    }
+
+    BOOL bSuccess;
+    CString strError;
+    SageLedgerUpdateKind nKind;
+    std::vector<__int64> arrIds;
+};
+
 class SageLedgerLoader
 {
 public:
     BOOL SubmitQuery(HWND hNotifyWnd, int nGeneration, const SageLedgerFilter& filter, const SageLedgerSort& sort);
     BOOL SubmitPage(HWND hNotifyWnd, int nGeneration, int nPage, const std::vector<__int64>& arrIds);
     BOOL SubmitOptions(HWND hNotifyWnd, const CString& strCompany);
+    BOOL SubmitUpdate(HWND hNotifyWnd, SageLedgerUpdateKind nKind, const std::vector<__int64>& arrIds);
     void WaitForIdle();
 };

@@ -27,6 +27,9 @@ private:
 	void ApplyStyle();
 	void MoveButton(CSageButton& button, int nLeft, int nTop, BOOL bFocusRing);
 	BOOL IsConfirm() const;
+	BOOL IsOkCancel() const;
+	int  GetAcceptResult() const;
+	int  GetRejectResult() const;
 	BOOL IsDefaultReject() const;
 	SageMessageIcon GetMessageIcon() const;
 	LPCWSTR GetCaptionTitle() const;

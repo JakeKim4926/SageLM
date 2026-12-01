@@ -86,6 +86,7 @@ public:
     void ClearSelection();
     void SelectAll();
     void SelectOnlyRow(int nRow);
+    void SelectRows(const std::vector<int>& arrRows);
 
     int GetRowCount() const;
     const SageGridSelection& GetSelection() const;

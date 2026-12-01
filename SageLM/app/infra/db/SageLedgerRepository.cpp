@@ -65,6 +65,13 @@ constexpr const char* SAGE_LEDGER_SQL_COMPANIES =
 constexpr const char* SAGE_LEDGER_SQL_PROFESSORS =
     "SELECT DISTINCT professor FROM SageOrderItem WHERE professor IS NOT NULL AND professor <> '' "
     "AND (? = '' OR company = ?) ORDER BY professor";
+constexpr const char* SAGE_LEDGER_SQL_UPDATE_STATUS = "UPDATE SageOrderItem SET status = ? WHERE id IN (";
+constexpr const char* SAGE_LEDGER_SQL_UPDATE_RECEIVED = "UPDATE SageOrderItem SET received = ? WHERE id IN (";
+constexpr const char* SAGE_LEDGER_SQL_PARAM_FIRST = "?";
+constexpr const char* SAGE_LEDGER_SQL_PARAM_NEXT = ",?";
+constexpr const char* SAGE_LEDGER_SQL_CLOSE = ")";
+constexpr size_t SAGE_LEDGER_UPDATE_CHUNK_SIZE = 500;
+constexpr int SAGE_LEDGER_UPDATE_VALUE_PARAM = 1;
 constexpr WCHAR SAGE_LEDGER_LIKE_ESCAPE = L'\\';
 constexpr LPCWSTR SAGE_LEDGER_LIKE_SPECIALS = L"\\%_";
 
@@ -342,4 +349,55 @@ BOOL SageLedgerRepository::LoadCustomerOptions(const CString& strCompany, SageLe
     if (!QueryTexts(SAGE_LEDGER_SQL_COMPANIES, strCompany, options.arrCompanies, strError))
         return FALSE;
     return QueryTexts(SAGE_LEDGER_SQL_PROFESSORS, strCompany, options.arrProfessors, strError);
+}
+
+BOOL SageLedgerRepository::UpdateStatus(const std::vector<__int64>& arrIds, int nStatus, CString& strError) {
+    return UpdateColumn(SAGE_LEDGER_SQL_UPDATE_STATUS, arrIds, nStatus, strError);
+}
+
+BOOL SageLedgerRepository::UpdateReceived(const std::vector<__int64>& arrIds, int nReceived, CString& strError) {
+    return UpdateColumn(SAGE_LEDGER_SQL_UPDATE_RECEIVED, arrIds, nReceived, strError);
+}
+
+BOOL SageLedgerRepository::UpdateColumn(const char* pszUpdateSql, const std::vector<__int64>& arrIds, int nValue,
+                                        CString& strError) {
+    if (m_pSqlContext == NULL || !m_pSqlContext->IsOpened() || !m_pSqlContext->BeginTransaction(strError))
+        return FALSE;
+    BOOL bWritten = TRUE;
+    for (size_t nFirst = 0; nFirst < arrIds.size() && bWritten; nFirst += SAGE_LEDGER_UPDATE_CHUNK_SIZE) {
+        size_t nRemaining = arrIds.size() - nFirst;
+        size_t nCount = (nRemaining < SAGE_LEDGER_UPDATE_CHUNK_SIZE) ? nRemaining : SAGE_LEDGER_UPDATE_CHUNK_SIZE;
+        bWritten = UpdateChunk(pszUpdateSql, arrIds, nFirst, nCount, nValue, strError);
+    }
+    CString strRollbackError;
+    if (!bWritten || !m_pSqlContext->Commit(strError)) {
+        m_pSqlContext->Rollback(strRollbackError);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+BOOL SageLedgerRepository::UpdateChunk(const char* pszUpdateSql, const std::vector<__int64>& arrIds, size_t nFirst,
+                                       size_t nCount, int nValue, CString& strError) {
+    CStringA strSqlA = pszUpdateSql;
+    for (size_t i = 0; i < nCount; ++i)
+        strSqlA += (i == 0) ? SAGE_LEDGER_SQL_PARAM_FIRST : SAGE_LEDGER_SQL_PARAM_NEXT;
+    strSqlA += SAGE_LEDGER_SQL_CLOSE;
+
+    sqlite3_stmt* pStatement = NULL;
+    if (!Prepare(strSqlA, pStatement, strError))
+        return FALSE;
+    BOOL bBound = RepositoryHelper::BindInt(pStatement, SAGE_LEDGER_UPDATE_VALUE_PARAM, nValue, strError);
+    for (size_t i = 0; i < nCount && bBound; ++i)
+        bBound = RepositoryHelper::BindInt64(pStatement, SAGE_LEDGER_UPDATE_VALUE_PARAM + 1 + static_cast<int>(i),
+                                             arrIds[nFirst + i], strError);
+    int nResult = bBound ? sqlite3_step(pStatement) : SQLITE_ERROR;
+    sqlite3_finalize(pStatement);
+    if (!bBound)
+        return FALSE;
+    if (nResult != SQLITE_DONE) {
+        strError = RepositoryHelper::GetLastError(m_pSqlContext->GetDb());
+        return FALSE;
+    }
+    return TRUE;
 }

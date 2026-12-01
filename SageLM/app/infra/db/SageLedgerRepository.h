@@ -21,6 +21,8 @@ public:
                              CString& strError);
     virtual BOOL LoadCustomerOptions(const CString& strCompany, SageLedgerCustomerOptions& options,
                                      CString& strError);
+    virtual BOOL UpdateStatus(const std::vector<__int64>& arrIds, int nStatus, CString& strError);
+    virtual BOOL UpdateReceived(const std::vector<__int64>& arrIds, int nReceived, CString& strError);
 
 private:
     BOOL Prepare(const CStringA& strSqlA, sqlite3_stmt*& pStatement, CString& strError);
@@ -30,6 +32,9 @@ private:
     BOOL QueryTexts(const CStringA& strSqlA, const CString& strParam, std::vector<CString>& arrTexts,
                     CString& strError);
     void ReadRecord(sqlite3_stmt* pStatement, SageLedgerRecord& record);
+    BOOL UpdateColumn(const char* pszUpdateSql, const std::vector<__int64>& arrIds, int nValue, CString& strError);
+    BOOL UpdateChunk(const char* pszUpdateSql, const std::vector<__int64>& arrIds, size_t nFirst, size_t nCount,
+                     int nValue, CString& strError);
 
 private:
     SqlContext* m_pSqlContext;

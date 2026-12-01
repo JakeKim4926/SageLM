@@ -9,13 +9,13 @@ BEGIN_MESSAGE_MAP(CSageSelectionBar, CStatic)
 	ON_WM_CTLCOLOR()
 	ON_BN_CLICKED(ID_SAGE_SELECTION_CHECK, &CSageSelectionBar::OnSelectAllClicked)
 	ON_BN_CLICKED(ID_SAGE_SELECTION_CLEAR, &CSageSelectionBar::OnClearClicked)
-	ON_BN_CLICKED(ID_SAGE_SELECTION_ACTION, &CSageSelectionBar::OnActionClicked)
+	ON_CONTROL_RANGE(BN_CLICKED, ID_SAGE_SELECTION_ACTION_FIRST, ID_SAGE_SELECTION_ACTION_LAST, &CSageSelectionBar::OnActionClicked)
+	ON_WM_DESTROY()
 END_MESSAGE_MAP()
 
 CSageSelectionBar::CSageSelectionBar()
 	: m_nSelectAllCommandId(0)
 	, m_nClearCommandId(0)
-	, m_nActionCommandId(0)
 	, m_bControlsEnabled(TRUE)
 	, m_nTotalCount(0)
 	, m_nSelectedCount(0) {
@@ -42,23 +42,49 @@ void CSageSelectionBar::SetCommands(UINT nSelectAllCommandId, UINT nClearCommand
 	m_nClearCommandId = nClearCommandId;
 }
 
-void CSageSelectionBar::SetAction(const CString& strLabel, UINT nCommandId) {
-	m_strActionLabel = strLabel;
-	m_nActionCommandId = nCommandId;
-	if (!::IsWindow(GetSafeHwnd()) || ::IsWindow(m_wndActionBtn.GetSafeHwnd()))
+CSageSelectionBar::~CSageSelectionBar() {
+	DestroyActionButtons();
+}
+
+void CSageSelectionBar::OnDestroy() {
+	DestroyActionButtons();
+	CStatic::OnDestroy();
+}
+
+void CSageSelectionBar::DestroyActionButtons() {
+	for (CSageButton* pButton : m_arrActionButtons) {
+		if (::IsWindow(pButton->GetSafeHwnd()))
+			pButton->DestroyWindow();
+		delete pButton;
+	}
+	m_arrActionButtons.clear();
+}
+
+void CSageSelectionBar::AddAction(const CString& strLabel, UINT nCommandId, SageButtonVariant nVariant) {
+	UINT nButtonId = ID_SAGE_SELECTION_ACTION_FIRST + static_cast<UINT>(m_arrActionButtons.size());
+	if (!::IsWindow(GetSafeHwnd()) || nButtonId > ID_SAGE_SELECTION_ACTION_LAST)
 		return;
+	CSageButton* pButton = new CSageButton();
 	CRect rectEmpty(0, 0, 0, 0);
-	m_wndActionBtn.Create(m_strActionLabel, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
-		rectEmpty, this, ID_SAGE_SELECTION_ACTION);
-	m_wndActionBtn.SetVariant(SAGE_BUTTON_SECONDARY);
-	m_wndActionBtn.SetFont(SageUiResources::GetFont(SAGE_FONT_CONTENT));
+	if (!pButton->Create(strLabel, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, rectEmpty, this, nButtonId)) {
+		delete pButton;
+		return;
+	}
+	pButton->SetVariant(nVariant);
+	pButton->SetFont(SageUiResources::GetFont(SAGE_FONT_CONTENT));
+	SageSelectionAction action;
+	action.strLabel = strLabel;
+	action.nCommandId = nCommandId;
+	action.nVariant = nVariant;
+	m_arrActions.push_back(action);
+	m_arrActionButtons.push_back(pButton);
 	UpdateActionState();
 	LayoutChildren();
 }
 
 void CSageSelectionBar::UpdateActionState() {
-	if (::IsWindow(m_wndActionBtn.GetSafeHwnd()))
-		m_wndActionBtn.EnableWindow((m_bControlsEnabled && m_nSelectedCount > 0) ? TRUE : FALSE);
+	for (CSageButton* pButton : m_arrActionButtons)
+		pButton->EnableWindow((m_bControlsEnabled && m_nSelectedCount > 0) ? TRUE : FALSE);
 }
 
 void CSageSelectionBar::SetCounts(int nTotalCount, int nSelectedCount) {
@@ -97,10 +123,11 @@ void CSageSelectionBar::OnClearClicked() {
 	GetParent()->SendMessage(WM_COMMAND, MAKEWPARAM(m_nClearCommandId, BN_CLICKED), 0);
 }
 
-void CSageSelectionBar::OnActionClicked() {
-	if (m_nActionCommandId == 0)
+void CSageSelectionBar::OnActionClicked(UINT nId) {
+	size_t nIndex = static_cast<size_t>(nId - ID_SAGE_SELECTION_ACTION_FIRST);
+	if (nIndex >= m_arrActions.size())
 		return;
-	GetParent()->SendMessage(WM_COMMAND, MAKEWPARAM(m_nActionCommandId, BN_CLICKED), 0);
+	GetParent()->SendMessage(WM_COMMAND, MAKEWPARAM(m_arrActions[nIndex].nCommandId, BN_CLICKED), 0);
 }
 
 HBRUSH CSageSelectionBar::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor) {
@@ -145,20 +172,23 @@ int CSageSelectionBar::GetClearWidth(CDC* pDC) const {
 		+ SAGE_SELECTION_CLEAR_PAD * 2;
 }
 
-int CSageSelectionBar::GetActionWidth(CDC* pDC) const {
-	if (!::IsWindow(m_wndActionBtn.GetSafeHwnd()))
-		return 0;
-	return MeasureTextWidth(pDC, m_strActionLabel, SAGE_FONT_CONTENT) + SAGE_SELECTION_ACTION_PAD * 2;
+int CSageSelectionBar::GetActionWidth(CDC* pDC, size_t nIndex) const {
+	return MeasureTextWidth(pDC, m_arrActions[nIndex].strLabel, SAGE_FONT_CONTENT) + SAGE_SELECTION_ACTION_PAD * 2;
+}
+
+int CSageSelectionBar::GetActionsWidth(CDC* pDC) const {
+	int nWidth = 0;
+	for (size_t i = 0; i < m_arrActions.size(); ++i)
+		nWidth += GetActionWidth(pDC, i) + SAGE_SELECTION_ACTION_GAP;
+	return nWidth;
 }
 
 int CSageSelectionBar::GetContentWidth() const {
 	if (!::IsWindow(GetSafeHwnd()))
 		return 0;
 	CClientDC dc(const_cast<CSageSelectionBar*>(this));
-	int nActionWidth = GetActionWidth(&dc);
-	int nActionSpan = (nActionWidth > 0) ? nActionWidth + SAGE_SELECTION_ACTION_GAP : 0;
 	return GetCheckWidth(&dc) + SAGE_SELECTION_BAR_GAP + GetCountWidth(&dc)
-		+ SAGE_SELECTION_BAR_GAP + nActionSpan + GetClearWidth(&dc);
+		+ SAGE_SELECTION_BAR_GAP + GetActionsWidth(&dc) + GetClearWidth(&dc);
 }
 
 void CSageSelectionBar::LayoutChildren() {
@@ -175,13 +205,12 @@ void CSageSelectionBar::LayoutChildren() {
 	m_wndSelectAll.MoveWindow(0, 0, nCheckWidth, rectClient.Height());
 
 	int nActionLeft = nCheckWidth + SAGE_SELECTION_BAR_GAP + GetCountWidth(&dc) + SAGE_SELECTION_BAR_GAP;
-	int nClearLeft = nActionLeft;
-	int nActionWidth = GetActionWidth(&dc);
-	if (nActionWidth > 0) {
-		m_wndActionBtn.MoveWindow(nActionLeft, 0, nActionWidth, rectClient.Height());
-		nClearLeft = nActionLeft + nActionWidth + SAGE_SELECTION_ACTION_GAP;
+	for (size_t i = 0; i < m_arrActionButtons.size(); ++i) {
+		int nActionWidth = GetActionWidth(&dc, i);
+		m_arrActionButtons[i]->MoveWindow(nActionLeft, 0, nActionWidth, rectClient.Height());
+		nActionLeft += nActionWidth + SAGE_SELECTION_ACTION_GAP;
 	}
-	m_wndClearBtn.MoveWindow(nClearLeft, 0, GetClearWidth(&dc), rectClient.Height());
+	m_wndClearBtn.MoveWindow(nActionLeft, 0, GetClearWidth(&dc), rectClient.Height());
 }
 
 int CSageSelectionBar::DrawTextSegment(

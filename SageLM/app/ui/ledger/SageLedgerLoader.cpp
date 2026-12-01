@@ -2,6 +2,7 @@
 #include "app/ui/ledger/SageLedgerLoader.h"
 #include "app/core/ledger/SageLedgerAccess.h"
 #include "app/core/ledger/SageLedgerFormatter.h"
+#include "app/core/ledger/SageLedgerStatusUpdate.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
@@ -30,6 +31,31 @@ struct SageLedgerOptionsTask
     HWND hNotifyWnd;
     CString strCompany;
 };
+
+struct SageLedgerUpdateTask
+{
+    HWND hNotifyWnd;
+    SageLedgerUpdateKind nKind;
+    std::vector<__int64> arrIds;
+};
+
+UINT RunLedgerUpdateWorker(LPVOID pParam) {
+    SageLedgerUpdateTask* pTask = static_cast<SageLedgerUpdateTask*>(pParam);
+    SageLedgerUpdateResult* pResult = new SageLedgerUpdateResult();
+    pResult->nKind = pTask->nKind;
+    pResult->arrIds = pTask->arrIds;
+    ISageLedgerStore* pStore = SageLedgerAccess::FindStore();
+    if (pStore == NULL)
+        pResult->strError = SAGE_UI_LEDGER_STORE_MISSING;
+    else
+        pResult->bSuccess = SageLedgerStatusUpdate::Apply(*pStore, pTask->nKind, pTask->arrIds, pResult->strError);
+    HWND hNotifyWnd = pTask->hNotifyWnd;
+    delete pTask;
+    if (!::IsWindow(hNotifyWnd) || !::PostMessage(hNotifyWnd, WM_SAGE_LEDGER_UPDATE_DONE, 0, reinterpret_cast<LPARAM>(pResult)))
+        delete pResult;
+    ::InterlockedDecrement(&g_nRunningWorkers);
+    return 0;
+}
 
 
 
@@ -178,6 +204,17 @@ BOOL SageLedgerLoader::SubmitOptions(HWND hNotifyWnd, const CString& strCompany)
     pTask->hNotifyWnd = hNotifyWnd;
     pTask->strCompany = strCompany;
     if (StartWorker(RunLedgerOptionsWorker, pTask))
+        return TRUE;
+    delete pTask;
+    return FALSE;
+}
+
+BOOL SageLedgerLoader::SubmitUpdate(HWND hNotifyWnd, SageLedgerUpdateKind nKind, const std::vector<__int64>& arrIds) {
+    SageLedgerUpdateTask* pTask = new SageLedgerUpdateTask();
+    pTask->hNotifyWnd = hNotifyWnd;
+    pTask->nKind = nKind;
+    pTask->arrIds = arrIds;
+    if (StartWorker(RunLedgerUpdateWorker, pTask))
         return TRUE;
     delete pTask;
     return FALSE;

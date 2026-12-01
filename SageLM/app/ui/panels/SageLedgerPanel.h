@@ -58,6 +58,11 @@ protected:
     afx_msg void OnSelectAll();
     afx_msg void OnClearSelection();
     afx_msg void OnDeliveryAction();
+    afx_msg void OnReceiveAction();
+    afx_msg void OnUnreceiveAction();
+    afx_msg void OnConfirmAction();
+    afx_msg void OnQuoteAction();
+    afx_msg LRESULT OnUpdateDone(WPARAM wParam, LPARAM lParam);
     afx_msg void OnStateAction();
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     DECLARE_MESSAGE_MAP()
@@ -78,6 +83,10 @@ private:
     BOOL ReadFilterFromControls(SageLedgerFilter& filter);
     BOOL IsValidDateText(const CString& strText) const;
     void StartQuery();
+    void StartUpdate(SageLedgerUpdateKind nKind);
+    void CollectSelectedIds(std::vector<__int64>& arrIds) const;
+    void RestoreSelection();
+    CString BuildUpdateDoneText(SageLedgerUpdateKind nKind, int nCount) const;
     void RequestVisiblePages(int nFirstRow, int nLastRow);
     void RequestPage(int nPage);
     void EvictPages(int nKeepPage);
@@ -108,6 +117,9 @@ private:
     std::map<int, std::vector<SageLedgerRecord>> m_mapPages;
     std::set<int> m_setPendingPages;
     std::deque<int> m_arrPageOrder;
+    std::set<__int64> m_setRestoreIds;
+    CString m_strPendingStatus;
+    BOOL m_bUpdating;
 
     CSageLabel m_wndPeriodLabel;
     CEdit m_wndDateFrom;

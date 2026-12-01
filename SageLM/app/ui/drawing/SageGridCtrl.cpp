@@ -160,6 +160,15 @@ void CSageGridCtrl::SetScrollBarsVisible(BOOL bVisible) {
 	}
 }
 
+void CSageGridCtrl::SelectRows(const std::vector<int>& arrRows) {
+	m_selection.Clear();
+	for (int nRow : arrRows) {
+		if (nRow >= 0 && nRow < m_nRowCount && !m_selection.IsSelected(nRow))
+			m_selection.Toggle(nRow);
+	}
+	Invalidate(FALSE);
+}
+
 void CSageGridCtrl::SelectOnlyRow(int nRow) {
 	if (nRow < 0 || nRow >= m_nRowCount)
 		return;

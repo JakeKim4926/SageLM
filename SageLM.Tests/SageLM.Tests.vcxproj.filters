@@ -24,6 +24,18 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\SageLedgerStatusUpdateTests.cpp">
+      <Filter>테스트\core</Filter>
+    </ClCompile>
+    <ClCompile Include="common\SageGridIdSelectionTests.cpp">
+      <Filter>테스트\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerStatusUpdate.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\common\SageGridIdSelection.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\delivery\SageDeliveryServiceTests.cpp">
       <Filter>테스트\core\delivery</Filter>
     </ClCompile>

@@ -1,4 +1,7 @@
 #include "pch.h"
+#include "app/common/SageGridIdSelection.h"
+#include "app/core/ledger/SageLedgerStatusUpdate.h"
+#include "app/ui/dialogs/SageMessageBoxDlg.h"
 #include "app/ui/panels/SageLedgerPanel.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/ledger/SageLedgerColumns.h"
@@ -57,6 +60,11 @@ BEGIN_MESSAGE_MAP(SageLedgerPanel, CWnd)
 	ON_COMMAND(ID_SAGE_LEDGER_SELECT_ALL_CMD, &SageLedgerPanel::OnSelectAll)
 	ON_COMMAND(ID_SAGE_LEDGER_CLEAR_CMD, &SageLedgerPanel::OnClearSelection)
 	ON_COMMAND(ID_SAGE_LEDGER_DELIVERY_CMD, &SageLedgerPanel::OnDeliveryAction)
+	ON_COMMAND(ID_SAGE_LEDGER_RECEIVE_CMD, &SageLedgerPanel::OnReceiveAction)
+	ON_COMMAND(ID_SAGE_LEDGER_UNRECEIVE_CMD, &SageLedgerPanel::OnUnreceiveAction)
+	ON_COMMAND(ID_SAGE_LEDGER_CONFIRM_CMD, &SageLedgerPanel::OnConfirmAction)
+	ON_COMMAND(ID_SAGE_LEDGER_QUOTE_CMD, &SageLedgerPanel::OnQuoteAction)
+	ON_MESSAGE(WM_SAGE_LEDGER_UPDATE_DONE, &SageLedgerPanel::OnUpdateDone)
 	ON_COMMAND(ID_SAGE_LEDGER_STATE_ACTION, &SageLedgerPanel::OnStateAction)
 END_MESSAGE_MAP()
 
@@ -65,7 +73,8 @@ SageLedgerPanel::SageLedgerPanel()
 	, m_bActivated(FALSE)
 	, m_bFirstPagePending(FALSE)
 	, m_nQueryStartTick(0)
-	, m_nViewState(SAGE_LEDGER_VIEW_LOADING) {
+	, m_nViewState(SAGE_LEDGER_VIEW_LOADING)
+	, m_bUpdating(FALSE) {
 }
 
 BOOL SageLedgerPanel::Create(CWnd* pParent, UINT nId) {
@@ -131,7 +140,11 @@ void SageLedgerPanel::CreateResultControls() {
 	m_wndSummary.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_SUMMARY);
 	m_wndSelection.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_SELECTION);
 	m_wndSelection.SetCommands(ID_SAGE_LEDGER_SELECT_ALL_CMD, ID_SAGE_LEDGER_CLEAR_CMD);
-	m_wndSelection.SetAction(SAGE_UI_DELIVERY_ACTION, ID_SAGE_LEDGER_DELIVERY_CMD);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_RECEIVE, ID_SAGE_LEDGER_RECEIVE_CMD, SAGE_BUTTON_PRIMARY);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_UNRECEIVE, ID_SAGE_LEDGER_UNRECEIVE_CMD, SAGE_BUTTON_SECONDARY);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_CONFIRM, ID_SAGE_LEDGER_CONFIRM_CMD, SAGE_BUTTON_SECONDARY);
+	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_QUOTE, ID_SAGE_LEDGER_QUOTE_CMD, SAGE_BUTTON_SECONDARY);
+	m_wndSelection.AddAction(SAGE_UI_DELIVERY_ACTION, ID_SAGE_LEDGER_DELIVERY_CMD, SAGE_BUTTON_SECONDARY);
 	m_wndGrid.Create(this, ID_SAGE_LEDGER_GRID);
 	m_wndDetail.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_DETAIL);
 	m_wndDetail.SetPlaceholder(SAGE_UI_LEDGER_DETAIL_PLACEHOLDER);
@@ -447,6 +460,7 @@ LRESULT SageLedgerPanel::OnQueryDone(WPARAM wParam, LPARAM lParam) {
 
 	UpdatePills();
 	m_wndGrid.SetRowCount(static_cast<int>(m_arrIds.size()));
+	RestoreSelection();
 	SetViewState(m_arrIds.empty() ? SAGE_LEDGER_VIEW_EMPTY : SAGE_LEDGER_VIEW_READY, CString());
 	if (m_arrIds.empty())
 		m_bFirstPagePending = FALSE;
@@ -455,7 +469,21 @@ LRESULT SageLedgerPanel::OnQueryDone(WPARAM wParam, LPARAM lParam) {
 		RequestVisiblePages(visible.nFirst, visible.nLast);
 	if (m_mapPages.find(0) != m_mapPages.end())
 		ReportFirstPaint();
+	if (!m_strPendingStatus.IsEmpty()) {
+		NotifyStatus(m_strPendingStatus);
+		m_strPendingStatus.Empty();
+	}
 	return 0;
+}
+
+void SageLedgerPanel::RestoreSelection() {
+	if (m_setRestoreIds.empty())
+		return;
+	std::vector<int> arrRows;
+	SageGridIdSelection::FindRows(m_arrIds, m_setRestoreIds, arrRows);
+	m_setRestoreIds.clear();
+	m_wndGrid.SelectRows(arrRows);
+	UpdateSelectionBar();
 }
 
 void SageLedgerPanel::RequestVisiblePages(int nFirstRow, int nLastRow) {
@@ -675,14 +703,87 @@ void SageLedgerPanel::OnClearSelection() {
 	m_wndGrid.ClearSelection();
 }
 
-void SageLedgerPanel::OnDeliveryAction() {
+void SageLedgerPanel::CollectSelectedIds(std::vector<__int64>& arrIds) const {
 	std::vector<int> arrRows;
 	m_wndGrid.GetSelection().GetSelectedRows(arrRows);
+	SageGridIdSelection::CollectIds(m_arrIds, arrRows, arrIds);
+}
+
+void SageLedgerPanel::OnReceiveAction() {
+	StartUpdate(SAGE_LEDGER_UPDATE_RECEIVE);
+}
+
+void SageLedgerPanel::OnUnreceiveAction() {
+	StartUpdate(SAGE_LEDGER_UPDATE_UNRECEIVE);
+}
+
+void SageLedgerPanel::OnConfirmAction() {
+	StartUpdate(SAGE_LEDGER_UPDATE_CONFIRM);
+}
+
+void SageLedgerPanel::OnQuoteAction() {
+	StartUpdate(SAGE_LEDGER_UPDATE_QUOTE);
+}
+
+void SageLedgerPanel::StartUpdate(SageLedgerUpdateKind nKind) {
+	if (m_bUpdating)
+		return;
 	std::vector<__int64> arrIds;
-	for (int nRow : arrRows) {
-		if (nRow >= 0 && nRow < static_cast<int>(m_arrIds.size()))
-			arrIds.push_back(m_arrIds[nRow]);
+	CollectSelectedIds(arrIds);
+	if (arrIds.empty())
+		return;
+	if (SageLedgerStatusUpdate::NeedsConfirmation(nKind)) {
+		CString strQuestion;
+		strQuestion.Format(SAGE_UI_LEDGER_CONFIRM_QUESTION_FORMAT, static_cast<int>(arrIds.size()));
+		if (ShowSageMessageBox(strQuestion, MB_OKCANCEL) != IDOK)
+			return;
 	}
+	m_bUpdating = TRUE;
+	m_wndSelection.EnableControls(FALSE);
+	if (m_loader.SubmitUpdate(GetSafeHwnd(), nKind, arrIds))
+		return;
+	m_bUpdating = FALSE;
+	m_wndSelection.EnableControls(TRUE);
+	ShowSageMessageBox(SAGE_UI_WORKFLOW_START_FAILED, MB_ICONERROR);
+}
+
+LRESULT SageLedgerPanel::OnUpdateDone(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(wParam);
+	SageLedgerUpdateResult* pResult = reinterpret_cast<SageLedgerUpdateResult*>(lParam);
+	if (pResult == NULL)
+		return 0;
+	m_bUpdating = FALSE;
+	m_wndSelection.EnableControls(TRUE);
+	if (!pResult->bSuccess) {
+		CString strError = pResult->strError;
+		delete pResult;
+		ShowSageMessageBox(strError, MB_ICONERROR);
+		return 0;
+	}
+	m_setRestoreIds.clear();
+	m_setRestoreIds.insert(pResult->arrIds.begin(), pResult->arrIds.end());
+	m_strPendingStatus = BuildUpdateDoneText(pResult->nKind, static_cast<int>(pResult->arrIds.size()));
+	delete pResult;
+	StartQuery();
+	return 0;
+}
+
+CString SageLedgerPanel::BuildUpdateDoneText(SageLedgerUpdateKind nKind, int nCount) const {
+	LPCWSTR pszFormat = SAGE_UI_LEDGER_DONE_RECEIVE_FORMAT;
+	if (nKind == SAGE_LEDGER_UPDATE_UNRECEIVE)
+		pszFormat = SAGE_UI_LEDGER_DONE_UNRECEIVE_FORMAT;
+	else if (nKind == SAGE_LEDGER_UPDATE_CONFIRM)
+		pszFormat = SAGE_UI_LEDGER_DONE_CONFIRM_FORMAT;
+	else if (nKind == SAGE_LEDGER_UPDATE_QUOTE)
+		pszFormat = SAGE_UI_LEDGER_DONE_QUOTE_FORMAT;
+	CString strText;
+	strText.Format(pszFormat, nCount);
+	return strText;
+}
+
+void SageLedgerPanel::OnDeliveryAction() {
+	std::vector<__int64> arrIds;
+	CollectSelectedIds(arrIds);
 	CWnd* pParent = GetParent();
 	if (arrIds.empty() || pParent == NULL || !::IsWindow(pParent->GetSafeHwnd()))
 		return;

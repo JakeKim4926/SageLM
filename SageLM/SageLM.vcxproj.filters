@@ -153,6 +153,12 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\core\ledger\SageLedgerStatusUpdate.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\common\SageGridIdSelection.cpp">
+      <Filter>소스 파일\app\common</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\dialogs\SageDeliveryPriceDlg.cpp">
       <Filter>소스 파일\app\ui\dialogs</Filter>
     </ClCompile>
@@ -428,6 +434,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\core\ledger\SageLedgerStatusUpdate.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\common\SageGridIdSelection.h">
+      <Filter>헤더 파일\app\common</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\dialogs\SageDeliveryPriceDlg.h">
       <Filter>헤더 파일\app\ui\dialogs</Filter>
     </ClInclude>

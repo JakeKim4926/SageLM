@@ -23,7 +23,20 @@ INT_PTR SageMessageBoxDlg::DoModal() {
 }
 
 BOOL SageMessageBoxDlg::IsConfirm() const {
-	return ((m_nType & MB_TYPEMASK) == MB_YESNO) ? TRUE : FALSE;
+	UINT nButtons = m_nType & MB_TYPEMASK;
+	return (nButtons == MB_YESNO || nButtons == MB_OKCANCEL) ? TRUE : FALSE;
+}
+
+BOOL SageMessageBoxDlg::IsOkCancel() const {
+	return ((m_nType & MB_TYPEMASK) == MB_OKCANCEL) ? TRUE : FALSE;
+}
+
+int SageMessageBoxDlg::GetAcceptResult() const {
+	return IsOkCancel() ? IDOK : IDYES;
+}
+
+int SageMessageBoxDlg::GetRejectResult() const {
+	return IsOkCancel() ? IDCANCEL : IDNO;
 }
 
 BOOL SageMessageBoxDlg::IsDefaultReject() const {
@@ -80,9 +93,9 @@ void SageMessageBoxDlg::CreateControls() {
 	m_wndBody.Create(NULL, WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, rectEmpty, this);
 
 	if (IsConfirm()) {
-		m_wndAcceptBtn.Create(SAGE_UI_MSGBOX_YES,
+		m_wndAcceptBtn.Create(IsOkCancel() ? SAGE_UI_MSGBOX_OK : SAGE_UI_MSGBOX_YES,
 			WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, rectEmpty, this, IDYES);
-		m_wndRejectBtn.Create(SAGE_UI_MSGBOX_NO,
+		m_wndRejectBtn.Create(IsOkCancel() ? SAGE_UI_MSGBOX_CANCEL : SAGE_UI_MSGBOX_NO,
 			WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, rectEmpty, this, IDNO);
 		return;
 	}
@@ -95,7 +108,7 @@ void SageMessageBoxDlg::ApplyStyle() {
 	m_wndBody.SetMessage(m_strMessage, GetMessageIcon());
 
 	m_wndAcceptBtn.SetFont(SageUiResources::GetFont(SAGE_FONT_CONTROL));
-	m_wndAcceptBtn.SetVariant(IsConfirm() ? SAGE_BUTTON_DANGER : SAGE_BUTTON_PRIMARY);
+	m_wndAcceptBtn.SetVariant((IsConfirm() && !IsOkCancel()) ? SAGE_BUTTON_DANGER : SAGE_BUTTON_PRIMARY);
 
 	if (!IsConfirm())
 		return;
@@ -155,16 +168,16 @@ int SageMessageBoxDlg::LayoutControls() {
 }
 
 void SageMessageBoxDlg::OnYesClicked() {
-	EndDialog(IDYES);
+	EndDialog(GetAcceptResult());
 }
 
 void SageMessageBoxDlg::OnNoClicked() {
-	EndDialog(IDNO);
+	EndDialog(GetRejectResult());
 }
 
 void SageMessageBoxDlg::OnOK() {
 	if (IsConfirm()) {
-		EndDialog(IsDefaultReject() ? IDNO : IDYES);
+		EndDialog(IsDefaultReject() ? GetRejectResult() : GetAcceptResult());
 		return;
 	}
 
@@ -173,7 +186,7 @@ void SageMessageBoxDlg::OnOK() {
 
 void SageMessageBoxDlg::OnCancel() {
 	if (IsConfirm()) {
-		EndDialog(IDNO);
+		EndDialog(GetRejectResult());
 		return;
 	}
 

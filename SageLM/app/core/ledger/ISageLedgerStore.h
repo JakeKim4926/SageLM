@@ -14,4 +14,6 @@ public:
                              CString& strError) = 0;
     virtual BOOL LoadCustomerOptions(const CString& strCompany, SageLedgerCustomerOptions& options,
                                      CString& strError) = 0;
+    virtual BOOL UpdateStatus(const std::vector<__int64>& arrIds, int nStatus, CString& strError) = 0;
+    virtual BOOL UpdateReceived(const std::vector<__int64>& arrIds, int nReceived, CString& strError) = 0;
 };

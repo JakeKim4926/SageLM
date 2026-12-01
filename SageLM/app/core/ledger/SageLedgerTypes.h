@@ -68,6 +68,14 @@ enum SageLedgerReceivedFilter
     SAGE_LEDGER_RECEIVED_YES
 };
 
+enum SageLedgerUpdateKind
+{
+    SAGE_LEDGER_UPDATE_RECEIVE,
+    SAGE_LEDGER_UPDATE_UNRECEIVE,
+    SAGE_LEDGER_UPDATE_CONFIRM,
+    SAGE_LEDGER_UPDATE_QUOTE
+};
+
 enum SageLedgerFieldKind
 {
     SAGE_LEDGER_FIELD_NONE,
