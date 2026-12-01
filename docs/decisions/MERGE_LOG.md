@@ -148,3 +148,8 @@
 - **목적**: Step 4-C1 주문 입력 화면과 저장 (R-OR-1·3·4·5·6·7, Q-4)
 - **변경 내용**: core `SageOrderNumber`(날짜 코드·일련문자 A~Z → a~z → 1, 2, …·품목 번호) · `SageOrderEntry`(줄 번호 다시 매기기·검사·레코드·합계) · `ISageOrderStore`/`SageOrderAccess`. infra `SageOrderRepository`(그날 번호·원장 중복·한 트랜잭션 저장, 레코드 쓰기는 원장 저장소 재사용). ui `SageOrderLoader`(워커) · `SageOrderPanel`(S3) · 사이드바 「원장 > 주문 입력」. 공통: `CSageGridCtrl` 칸 클릭 알림·칸 위치·행 보이기, `CSageEdit` 편집 중 상태, 선납서 `MarkDataChanged`(저장 뒤 다음에 열 때 재조회)
 - **검증**: verify 통과(테스트 144, 신규 14). 앱 실행 — 첫 번호 LM261201A, 2줄 Tab 입력·합계 25,500/2,550/28,050, 저장 → DB 확정·미입고·메모 2줄 모두·원가 있는 줄만 매입수량 2, 저장 뒤 다음 번호 B, 숫자 아닌 단가·원장에 있는 수주번호는 저장 안 하고 오류 줄 표시, 선납서 재조회 35,199행. 시험 행 2건 지워 개발 DB 되돌림
+
+## [2026-12-01] feature/order-price-suggest
+- **목적**: Step 4-C2 주문 입력 품목명 자동완성 (R-OR-2)
+- **변경 내용**: core `SageOrderPriceSuggest`(조각 나누기·모든 조각 포함 맞추기·굵게 표시 구간). 저장소 `ISageOrderStore::LoadPriceItems`(단가 DB 전체, 주문 화면에 들어올 때마다 워커로). 공통 컨트롤 `CSageSuggestList`(S3-main 실측, 보이는 행만 그림, 스크롤바). 주문 패널: 품목명 칸 글자 바뀜 → 목록, ↑↓·PgUp/PgDn·Enter·클릭으로 고르면 품목명·판매 단가·원가를 채우고 수량 칸으로, Esc는 목록만 닫음
+- **검증**: verify 통과(테스트 149, 신규 5). 앱 실행 — 「Gibco, 2520」 → 단가 DB 17,764개 중 14건·맞는 조각 굵게·스크롤바, ↓↓ Enter → 33,000/27,400 채우고 수량 칸, 수량 3 → 공급가 99,000, Esc는 목록만 닫음, 「corning 43064」 클릭 선택 → 183,000/141,100. 저장 안 함(개발 DB 35,197행 그대로)

@@ -51,6 +51,8 @@ UINT RunOrderPrepareWorker(LPVOID pParam) {
                                                           pResult->arrOrderNos, pResult->strError);
         if (pResult->bSuccess && pTask->bWithOptions)
             pResult->bSuccess = pLedgerStore->LoadEditOptions(pResult->options, pResult->strError);
+        if (pResult->bSuccess && pTask->bWithOptions)
+            pResult->bSuccess = pOrderStore->LoadPriceItems(pResult->arrPriceItems, pResult->strError);
     }
     HWND hNotifyWnd = pTask->hNotifyWnd;
     delete pTask;

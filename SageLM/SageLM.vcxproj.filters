@@ -153,6 +153,12 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\drawing\SageSuggestList.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\order\SageOrderPriceSuggest.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\panels\SageOrderPanel.cpp">
       <Filter>소스 파일\app\ui\panels</Filter>
     </ClCompile>
@@ -476,6 +482,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\drawing\SageSuggestList.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderPriceSuggest.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\panels\SageOrderPanel.h">
       <Filter>헤더 파일\app\ui\panels</Filter>
     </ClInclude>

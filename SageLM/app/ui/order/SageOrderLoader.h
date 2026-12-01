@@ -2,6 +2,7 @@
 
 #include "pch.h"
 #include "app/core/ledger/SageLedgerTypes.h"
+#include "app/core/order/SageOrderDto.h"
 
 struct SageOrderPrepareResult
 {
@@ -16,6 +17,7 @@ struct SageOrderPrepareResult
     CString strDateCode;
     std::vector<CString> arrOrderNos;
     SageLedgerEditOptions options;
+    std::vector<SageOrderPriceItemDto> arrPriceItems;
 };
 
 struct SageOrderSaveResult

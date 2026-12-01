@@ -32,6 +32,22 @@ struct SageOrderLineDto
     BOOL bOrderNoEdited;
 };
 
+struct SageOrderPriceItemDto
+{
+    SageOrderPriceItemDto() {
+        bHasSalePrice = FALSE;
+        nSalePrice = 0;
+        bHasCostPrice = FALSE;
+        nCostPrice = 0;
+    }
+
+    CString strItemName;
+    BOOL bHasSalePrice;
+    SageMoney nSalePrice;
+    BOOL bHasCostPrice;
+    SageMoney nCostPrice;
+};
+
 struct SageOrderIssueDto
 {
     SageOrderIssueDto() {

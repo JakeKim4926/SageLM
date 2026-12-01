@@ -20,6 +20,7 @@ public:
     virtual BOOL FindExistingOrderNumbers(const std::vector<CString>& arrOrderNos, std::vector<CString>& arrExisting,
                                           CString& strError);
     virtual BOOL SaveOrderRecords(const std::vector<SageLedgerRecord>& arrRecords, CString& strError);
+    virtual BOOL LoadPriceItems(std::vector<SageOrderPriceItemDto>& arrItems, CString& strError);
 
 private:
     BOOL Prepare(const CStringA& strSqlA, sqlite3_stmt*& pStatement, CString& strError);

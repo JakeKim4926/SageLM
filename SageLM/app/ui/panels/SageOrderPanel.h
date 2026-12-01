@@ -14,6 +14,7 @@
 #include "app/ui/drawing/SageFilterPillBar.h"
 #include "app/ui/drawing/SageInlineError.h"
 #include "app/ui/drawing/SageSummaryBar.h"
+#include "app/ui/drawing/SageSuggestList.h"
 
 enum SageOrderGridColumn
 {
@@ -29,7 +30,7 @@ enum SageOrderGridColumn
     SAGE_ORDER_COL_COUNT
 };
 
-class SageOrderPanel : public CWnd, public ISageGridDataSource
+class SageOrderPanel : public CWnd, public ISageGridDataSource, public ISageSuggestDataSource
 {
 public:
     SageOrderPanel();
@@ -40,6 +41,7 @@ public:
     void Activate();
     BOOL IsBusy() const;
     virtual BOOL FindCell(int nRow, int nColumn, SageGridCell& cell) const;
+    virtual BOOL FindSuggestRow(int nIndex, SageSuggestRow& row) const;
 
 protected:
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
@@ -53,6 +55,8 @@ protected:
     afx_msg void OnCompanyChanged();
     afx_msg void OnDateChanged();
     afx_msg void OnPrefixChanged();
+    afx_msg void OnCellEditChanged();
+    afx_msg LRESULT OnSuggestChosen(WPARAM wParam, LPARAM lParam);
     afx_msg void OnAddLine();
     afx_msg void OnReset();
     afx_msg void OnSave();
@@ -90,6 +94,13 @@ private:
     void MoveEdit(BOOL bForward, BOOL bEnterKey);
     void AddLineAndEdit();
     void DeleteLine(int nRow);
+    void UpdateSuggest();
+    void PlaceSuggest();
+    void HideSuggest();
+    BOOL IsSuggestVisible() const;
+    BOOL HandleSuggestKey(UINT nKey);
+    void ChooseSuggest(int nIndex);
+    void SetCellEditText(const CString& strText);
 
 private:
     SageOrderLoader m_loader;
@@ -97,6 +108,11 @@ private:
     SageLedgerEditOptions m_options;
     CString m_strDateCode;
     std::set<CString> m_setUsedSerials;
+    std::vector<SageOrderPriceItemDto> m_arrPriceItems;
+    std::vector<CString> m_arrPriceSearchNames;
+    std::vector<CString> m_arrSuggestTerms;
+    std::vector<int> m_arrSuggestMatches;
+    BOOL m_bSettingCellText;
     BOOL m_bActivated;
     BOOL m_bSaving;
     BOOL m_bPrefixEdited;
@@ -127,6 +143,7 @@ private:
     CSageButton m_wndAddLineBtn;
     CSageGridCtrl m_wndGrid;
     CSageEdit m_wndCellEdit;
+    CSageSuggestList m_wndSuggest;
     CSageEmptyState m_wndEmpty;
     CSageSummaryBar m_wndSummary;
     CSageInlineError m_wndError;

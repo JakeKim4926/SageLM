@@ -219,6 +219,8 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\drawing\SageSuggestList.h" />
+    <ClInclude Include="app\core\order\SageOrderPriceSuggest.h" />
     <ClInclude Include="app\ui\panels\SageOrderPanel.h" />
     <ClInclude Include="app\ui\order\SageOrderLoader.h" />
     <ClInclude Include="app\infra\db\SageOrderRepository.h" />
@@ -346,6 +348,8 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\drawing\SageSuggestList.cpp" />
+    <ClCompile Include="app\core\order\SageOrderPriceSuggest.cpp" />
     <ClCompile Include="app\ui\panels\SageOrderPanel.cpp" />
     <ClCompile Include="app\ui\order\SageOrderLoader.cpp" />
     <ClCompile Include="app\infra\db\SageOrderRepository.cpp" />

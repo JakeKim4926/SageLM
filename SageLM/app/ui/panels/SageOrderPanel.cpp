@@ -2,6 +2,7 @@
 #include "app/ui/panels/SageOrderPanel.h"
 #include "app/core/order/SageOrderEntry.h"
 #include "app/core/order/SageOrderNumber.h"
+#include "app/core/order/SageOrderPriceSuggest.h"
 #include "app/core/ledger/SageLedgerDefine.h"
 #include "app/core/ledger/SageLedgerFormatter.h"
 #include "app/common/SageIsoDate.h"
@@ -59,6 +60,8 @@ BEGIN_MESSAGE_MAP(SageOrderPanel, CWnd)
     ON_CBN_EDITCHANGE(ID_SAGE_ORDER_COMPANY, &SageOrderPanel::OnCompanyChanged)
     ON_EN_CHANGE(ID_SAGE_ORDER_DATE, &SageOrderPanel::OnDateChanged)
     ON_EN_CHANGE(ID_SAGE_ORDER_PREFIX, &SageOrderPanel::OnPrefixChanged)
+    ON_EN_CHANGE(ID_SAGE_ORDER_CELL_EDIT, &SageOrderPanel::OnCellEditChanged)
+    ON_MESSAGE(WM_SAGE_SUGGEST_CHOSEN, &SageOrderPanel::OnSuggestChosen)
     ON_EN_KILLFOCUS(ID_SAGE_ORDER_CELL_EDIT, &SageOrderPanel::CommitEdit)
     ON_BN_CLICKED(ID_SAGE_ORDER_ADD_LINE, &SageOrderPanel::OnAddLine)
     ON_COMMAND(ID_SAGE_ORDER_EMPTY_CMD, &SageOrderPanel::OnAddLine)
@@ -72,7 +75,8 @@ SageOrderPanel::SageOrderPanel()
     , m_bPrefixEdited(FALSE)
     , m_bSettingPrefix(FALSE)
     , m_nEditRow(SAGE_GRID_NO_ROW)
-    , m_nEditColumn(SAGE_GRID_NO_COLUMN) {
+    , m_nEditColumn(SAGE_GRID_NO_COLUMN)
+    , m_bSettingCellText(FALSE) {
 }
 
 BOOL SageOrderPanel::Create(CWnd* pParent, UINT nId) {
@@ -144,6 +148,8 @@ void SageOrderPanel::CreateItemControls() {
     m_wndCellEdit.Create(WS_CHILD | ES_AUTOHSCROLL, r, this, ID_SAGE_ORDER_CELL_EDIT);
     m_wndCellEdit.SetFont(SageUiResources::GetFont(SAGE_FONT_LIST));
     m_wndCellEdit.ApplyTextInset();
+    m_wndSuggest.Create(this, ID_SAGE_ORDER_SUGGEST);
+    m_wndSuggest.SetDataSource(this);
     m_wndEmpty.Create(L"", WS_CHILD | SS_OWNERDRAW, r, this, ID_SAGE_ORDER_EMPTY);
     m_wndEmpty.SetContent(SAGE_UI_ORDER_EMPTY_TITLE, SAGE_UI_ORDER_EMPTY_DESC);
     m_wndEmpty.SetAction(SAGE_UI_ORDER_ADD_LINE, ID_SAGE_ORDER_EMPTY_CMD);
@@ -303,10 +309,10 @@ HBRUSH SageOrderPanel::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor) {
 }
 
 void SageOrderPanel::Activate() {
-    if (m_bActivated)
-        return;
-    m_bActivated = TRUE;
-    ResetForm(FALSE);
+    if (!m_bActivated) {
+        m_bActivated = TRUE;
+        ResetForm(FALSE);
+    }
     RequestSerial(TRUE);
 }
 
@@ -348,6 +354,8 @@ LRESULT SageOrderPanel::OnPrepared(WPARAM wParam, LPARAM lParam) {
         return 0;
     }
     if (pResult->bWithOptions) {
+        m_arrPriceItems.swap(pResult->arrPriceItems);
+        SageOrderPriceSuggest::BuildSearchNames(m_arrPriceItems, m_arrPriceSearchNames);
         m_options = pResult->options;
         CString strCompany = GetControlText(m_wndCompany);
         m_wndCompany.ResetContent();
@@ -545,7 +553,7 @@ void SageOrderPanel::BeginEdit(int nRow, int nColumn) {
     m_nEditRow = nRow;
     m_nEditColumn = nColumn;
     m_wndCellEdit.ModifyStyle(ES_RIGHT | ES_CENTER, IsNumberColumn(nColumn) ? ES_RIGHT : 0);
-    m_wndCellEdit.SetWindowText(GetLineText(m_arrLines[nRow], nColumn));
+    SetCellEditText(GetLineText(m_arrLines[nRow], nColumn));
     m_wndCellEdit.SetState(SAGE_EDIT_ACTIVE);
     m_wndCellEdit.SetWindowPos(&CWnd::wndTop, rectCell.left, rectCell.top, rectCell.Width(), rectCell.Height(), SWP_SHOWWINDOW);
     m_wndCellEdit.ApplyTextInset();
@@ -561,6 +569,7 @@ void SageOrderPanel::CommitEdit() {
     m_nEditRow = SAGE_GRID_NO_ROW;
     m_nEditColumn = SAGE_GRID_NO_COLUMN;
     CString strText = GetControlText(m_wndCellEdit);
+    HideSuggest();
     m_wndCellEdit.ShowWindow(SW_HIDE);
     if (nRow < static_cast<int>(m_arrLines.size()))
         SetLineText(m_arrLines[nRow], nColumn, strText);
@@ -571,6 +580,7 @@ void SageOrderPanel::CommitEdit() {
 void SageOrderPanel::CancelEdit() {
     m_nEditRow = SAGE_GRID_NO_ROW;
     m_nEditColumn = SAGE_GRID_NO_COLUMN;
+    HideSuggest();
     if (::IsWindow(m_wndCellEdit.GetSafeHwnd()))
         m_wndCellEdit.ShowWindow(SW_HIDE);
 }
@@ -652,6 +662,8 @@ LRESULT SageOrderPanel::OnGridVisibleRowsChanged(WPARAM wParam, LPARAM lParam) {
 
 BOOL SageOrderPanel::PreTranslateMessage(MSG* pMsg) {
     if (pMsg != NULL && pMsg->message == WM_KEYDOWN && pMsg->hwnd == m_wndCellEdit.GetSafeHwnd()) {
+        if (IsSuggestVisible() && HandleSuggestKey(static_cast<UINT>(pMsg->wParam)))
+            return TRUE;
         if (pMsg->wParam == VK_TAB) {
             MoveEdit((::GetKeyState(VK_SHIFT) < 0) ? FALSE : TRUE, FALSE);
             return TRUE;
@@ -734,4 +746,108 @@ void SageOrderPanel::NotifyStatus(const CString& strStatus) {
     if (pParent == NULL || !::IsWindow(pParent->GetSafeHwnd()))
         return;
     pParent->SendMessage(WM_SAGE_WORKSPACE_STATUS, 0, reinterpret_cast<LPARAM>(strStatus.GetString()));
+}
+
+void SageOrderPanel::SetCellEditText(const CString& strText) {
+    m_bSettingCellText = TRUE;
+    m_wndCellEdit.SetWindowText(strText);
+    m_bSettingCellText = FALSE;
+}
+
+void SageOrderPanel::OnCellEditChanged() {
+    if (m_bSettingCellText || m_nEditColumn != SAGE_ORDER_COL_ITEM_NAME)
+        return;
+    UpdateSuggest();
+}
+
+void SageOrderPanel::UpdateSuggest() {
+    CString strInput = GetControlText(m_wndCellEdit);
+    SageOrderPriceSuggest::SplitTerms(strInput, m_arrSuggestTerms);
+    SageOrderPriceSuggest::FindMatches(m_arrPriceSearchNames, m_arrSuggestTerms, m_arrSuggestMatches);
+    if (m_arrSuggestMatches.empty()) {
+        HideSuggest();
+        return;
+    }
+    strInput.Trim();
+    CString strCaption;
+    strCaption.Format(SAGE_UI_ORDER_SUGGEST_CAPTION_FORMAT,
+                      SageLedgerFormatter::FormatInteger(static_cast<__int64>(m_arrPriceItems.size())).GetString(),
+                      strInput.GetString(),
+                      SageLedgerFormatter::FormatInteger(static_cast<__int64>(m_arrSuggestMatches.size())).GetString());
+    m_wndSuggest.SetHeader(strCaption, SAGE_UI_ORDER_COL_UNIT_PRICE, SAGE_UI_ORDER_COL_UNIT_COST);
+    m_wndSuggest.SetRowCount(static_cast<int>(m_arrSuggestMatches.size()));
+    PlaceSuggest();
+}
+
+void SageOrderPanel::PlaceSuggest() {
+    CRect rectCell;
+    if (m_nEditRow == SAGE_GRID_NO_ROW || !m_wndGrid.FindCellRect(m_nEditRow, SAGE_ORDER_COL_ITEM_NAME, rectCell))
+        return;
+    m_wndGrid.ClientToScreen(&rectCell);
+    ScreenToClient(&rectCell);
+    int nHeight = CSageSuggestList::CalcHeight(m_wndSuggest.GetRowCount());
+    int nRightLimit = m_rectItemCard.right - SAGE_BORDER_THICKNESS;
+    int nWidth = (rectCell.left + SAGE_ORDER_SUGGEST_WIDTH > nRightLimit) ? nRightLimit - rectCell.left : SAGE_ORDER_SUGGEST_WIDTH;
+    int nTop = rectCell.bottom;
+    int nAboveTop = rectCell.top - nHeight;
+    if (nTop + nHeight > m_rectFooter.top && nAboveTop >= m_rectItemCard.top + SAGE_CARD_HEADER_HEIGHT)
+        nTop = nAboveTop;
+    m_wndSuggest.SetWindowPos(&CWnd::wndTop, rectCell.left, nTop, nWidth, nHeight, SWP_SHOWWINDOW | SWP_NOACTIVATE);
+    m_wndSuggest.Invalidate(FALSE);
+}
+
+void SageOrderPanel::HideSuggest() {
+    if (::IsWindow(m_wndSuggest.GetSafeHwnd()) && m_wndSuggest.IsWindowVisible())
+        m_wndSuggest.ShowWindow(SW_HIDE);
+}
+
+BOOL SageOrderPanel::IsSuggestVisible() const {
+    return (::IsWindow(m_wndSuggest.GetSafeHwnd()) && m_wndSuggest.IsWindowVisible()) ? TRUE : FALSE;
+}
+
+BOOL SageOrderPanel::HandleSuggestKey(UINT nKey) {
+    switch (nKey) {
+    case VK_DOWN:   m_wndSuggest.MoveSelection(1); return TRUE;
+    case VK_UP:     m_wndSuggest.MoveSelection(-1); return TRUE;
+    case VK_NEXT:   m_wndSuggest.MoveSelection(SAGE_SUGGEST_MAX_VISIBLE_ROWS); return TRUE;
+    case VK_PRIOR:  m_wndSuggest.MoveSelection(-SAGE_SUGGEST_MAX_VISIBLE_ROWS); return TRUE;
+    case VK_RETURN: ChooseSuggest(m_wndSuggest.GetSelectedIndex()); return TRUE;
+    case VK_ESCAPE: HideSuggest(); return TRUE;
+    default:        return FALSE;
+    }
+}
+
+void SageOrderPanel::ChooseSuggest(int nIndex) {
+    int nRow = m_nEditRow;
+    if (nIndex < 0 || nIndex >= static_cast<int>(m_arrSuggestMatches.size()) || nRow == SAGE_GRID_NO_ROW
+        || nRow >= static_cast<int>(m_arrLines.size()))
+        return;
+    SageOrderPriceItemDto item = m_arrPriceItems[m_arrSuggestMatches[nIndex]];
+    HideSuggest();
+    SetCellEditText(item.strItemName);
+    CommitEdit();
+    SageOrderLineDto& line = m_arrLines[nRow];
+    if (item.bHasSalePrice)
+        line.strUnitPrice = SageLedgerFormatter::FormatMoney(item.nSalePrice);
+    if (item.bHasCostPrice)
+        line.strUnitCost = SageLedgerFormatter::FormatMoney(item.nCostPrice);
+    RefreshLines();
+    BeginEdit(nRow, SAGE_ORDER_COL_QUANTITY);
+}
+
+LRESULT SageOrderPanel::OnSuggestChosen(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(lParam);
+    ChooseSuggest(static_cast<int>(wParam));
+    return 0;
+}
+
+BOOL SageOrderPanel::FindSuggestRow(int nIndex, SageSuggestRow& row) const {
+    if (nIndex < 0 || nIndex >= static_cast<int>(m_arrSuggestMatches.size()))
+        return FALSE;
+    const SageOrderPriceItemDto& item = m_arrPriceItems[m_arrSuggestMatches[nIndex]];
+    row.strText = item.strItemName;
+    SageOrderPriceSuggest::BuildBoldMask(item.strItemName, m_arrSuggestTerms, row.arrBold);
+    row.strFirstValue = item.bHasSalePrice ? SageLedgerFormatter::FormatMoney(item.nSalePrice) : CString();
+    row.strSecondValue = item.bHasCostPrice ? SageLedgerFormatter::FormatMoney(item.nCostPrice) : CString();
+    return TRUE;
 }

@@ -133,7 +133,12 @@
     - [x] core `SageOrderNumber`(R-OR-4 · Q-4 일련문자 A~Z → a~z → 1, 2, …) · `SageOrderEntry`(R-OR-5·6·7 검사·레코드 만들기·합계) — 테스트 14
     - [x] 저장소 `SageOrderRepository` — 그날 번호 읽기, 원장 중복 검사, 한 트랜잭션 저장
     - [x] 사이드바 「원장 > 주문 입력」, `SageOrderPanel`(S3) — 정보 카드, 품목 표 칸 편집(Tab·Enter·Esc), 지우기, 합계·오류 줄, 견적/확정, 초기화·저장. 저장 뒤 선납서는 다음에 열 때 다시 조회
-  - 4-C2 단가 DB 자동완성(R-OR-2) · 떠날 때 확인(`S3-dialog-leave`) · 확정할 때 빈 수주번호 부여(R-QT-5) — 대기
+  - 결정 (2026-12-01 사용자): 자동완성은 조각마다 포함 · 확정할 때 번호는 견적→확정 행만 · 떠남 확인은 화면 이동과 앱 닫기
+  - 4-C2 단가 DB 자동완성 (`feature/order-price-suggest`, R-OR-2) — ✅ 2026-12-01
+    - [x] core `SageOrderPriceSuggest`(조각 나누기·맞추기·굵게 표시) — 테스트 5 · 저장소 `LoadPriceItems`(화면에 들어올 때마다)
+    - [x] 공통 컨트롤 `CSageSuggestList`(S3-main 실측: 머리 28 · 행 32 · 값 열 88 · 선택 면+카멜 바, 8행 넘으면 스크롤) · 품목명 칸 ↑↓·Enter·클릭·Esc
+  - 4-C3 떠날 때 확인 (`S3-dialog-leave`) — 대기
+  - 4-C4 확정할 때 빈 수주번호 부여 (R-QT-5) — 대기
 
 ## Step 6 — 납품서 (F8)
 
