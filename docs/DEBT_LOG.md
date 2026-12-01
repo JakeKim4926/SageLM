@@ -7,6 +7,12 @@
 
 ## 열린 항목
 
+### [2026-12-01] 성능 — 실행부터 첫 행까지 0.82~1.0초, 그중 약 0.4초는 원인 미확인
+- 위치: `SageLedgerPanel`(조회 → 첫 묶음 → 그리기) · 앱 시작(서체 9개 로드 등) — 어디인지 아직 모른다
+- 설명: SPEC N-1(1초)을 겨우 맞추거나 넘는다. 행 수·빌드와 무관해서 DB가 아니다(SQL 합계 55~165ms). 사용자도 느리게 느꼈다
+- 위험도: 중간
+- 후속: 계획 문서 「다음 개발 때 할 것 — 첫 화면 로딩 시간」. 다음 개발 Step을 시작할 때 구간별로 재서 고친다
+
 ### [2026-11-27] 기존부채 — 윈도우 강제 종료 때는 워커가 해제된 객체를 쓸 수 있다
 - 위치: MFC `CFrameWnd::OnEndSession` → `CSageLMApp::ExitInstance` · `SageLedgerPanel::OnDestroy`
 - 설명: 처리 중에는 WM_QUERYENDSESSION에 FALSE를 돌려 종료를 막지만, 사용자가 윈도우의 「강제 종료」를 고르면 WM_ENDSESSION이 오고 MFC가 창을 파괴하지 않은 채 ExitInstance를 부른다. 업무 워커와 원장 조회 워커(OnDestroy 대기를 거치지 않음)가 해제된 저장소·닫힌 DB를 쓸 수 있다. 종료를 막는 이유(ShutdownBlockReasonCreate)도 표시하지 않는다
