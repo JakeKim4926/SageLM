@@ -27,6 +27,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\order\SageOrderNumberAssignerTests.cpp">
+      <Filter>테스트\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderNumberAssigner.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\order\SageOrderPriceSuggestTests.cpp">
       <Filter>테스트\core\order</Filter>
     </ClCompile>

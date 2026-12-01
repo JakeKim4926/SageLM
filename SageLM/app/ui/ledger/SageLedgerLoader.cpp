@@ -3,6 +3,8 @@
 #include "app/core/ledger/SageLedgerAccess.h"
 #include "app/core/ledger/SageLedgerFormatter.h"
 #include "app/core/ledger/SageLedgerStatusUpdate.h"
+#include "app/core/order/SageOrderAccess.h"
+#include "app/core/order/SageOrderNumberAssigner.h"
 #include "app/core/import/SageImportDefine.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
@@ -105,8 +107,11 @@ UINT RunLedgerUpdateWorker(LPVOID pParam) {
     pResult->nKind = pTask->nKind;
     pResult->arrIds = pTask->arrIds;
     ISageLedgerStore* pStore = SageLedgerAccess::FindStore();
-    if (pStore == NULL)
+    ISageOrderStore* pOrderStore = SageOrderAccess::FindStore();
+    if (pStore == NULL || pOrderStore == NULL)
         pResult->strError = SAGE_UI_LEDGER_STORE_MISSING;
+    else if (pTask->nKind == SAGE_LEDGER_UPDATE_CONFIRM)
+        pResult->bSuccess = SageOrderNumberAssigner::Confirm(*pOrderStore, pTask->arrIds, pResult->confirmOutcome, pResult->strError);
     else
         pResult->bSuccess = SageLedgerStatusUpdate::Apply(*pStore, pTask->nKind, pTask->arrIds, pResult->strError);
     HWND hNotifyWnd = pTask->hNotifyWnd;

@@ -883,9 +883,22 @@ LRESULT SageLedgerPanel::OnUpdateDone(WPARAM wParam, LPARAM lParam) {
 	m_setRestoreIds.clear();
 	m_setRestoreIds.insert(pResult->arrIds.begin(), pResult->arrIds.end());
 	m_strPendingStatus = BuildUpdateDoneText(pResult->nKind, static_cast<int>(pResult->arrIds.size()));
+	AppendConfirmOutcome(pResult->confirmOutcome, m_strPendingStatus);
 	delete pResult;
 	StartQuery();
 	return 0;
+}
+
+void SageLedgerPanel::AppendConfirmOutcome(const SageOrderConfirmOutcomeDto& outcome, CString& strStatus) const {
+	CString strPart;
+	if (outcome.nNumberedCount > 0) {
+		strPart.Format(SAGE_UI_LEDGER_DONE_NUMBERED_FORMAT, outcome.nNumberedCount);
+		strStatus += strPart;
+	}
+	if (outcome.nNoDateCount > 0) {
+		strPart.Format(SAGE_UI_LEDGER_DONE_NO_DATE_FORMAT, outcome.nNoDateCount);
+		strStatus += strPart;
+	}
 }
 
 CString SageLedgerPanel::BuildUpdateDoneText(SageLedgerUpdateKind nKind, int nCount) const {

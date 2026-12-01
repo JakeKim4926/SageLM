@@ -2,6 +2,7 @@
 
 #include "pch.h"
 #include "app/core/ledger/SageLedgerTypes.h"
+#include "app/core/order/SageOrderDto.h"
 
 struct SageLedgerQueryResult
 {
@@ -58,6 +59,7 @@ struct SageLedgerUpdateResult
     CString strError;
     SageLedgerUpdateKind nKind;
     std::vector<__int64> arrIds;
+    SageOrderConfirmOutcomeDto confirmOutcome;
 };
 
 struct SageLedgerRowLoadResult

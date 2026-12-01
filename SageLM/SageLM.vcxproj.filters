@@ -153,6 +153,9 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\core\order\SageOrderNumberAssigner.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\drawing\SageSuggestList.cpp">
       <Filter>소스 파일\app\ui\drawing</Filter>
     </ClCompile>
@@ -482,6 +485,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\core\order\SageOrderNumberAssigner.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\drawing\SageSuggestList.h">
       <Filter>헤더 파일\app\ui\drawing</Filter>
     </ClInclude>

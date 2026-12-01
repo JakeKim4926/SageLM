@@ -98,6 +98,7 @@ private:
     void CollectSelectedIds(std::vector<__int64>& arrIds) const;
     void RestoreSelection();
     CString BuildUpdateDoneText(SageLedgerUpdateKind nKind, int nCount) const;
+    void AppendConfirmOutcome(const SageOrderConfirmOutcomeDto& outcome, CString& strStatus) const;
     void RequestVisiblePages(int nFirstRow, int nLastRow);
     void RequestPage(int nPage);
     void EvictPages(int nKeepPage);

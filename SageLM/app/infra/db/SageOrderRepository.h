@@ -21,10 +21,20 @@ public:
                                           CString& strError);
     virtual BOOL SaveOrderRecords(const std::vector<SageLedgerRecord>& arrRecords, CString& strError);
     virtual BOOL LoadPriceItems(std::vector<SageOrderPriceItemDto>& arrItems, CString& strError);
+    virtual BOOL LoadConfirmRows(const std::vector<__int64>& arrIds, std::vector<SageOrderConfirmRowDto>& arrRows,
+                                 CString& strError);
+    virtual BOOL ConfirmOrders(const std::vector<__int64>& arrIds,
+                               const std::vector<SageOrderNumberAssignmentDto>& arrAssignments, CString& strError);
 
 private:
     BOOL Prepare(const CStringA& strSqlA, sqlite3_stmt*& pStatement, CString& strError);
     BOOL CollectTexts(sqlite3_stmt* pStatement, std::vector<CString>& arrTexts, CString& strError);
+    BOOL PrepareIdList(const char* pszSqlHead, const std::vector<__int64>& arrIds, size_t nFirst, size_t nCount,
+                       int nFirstParam, sqlite3_stmt*& pStatement, CString& strError);
+    BOOL LoadConfirmChunk(const std::vector<__int64>& arrIds, size_t nFirst, size_t nCount,
+                          std::vector<SageOrderConfirmRowDto>& arrRows, CString& strError);
+    BOOL UpdateStatusChunk(const std::vector<__int64>& arrIds, size_t nFirst, size_t nCount, CString& strError);
+    BOOL UpdateOrderNumber(const SageOrderNumberAssignmentDto& assignment, CString& strError);
 
 private:
     SqlContext* m_pSqlContext;

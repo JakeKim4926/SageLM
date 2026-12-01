@@ -13,4 +13,8 @@ public:
                                           CString& strError) = 0;
     virtual BOOL SaveOrderRecords(const std::vector<SageLedgerRecord>& arrRecords, CString& strError) = 0;
     virtual BOOL LoadPriceItems(std::vector<SageOrderPriceItemDto>& arrItems, CString& strError) = 0;
+    virtual BOOL LoadConfirmRows(const std::vector<__int64>& arrIds, std::vector<SageOrderConfirmRowDto>& arrRows,
+                                 CString& strError) = 0;
+    virtual BOOL ConfirmOrders(const std::vector<__int64>& arrIds,
+                               const std::vector<SageOrderNumberAssignmentDto>& arrAssignments, CString& strError) = 0;
 };

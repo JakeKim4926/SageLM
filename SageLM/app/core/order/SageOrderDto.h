@@ -48,6 +48,42 @@ struct SageOrderPriceItemDto
     SageMoney nCostPrice;
 };
 
+struct SageOrderConfirmRowDto
+{
+    SageOrderConfirmRowDto() {
+        nId = 0;
+        nStatus = SAGE_ORDER_STATUS_CONFIRMED;
+    }
+
+    __int64 nId;
+    int nStatus;
+    CString strOrderDate;
+    CString strCompany;
+    CString strProfessor;
+    CString strOrderNo;
+};
+
+struct SageOrderNumberAssignmentDto
+{
+    SageOrderNumberAssignmentDto() {
+        nId = 0;
+    }
+
+    __int64 nId;
+    CString strOrderNo;
+};
+
+struct SageOrderConfirmOutcomeDto
+{
+    SageOrderConfirmOutcomeDto() {
+        nNumberedCount = 0;
+        nNoDateCount = 0;
+    }
+
+    int nNumberedCount;
+    int nNoDateCount;
+};
+
 struct SageOrderIssueDto
 {
     SageOrderIssueDto() {
