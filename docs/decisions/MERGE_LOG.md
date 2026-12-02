@@ -228,3 +228,8 @@
 - **목적**: Step 9-B 단가·선수금현황 엑셀 내보내기 (F10 · R-EX-1 · R-EX-3)
 - **변경 내용**: core `SagePriceExport`(품목명·판매 단가·원가·재고 유무·납기·재고 예상 날짜)·`SagePrepaymentExport`(상호·교수님·입금 합·반제 합·잔액)·공용 `SageExportCells`(선납서 내보내기도 옮김). ui 공용 `SageExportRunner`(워커 쓰기, 작업 수로 창 닫기 막기)·`SageExportFileDialog`(저장 창·상태 문구, 선납서도 이걸 씀). 단가 선택 바 끝, 선수금현황 잔액 목록 검색 줄 끝에 「엑셀 내보내기」. 9-A의 선납서 전용 문구 상수를 공용 이름(`SAGE_UI_EXPORT_*`)으로 바꿈
 - **검증**: verify 통과(테스트 222, 신규 4). 앱 실행(실데이터) — 단가 전체 17,764행 3.51초, `corning` 화면 249 = 파일 249. 선수금현황 전체 266곳 · 잔액 합 2,640,077,212.6원, `고려대` 화면 66곳 · 526,645,465.2원 = 파일. 머리 행·시트 이름 확인, 상호 `45279`는 글자로 남음. 선납서 `Corning` 972행 다시 확인(저장 창 공용화 뒤). 끝난 뒤 앱이 띄운 Excel 0. 개발 DB 해시 시험 전과 같음. 내보내는 중 창 닫기는 이번에 따로 시험하지 않음(9-A에서 시험한 같은 장치에 연결)
+
+## [2026-12-02] feature/release-package
+- **목적**: Step 9-C 배포 묶음 (Release|x64 · 런타임 DLL · zip)
+- **변경 내용**: `scripts/package.ps1` — Release verify → `deploy\SageLM\`에 `SageLM.exe`·`templates\*.xls`·`mfc140u.dll`·`msvcp140.dll`·`vcruntime140.dll`·`vcruntime140_1.dll`(VS 재배포 폴더 VC145) → `deploy\SageLM-YYYYMMDD.zip`. DB는 넣지 않음
+- **검증**: Release verify 통과(테스트 222). zip을 저장소 밖에 풀어 실행 — DLL 4개 묶음 폴더에서 불러옴, 빈 DB 생성, 「엑셀 이관」 35,197행 32.9초, 납품서 1개·거래명세서 1장 생성(풀어 둔 폴더 안), 기동 → 첫 행 1.54~1.60초. 깨끗한 PC 시험은 못 함. 개발 DB·원본 폴더 손대지 않음
