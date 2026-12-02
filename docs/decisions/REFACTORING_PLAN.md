@@ -169,8 +169,15 @@
   - [x] infra `SageStatementRepository`(대상 원천·발행 기록 한 트랜잭션) · `SageStatementExcelWriter`(양식 `templates/statement.xls`, 긴 품목명은 임시 시트에서 줄 높이를 재서 늘림 — 잴 칸은 실제 칸보다 넓지 않게) · 엑셀 셀 쓰기 도우미를 `SageExcelApp`으로 모음(납품서 작성기도 같이 씀)
   - 결정 (2026-12-02 사용자): 폴더에 같은 이름 파일이 있으면 다음 번호(R-TS-12)
   - 양식 정리: 원본의 품목 행마다 다르던 서식(가운데 정렬·8pt·NO 아래 정렬)을 첫 행과 같게 맞췄다 (로컬 양식, git 제외)
-- 7-C 거래명세서 화면 (`feature/statement-view`) — S6 수정본 받은 뒤
-  - verify에 더할 것: `SageStatementPublisher::Publish`를 워커에서 부르고 결과를 PostMessage로 받기, 화면에서 만든 파일·발행 기록·대상 품목 줄어듦 확인
+- 7-C 거래명세서 화면 — S6 수정본 사본 8개 + 규격 제안 사본 교체 (2026-12-02)
+  - 결정 (2026-12-02 사용자): 규칙 꺼진 거래처도 같은 화면·옮기기 허용(28줄만 검사, R-TS-14) · R-TS-7은 규칙 켜진 거래처만 · 떠날 때 「떠나기 · 취소」(R-TS-18) · 날짜는 납품서처럼 글자 입력(달력 없음)
+  - 7-C1 기본 흐름 (`feature/statement-view`) — ✅ 2026-12-02
+    - [x] core `SageStatementBoard`(처음 장: 켜짐 1장/꺼짐 28줄씩, 290만 초과 묻기, 체크 끄기·다시 넣기는 마지막 장, 장 배지, 규칙 체크 집계, 저장 가능, 고친 것 있음) — 테스트 11 · 발행 진행 알림 `ISageStatementPublishListener`
+    - [x] ui 사이드바 「문서 > 거래명세서」, `SageStatementPanel`(대상 품목 체크 표·요약 / 규칙 체크 줄·장 카드 2열·저장 폴더·저장 / 저장 중 진행·저장 결과·열기·폴더 열기), `SageStatementBoardPanel`, `SageStatementSheetCardPanel`, `SageStatementLoader`(워커 3종)
+    - [x] 공통: `CSageRuleCheckBar`, `CSageAmountBox`, 표 체크 상자 칸·선택 표시 끄기, 요약 바 바탕색(납품서도 흰 바탕으로 고침), `ShowSageConfirmBox`(두 버튼 이름 지정)
+    - 채택 (2026-12-02 사용자): 290만 초과 확인 창은 공통 선택 상자에 같은 내용을 글 줄로 · 28줄을 넘는 장은 카드 표를 28줄 높이에서 멈추고 표 안 스크롤(1,079줄 카드가 창 좌표 한계를 넘어 사라졌다)
+  - 7-C2 장 나누기 (`feature/statement-split`) — 대기
+    - 줄 「옮기기 ▾」 메뉴(팝업 메뉴 공통 컨트롤) · 새 장 만들어 옮기기 · 수량 나누기 창 · 「나눔 6/10」 표시 · 장 추가 · 빈 장 카드와 「장 지우기」 · 대상 표 머리 전체 체크 · 같은 품목이 한 장에 모이면 합치기
 
 ## Step 6 — 납품서 (F8)
 

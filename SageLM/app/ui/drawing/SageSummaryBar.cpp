@@ -6,6 +6,18 @@ BEGIN_MESSAGE_MAP(CSageSummaryBar, CStatic)
 	ON_WM_SIZE()
 END_MESSAGE_MAP()
 
+CSageSummaryBar::CSageSummaryBar()
+	: m_clrSurface(SAGE_COLOR_APP_BACKGROUND) {
+}
+
+void CSageSummaryBar::SetSurfaceColor(COLORREF clrSurface) {
+	m_clrSurface = clrSurface;
+	if (::IsWindow(m_wndBadge.GetSafeHwnd()))
+		m_wndBadge.SetSurfaceColor(clrSurface);
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate();
+}
+
 void CSageSummaryBar::SetItems(const std::vector<SageSummaryBarItem>& arrItems) {
 	m_arrItems = arrItems;
 	if (!::IsWindow(GetSafeHwnd()))
@@ -59,7 +71,7 @@ void CSageSummaryBar::ApplyBadgeItem() {
 		ModifyStyle(0, WS_CLIPCHILDREN);
 		m_wndBadge.Create(L"", WS_CHILD | SS_OWNERDRAW, CRect(0, 0, 0, 0), this, ID_SAGE_SUMMARY_BADGE);
 		m_wndBadge.SetCornerRadius(SAGE_BADGE_RADIUS);
-		m_wndBadge.SetSurfaceColor(SAGE_COLOR_APP_BACKGROUND);
+		m_wndBadge.SetSurfaceColor(m_clrSurface);
 	}
 
 	const SageSummaryBarItem& item = m_arrItems[nIndex];
@@ -141,7 +153,7 @@ void CSageSummaryBar::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) {
 	CDC* pDC = CDC::FromHandle(lpDrawItemStruct->hDC);
 	CRect rectClient(lpDrawItemStruct->rcItem);
 
-	pDC->FillSolidRect(rectClient, SAGE_COLOR_APP_BACKGROUND);
+	pDC->FillSolidRect(rectClient, m_clrSurface);
 
 	pDC->SetBkMode(TRANSPARENT);
 	int nLeft = rectClient.left;

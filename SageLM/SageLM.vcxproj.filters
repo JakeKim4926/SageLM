@@ -153,6 +153,27 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\panels\SageStatementPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageStatementBoardPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageStatementSheetCardPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageAmountBox.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageRuleCheckBar.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\statement\SageStatementLoader.cpp">
+      <Filter>소스 파일\app\ui\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementBoard.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
     <ClCompile Include="app\infra\office\SageStatementExcelWriter.cpp">
       <Filter>소스 파일\app\infra\office</Filter>
     </ClCompile>
@@ -567,8 +588,44 @@
     <Filter Include="소스 파일\app\ui\customer">
       <UniqueIdentifier>{F786C38A-F81F-42AE-ACBB-7F11201CCF43}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\app\ui\statement">
+      <UniqueIdentifier>{D3607154-39C6-4F53-9BBC-4E7E50A948B9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\statement">
+      <UniqueIdentifier>{C59B22CB-D5CF-40D1-A39D-B64A9126610C}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SageStatementPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageStatementBoardPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageStatementSheetCardPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SageAmountBox.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SageRuleCheckBar.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\statement\SageStatementLoader.h">
+      <Filter>헤더 파일\app\ui\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\statement\SageStatementViewDefine.h">
+      <Filter>헤더 파일\app\ui\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\ISageStatementPublishListener.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementBoard.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementBoardDto.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
     <ClInclude Include="app\infra\office\SageStatementExcelWriter.h">
       <Filter>헤더 파일\app\infra\office</Filter>
     </ClInclude>

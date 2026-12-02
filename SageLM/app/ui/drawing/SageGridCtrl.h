@@ -12,7 +12,8 @@ enum SageGridCellStyle
     SAGE_GRID_CELL_CHECK_MARK,
     SAGE_GRID_CELL_BADGE,
     SAGE_GRID_CELL_TOGGLE,
-    SAGE_GRID_CELL_NOTE
+    SAGE_GRID_CELL_NOTE,
+    SAGE_GRID_CELL_CHECK_BOX
 };
 
 struct SageGridCell
@@ -87,6 +88,7 @@ public:
     void SetScrollBarsVisible(BOOL bVisible);
     void SetToggleOnClick(BOOL bToggle);
     void SetOutlineVisible(BOOL bVisible);
+    void SetSelectionVisible(BOOL bVisible);
     int  CalcHeightForRows(int nRowCount) const;
     void InvalidateRows(int nFirstRow, int nLastRow);
     void ClearSelection();
@@ -164,5 +166,6 @@ private:
     BOOL m_bScrollBarsVisible;
     BOOL m_bToggleOnClick;
     BOOL m_bOutlineVisible;
+    BOOL m_bSelectionVisible;
     SageGridRowRange m_lastNotifiedRows;
 };

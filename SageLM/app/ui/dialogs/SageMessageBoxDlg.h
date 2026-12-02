@@ -53,3 +53,4 @@ private:
 
 int ShowSageMessageBox(LPCWSTR pszText, UINT nType = MB_OK, CWnd* pParent = NULL);
 int ShowSageChoiceBox(LPCWSTR pszText, LPCWSTR pszAcceptLabel, LPCWSTR pszRejectLabel, CWnd* pParent = NULL);
+BOOL ShowSageConfirmBox(LPCWSTR pszText, LPCWSTR pszAcceptLabel, LPCWSTR pszRejectLabel, CWnd* pParent = NULL);

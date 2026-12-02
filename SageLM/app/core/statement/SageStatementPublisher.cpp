@@ -2,6 +2,20 @@
 #include "app/core/statement/SageStatementPublisher.h"
 #include "app/core/statement/SageStatementDocument.h"
 
+namespace {
+
+class SageSilentPublishListener : public ISageStatementPublishListener
+{
+public:
+    virtual void OnFileStarted(int nFileIndex, int nFileCount, const CString& strFileName) {
+        UNREFERENCED_PARAMETER(nFileIndex);
+        UNREFERENCED_PARAMETER(nFileCount);
+        UNREFERENCED_PARAMETER(strFileName);
+    }
+};
+
+}
+
 BOOL SageStatementPublisher::LoadTargets(ISageStatementStore& store, const CString& strCompany, const CString& strProfessor,
                                          SageStatementCustomerDto& outCustomer, SageStatementTargetsDto& outTargets,
                                          CString& strError) {
@@ -18,6 +32,13 @@ BOOL SageStatementPublisher::LoadTargets(ISageStatementStore& store, const CStri
 
 void SageStatementPublisher::Publish(ISageStatementStore& store, ISageStatementWriter& writer,
                                      const SageStatementPublishRequestDto& request, SageStatementPublishResultDto& outResult) {
+    SageSilentPublishListener listener;
+    Publish(store, writer, request, listener, outResult);
+}
+
+void SageStatementPublisher::Publish(ISageStatementStore& store, ISageStatementWriter& writer,
+                                     const SageStatementPublishRequestDto& request, ISageStatementPublishListener& listener,
+                                     SageStatementPublishResultDto& outResult) {
     outResult = SageStatementPublishResultDto();
     if (!SageStatementDocument::HasCustomerNames(request.m_customer)) {
         outResult.m_strError = SAGE_UI_STATEMENT_NAMES_MISSING;
@@ -29,6 +50,8 @@ void SageStatementPublisher::Publish(ISageStatementStore& store, ISageStatementW
         SageStatementFileResultDto file;
         file.m_strDate = document.m_strDate;
         PickFreeFileName(writer, request, document.m_strDate, mapNextFileNumbers, file);
+        listener.OnFileStarted(static_cast<int>(outResult.m_arrFiles.size()), static_cast<int>(request.m_arrDocuments.size()),
+                               file.m_strFileName);
         file.m_nTotal = content.m_nTotal;
         if (writer.WriteStatementFile(content, file.m_strFilePath, file.m_strError)) {
             file.m_bSaved = TRUE;

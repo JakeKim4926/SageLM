@@ -40,7 +40,10 @@ class CSageSummaryBar : public CStatic
 	DECLARE_MESSAGE_MAP()
 
 public:
+	CSageSummaryBar();
+
 	void SetItems(const std::vector<SageSummaryBarItem>& arrItems);
+	void SetSurfaceColor(COLORREF clrSurface);
 	BOOL HasItems() const;
 	int  GetContentWidth();
 
@@ -61,5 +64,6 @@ private:
 
 private:
 	std::vector<SageSummaryBarItem> m_arrItems;
+	COLORREF m_clrSurface;
 	CSageBadge m_wndBadge;
 };

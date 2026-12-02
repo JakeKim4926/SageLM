@@ -216,6 +216,7 @@ void SageDeliveryPanel::CreateCompanyControls() {
     m_wndCompanyGrid.Create(this, ID_SAGE_DELIVERY_COMPANY_GRID);
     m_wndCompanyState.Create(L"", WS_CHILD | SS_OWNERDRAW, r, this, ID_SAGE_DELIVERY_COMPANY_STATE);
     m_wndSummary.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_DELIVERY_SUMMARY);
+    m_wndSummary.SetSurfaceColor(SAGE_COLOR_PANEL);
     m_wndFolderLabel.Create(SAGE_UI_DELIVERY_FOLDER_LABEL, WS_CHILD | WS_VISIBLE | SS_LEFT | SS_CENTERIMAGE, r, this);
     m_wndFolder.Create(WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL | ES_READONLY, r, this, ID_SAGE_DELIVERY_FOLDER_EDIT);
     m_wndFolderBtn.Create(SAGE_UI_DELIVERY_FOLDER_BUTTON, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, r, this, ID_SAGE_DELIVERY_FOLDER_BUTTON);

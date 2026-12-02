@@ -219,6 +219,16 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SageStatementPanel.h" />
+    <ClInclude Include="app\ui\panels\SageStatementBoardPanel.h" />
+    <ClInclude Include="app\ui\panels\SageStatementSheetCardPanel.h" />
+    <ClInclude Include="app\ui\drawing\SageAmountBox.h" />
+    <ClInclude Include="app\ui\drawing\SageRuleCheckBar.h" />
+    <ClInclude Include="app\ui\statement\SageStatementLoader.h" />
+    <ClInclude Include="app\ui\statement\SageStatementViewDefine.h" />
+    <ClInclude Include="app\core\statement\ISageStatementPublishListener.h" />
+    <ClInclude Include="app\core\statement\SageStatementBoard.h" />
+    <ClInclude Include="app\core\statement\SageStatementBoardDto.h" />
     <ClInclude Include="app\infra\office\SageStatementExcelWriter.h" />
     <ClInclude Include="app\infra\db\SageStatementRepository.h" />
     <ClInclude Include="app\core\statement\SageStatementPublisher.h" />
@@ -377,6 +387,13 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\panels\SageStatementPanel.cpp" />
+    <ClCompile Include="app\ui\panels\SageStatementBoardPanel.cpp" />
+    <ClCompile Include="app\ui\panels\SageStatementSheetCardPanel.cpp" />
+    <ClCompile Include="app\ui\drawing\SageAmountBox.cpp" />
+    <ClCompile Include="app\ui\drawing\SageRuleCheckBar.cpp" />
+    <ClCompile Include="app\ui\statement\SageStatementLoader.cpp" />
+    <ClCompile Include="app\core\statement\SageStatementBoard.cpp" />
     <ClCompile Include="app\infra\office\SageStatementExcelWriter.cpp" />
     <ClCompile Include="app\infra\db\SageStatementRepository.cpp" />
     <ClCompile Include="app\core\statement\SageStatementPublisher.cpp" />

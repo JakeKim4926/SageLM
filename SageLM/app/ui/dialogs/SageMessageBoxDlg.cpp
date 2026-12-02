@@ -113,9 +113,11 @@ void SageMessageBoxDlg::CreateControls() {
 	}
 
 	if (IsConfirm()) {
-		m_wndAcceptBtn.Create(IsOkCancel() ? SAGE_UI_MSGBOX_OK : SAGE_UI_MSGBOX_YES,
+		CString strAccept = m_strAcceptLabel.IsEmpty() ? CString(IsOkCancel() ? SAGE_UI_MSGBOX_OK : SAGE_UI_MSGBOX_YES) : m_strAcceptLabel;
+		CString strReject = m_strRejectLabel.IsEmpty() ? CString(IsOkCancel() ? SAGE_UI_MSGBOX_CANCEL : SAGE_UI_MSGBOX_NO) : m_strRejectLabel;
+		m_wndAcceptBtn.Create(strAccept,
 			WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, rectEmpty, this, IDYES);
-		m_wndRejectBtn.Create(IsOkCancel() ? SAGE_UI_MSGBOX_CANCEL : SAGE_UI_MSGBOX_NO,
+		m_wndRejectBtn.Create(strReject,
 			WS_CHILD | WS_VISIBLE | BS_OWNERDRAW, rectEmpty, this, IDNO);
 		return;
 	}
@@ -258,6 +260,13 @@ int ShowSageMessageBox(LPCWSTR pszText, UINT nType, CWnd* pParent) {
 	CWnd* pOwner = (pParent != NULL) ? pParent : AfxGetMainWnd();
 	SageMessageBoxDlg dlg(pszText, nType, pOwner);
 	return (int)dlg.DoModal();
+}
+
+BOOL ShowSageConfirmBox(LPCWSTR pszText, LPCWSTR pszAcceptLabel, LPCWSTR pszRejectLabel, CWnd* pParent) {
+	CWnd* pOwner = (pParent != NULL) ? pParent : AfxGetMainWnd();
+	SageMessageBoxDlg dlg(pszText, MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2, pOwner);
+	dlg.SetChoiceLabels(pszAcceptLabel, pszRejectLabel);
+	return (dlg.DoModal() == IDOK) ? TRUE : FALSE;
 }
 
 int ShowSageChoiceBox(LPCWSTR pszText, LPCWSTR pszAcceptLabel, LPCWSTR pszRejectLabel, CWnd* pParent) {

@@ -33,6 +33,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\statement\SageStatementBoardTests.cpp">
+      <Filter>테스트\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementBoard.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\statement\SageStatementDocumentTests.cpp">
       <Filter>테스트\core\statement</Filter>
     </ClCompile>

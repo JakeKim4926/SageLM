@@ -30,7 +30,8 @@ CSageGridCtrl::CSageGridCtrl()
 	, m_bGroupRowVisible(TRUE)
 	, m_bScrollBarsVisible(TRUE)
 	, m_bToggleOnClick(FALSE)
-	, m_bOutlineVisible(FALSE) {
+	, m_bOutlineVisible(FALSE)
+	, m_bSelectionVisible(TRUE) {
 }
 
 BOOL CSageGridCtrl::Create(CWnd* pParent, UINT nId) {
@@ -199,6 +200,12 @@ void CSageGridCtrl::SetOutlineVisible(BOOL bVisible) {
 	m_bOutlineVisible = bVisible;
 	if (::IsWindow(GetSafeHwnd()))
 		SetWindowPos(NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+}
+
+void CSageGridCtrl::SetSelectionVisible(BOOL bVisible) {
+	m_bSelectionVisible = bVisible;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate(FALSE);
 }
 
 void CSageGridCtrl::OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS* lpncsp) {
@@ -571,7 +578,7 @@ void CSageGridCtrl::DrawBody(CDC& dc) {
 }
 
 void CSageGridCtrl::DrawRow(CDC& dc, int nRow, const CRect& rectRow) {
-	BOOL bSelected = m_selection.IsSelected(nRow);
+	BOOL bSelected = (m_bSelectionVisible && m_selection.IsSelected(nRow)) ? TRUE : FALSE;
 	COLORREF clrRow = SAGE_COLOR_PANEL;
 	if (bSelected)
 		clrRow = SAGE_COLOR_LIST_ROW_SELECTED;
@@ -627,6 +634,13 @@ void CSageGridCtrl::DrawCell(CDC& dc, int nRow, int nColumn, const CRect& rectCe
 	case SAGE_GRID_CELL_TOGGLE:
 		DrawToggle(dc, cell, rectText);
 		return;
+	case SAGE_GRID_CELL_CHECK_BOX: {
+		CRect rectBox(0, 0, SAGE_LIST_CHECK_BOX_SIZE, SAGE_LIST_CHECK_BOX_SIZE);
+		rectBox.OffsetRect(rectCell.left + (rectCell.Width() - SAGE_LIST_CHECK_BOX_SIZE) / 2,
+			rectCell.top + (rectCell.Height() - SAGE_LIST_CHECK_BOX_SIZE) / 2);
+		SageUiStyle::DrawCheckBox(dc, rectBox, cell.bChecked);
+		return;
+	}
 	case SAGE_GRID_CELL_NOTE:
 		dc.SelectObject(SageUiResources::GetFont(SAGE_FONT_CAPTION));
 		dc.SetTextColor(SAGE_COLOR_PRIMARY);

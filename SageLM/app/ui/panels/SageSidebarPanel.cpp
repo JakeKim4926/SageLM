@@ -3,6 +3,7 @@
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 #include "app/core/import/SageImportDefine.h"
+#include "app/ui/statement/SageStatementViewDefine.h"
 #include <uxtheme.h>
 
 BEGIN_MESSAGE_MAP(SageSidebarPanel, CWnd)
@@ -62,6 +63,8 @@ void SageSidebarPanel::BuildTree() {
 	m_wndTree.SetItemData(hDocument, SAGE_SIDEBAR_ACTION_NONE);
 	HTREEITEM hDeliveryScreen = m_wndTree.InsertItem(SAGE_UI_DELIVERY_SCREEN_TITLE, hDocument, TVI_LAST);
 	m_wndTree.SetItemData(hDeliveryScreen, SAGE_SIDEBAR_SCREEN_DELIVERY);
+	HTREEITEM hStatementScreen = m_wndTree.InsertItem(SAGE_UI_STATEMENT_SCREEN_TITLE, hDocument, TVI_LAST);
+	m_wndTree.SetItemData(hStatementScreen, SAGE_SIDEBAR_SCREEN_STATEMENT);
 
 	HTREEITEM hSettings = m_wndTree.InsertItem(SAGE_UI_SIDEBAR_GROUP_SETTINGS, TVI_ROOT, TVI_LAST);
 	m_wndTree.SetItemData(hSettings, SAGE_SIDEBAR_ACTION_NONE);
@@ -95,7 +98,7 @@ CString SageSidebarPanel::GetSelectedCategory() const {
 BOOL SageSidebarPanel::IsScreenItem(DWORD_PTR nItemData) const {
 	return (nItemData == SAGE_SIDEBAR_SCREEN_LEDGER || nItemData == SAGE_SIDEBAR_SCREEN_ORDER
 		|| nItemData == SAGE_SIDEBAR_SCREEN_PRICE || nItemData == SAGE_SIDEBAR_SCREEN_DELIVERY
-		|| nItemData == SAGE_SIDEBAR_SCREEN_CUSTOMER) ? TRUE : FALSE;
+		|| nItemData == SAGE_SIDEBAR_SCREEN_CUSTOMER || nItemData == SAGE_SIDEBAR_SCREEN_STATEMENT) ? TRUE : FALSE;
 }
 
 HTREEITEM SageSidebarPanel::FindScreenItem(DWORD_PTR nScreen) const {
