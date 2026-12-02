@@ -7,7 +7,21 @@ BEGIN_MESSAGE_MAP(CSageSummaryBar, CStatic)
 END_MESSAGE_MAP()
 
 CSageSummaryBar::CSageSummaryBar()
-	: m_clrSurface(SAGE_COLOR_APP_BACKGROUND) {
+	: m_clrSurface(SAGE_COLOR_APP_BACKGROUND)
+	, m_nContentInset(0)
+	, m_nValueFontRole(SAGE_FONT_SUMMARY) {
+}
+
+void CSageSummaryBar::SetValueFontRole(SageFontRole nRole) {
+	m_nValueFontRole = nRole;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate();
+}
+
+void CSageSummaryBar::SetContentInset(int nInset) {
+	m_nContentInset = nInset;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate();
 }
 
 void CSageSummaryBar::SetSurfaceColor(COLORREF clrSurface) {
@@ -90,7 +104,7 @@ void CSageSummaryBar::LayoutBadge() {
 	GetClientRect(&rectClient);
 
 	CClientDC dc(this);
-	int nLeft = rectClient.left;
+	int nLeft = rectClient.left + m_nContentInset;
 	for (int i = 0; i < nIndex; ++i) {
 		if (i > 0)
 			nLeft += SAGE_SUMMARY_ITEM_GAP + SAGE_BORDER_THICKNESS + SAGE_SUMMARY_ITEM_GAP;
@@ -124,7 +138,7 @@ int CSageSummaryBar::MeasureItemWidth(CDC* pDC, const SageSummaryBarItem& item) 
 	int nWidth = MeasureTextWidth(pDC, item.strLabel, SAGE_FONT_CAPTION);
 	if (nWidth > 0)
 		nWidth += SAGE_SUMMARY_TEXT_GAP;
-	nWidth += MeasureTextWidth(pDC, item.strValue, SAGE_FONT_SUMMARY);
+	nWidth += MeasureTextWidth(pDC, item.strValue, m_nValueFontRole);
 	int nUnitWidth = MeasureTextWidth(pDC, item.strUnit, SAGE_FONT_CAPTION);
 	if (nUnitWidth > 0)
 		nWidth += SAGE_SUMMARY_TEXT_GAP + nUnitWidth;
@@ -156,7 +170,7 @@ void CSageSummaryBar::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) {
 	pDC->FillSolidRect(rectClient, m_clrSurface);
 
 	pDC->SetBkMode(TRANSPARENT);
-	int nLeft = rectClient.left;
+	int nLeft = rectClient.left + m_nContentInset;
 	for (int i = 0; i < static_cast<int>(m_arrItems.size()); ++i) {
 		if (i > 0) {
 			nLeft += SAGE_SUMMARY_ITEM_GAP;
@@ -179,7 +193,7 @@ void CSageSummaryBar::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) {
 			nLeft += SAGE_SUMMARY_TEXT_GAP;
 
 		COLORREF colorValue = item.bHighlight ? SAGE_COLOR_PRIMARY : SAGE_COLOR_TEXT;
-		nLeft = DrawTextSegment(pDC, nLeft, rectClient, item.strValue, SAGE_FONT_SUMMARY, colorValue);
+		nLeft = DrawTextSegment(pDC, nLeft, rectClient, item.strValue, m_nValueFontRole, colorValue);
 		if (item.strUnit.IsEmpty())
 			continue;
 

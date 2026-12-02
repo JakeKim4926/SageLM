@@ -79,3 +79,60 @@ struct SagePrepaymentDetailDto
     std::vector<SagePrepaymentDepositDto> arrDeposits;
     std::vector<SagePrepaymentSettleDto> arrSettles;
 };
+
+struct SagePrepaymentDepositSaveDto
+{
+    SagePrepaymentDepositSaveDto() {
+        nId = 0;
+        nYear = 0;
+        nMonth = 0;
+        nDay = 0;
+        nSupply = 0;
+        nTotal = 0;
+    }
+
+    __int64 nId;
+    CString strCompany;
+    CString strProfessor;
+    LONGLONG nYear;
+    LONGLONG nMonth;
+    LONGLONG nDay;
+    SageMoney nSupply;
+    SageMoney nTotal;
+    CString strMemo;
+};
+
+struct SagePrepaymentSettleSaveDto
+{
+    SagePrepaymentSettleSaveDto() {
+        nId = 0;
+        nQuantity = 0;
+        nUnitPrice = 0;
+        nSupply = 0;
+        nVat = 0;
+        nTotal = 0;
+    }
+
+    __int64 nId;
+    CString strCompany;
+    CString strProfessor;
+    CString strSettleDate;
+    CString strOrderNo;
+    CString strItemName;
+    LONGLONG nQuantity;
+    CString strUnit;
+    SageMoney nUnitPrice;
+    SageMoney nSupply;
+    SageMoney nVat;
+    SageMoney nTotal;
+    CString strMemo;
+};
+
+struct SagePrepaymentOrderCandidateDto
+{
+    CString strOrderNo;
+    CString strItemName;
+    SagePrepaymentNumberDto quantity;
+    CString strUnit;
+    SagePrepaymentNumberDto unitPrice;
+};

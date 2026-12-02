@@ -4,6 +4,10 @@
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/prepayment/SagePrepaymentLedger.h"
 #include "app/core/ledger/SageLedgerFormatter.h"
+#include "app/common/SageIsoDate.h"
+#include "app/ui/dialogs/SagePrepaymentDepositDlg.h"
+#include "app/ui/dialogs/SagePrepaymentSettleDlg.h"
+#include "app/ui/dialogs/SageMessageBoxDlg.h"
 
 namespace {
 
@@ -211,6 +215,14 @@ BEGIN_MESSAGE_MAP(SagePrepaymentPanel, CWnd)
     ON_MESSAGE(WM_SAGE_PREPAYMENT_BALANCES_LOADED, &SagePrepaymentPanel::OnBalancesLoaded)
     ON_MESSAGE(WM_SAGE_PREPAYMENT_DETAIL_LOADED, &SagePrepaymentPanel::OnDetailLoaded)
     ON_MESSAGE(WM_SAGE_GRID_SELECTION_CHANGED, &SagePrepaymentPanel::OnGridSelectionChanged)
+    ON_MESSAGE(WM_SAGE_PREPAYMENT_CANDIDATES_LOADED, &SagePrepaymentPanel::OnCandidatesLoaded)
+    ON_MESSAGE(WM_SAGE_PREPAYMENT_SAVED, &SagePrepaymentPanel::OnSaved)
+    ON_BN_CLICKED(ID_SAGE_PREPAYMENT_DEPOSIT_ADD_BTN, &SagePrepaymentPanel::OnDepositAdd)
+    ON_BN_CLICKED(ID_SAGE_PREPAYMENT_DEPOSIT_EDIT_BTN, &SagePrepaymentPanel::OnDepositEdit)
+    ON_BN_CLICKED(ID_SAGE_PREPAYMENT_DEPOSIT_DELETE_BTN, &SagePrepaymentPanel::OnDepositDelete)
+    ON_BN_CLICKED(ID_SAGE_PREPAYMENT_SETTLE_ADD_BTN, &SagePrepaymentPanel::OnSettleAdd)
+    ON_BN_CLICKED(ID_SAGE_PREPAYMENT_SETTLE_EDIT_BTN, &SagePrepaymentPanel::OnSettleEdit)
+    ON_BN_CLICKED(ID_SAGE_PREPAYMENT_SETTLE_DELETE_BTN, &SagePrepaymentPanel::OnSettleDelete)
 END_MESSAGE_MAP()
 
 SagePrepaymentPanel::SagePrepaymentPanel()
@@ -220,7 +232,11 @@ SagePrepaymentPanel::SagePrepaymentPanel()
     , m_bDetailError(FALSE)
     , m_nBalanceColumnsWidth(0)
     , m_nDepositColumnsWidth(0)
-    , m_nSettleColumnsWidth(0) {
+    , m_nSettleColumnsWidth(0)
+    , m_bCandidatesReady(FALSE)
+    , m_bSaving(FALSE)
+    , m_nPendingAction(SAGE_PREPAYMENT_SAVE_DEPOSIT)
+    , m_nPendingId(0) {
 }
 
 BOOL SagePrepaymentPanel::Create(CWnd* pParent, UINT nId) {
@@ -293,7 +309,40 @@ void SagePrepaymentPanel::CreateDetailControls() {
         pGrid->SetGroupRowVisible(FALSE);
     m_wndDepositGrid.SetDataSource(&m_depositSource);
     m_wndSettleGrid.SetDataSource(&m_settleSource);
+    CreateHeaderButton(m_wndDepositEditBtn, SAGE_UI_PREPAYMENT_EDIT, ID_SAGE_PREPAYMENT_DEPOSIT_EDIT_BTN, SAGE_BUTTON_SECONDARY,
+                       SAGE_BUTTON_ICON_EDIT);
+    CreateHeaderButton(m_wndDepositDeleteBtn, SAGE_UI_PREPAYMENT_DELETE, ID_SAGE_PREPAYMENT_DEPOSIT_DELETE_BTN, SAGE_BUTTON_DANGER,
+                       SAGE_BUTTON_ICON_DELETE);
+    CreateHeaderButton(m_wndDepositAddBtn, SAGE_UI_PREPAYMENT_DEPOSIT_ADD, ID_SAGE_PREPAYMENT_DEPOSIT_ADD_BTN, SAGE_BUTTON_PRIMARY,
+                       SAGE_BUTTON_ICON_ADD);
+    CreateHeaderButton(m_wndSettleEditBtn, SAGE_UI_PREPAYMENT_EDIT, ID_SAGE_PREPAYMENT_SETTLE_EDIT_BTN, SAGE_BUTTON_SECONDARY,
+                       SAGE_BUTTON_ICON_EDIT);
+    CreateHeaderButton(m_wndSettleDeleteBtn, SAGE_UI_PREPAYMENT_DELETE, ID_SAGE_PREPAYMENT_SETTLE_DELETE_BTN, SAGE_BUTTON_DANGER,
+                       SAGE_BUTTON_ICON_DELETE);
+    CreateHeaderButton(m_wndSettleAddBtn, SAGE_UI_PREPAYMENT_SETTLE_ADD, ID_SAGE_PREPAYMENT_SETTLE_ADD_BTN, SAGE_BUTTON_PRIMARY,
+                       SAGE_BUTTON_ICON_ADD);
     m_wndDetailState.Create(L"", WS_CHILD | SS_OWNERDRAW, r, this, ID_SAGE_PREPAYMENT_DETAIL_STATE);
+}
+
+void SagePrepaymentPanel::CreateHeaderButton(CSageButton& wndButton, LPCWSTR pszText, UINT nId, SageButtonVariant nVariant,
+                                             SageButtonIcon nIcon) {
+    CRect r(0, 0, 0, 0);
+    wndButton.Create(pszText, WS_CHILD | WS_TABSTOP | BS_OWNERDRAW, r, this, nId);
+    wndButton.SetFont(SageUiResources::GetFont(SAGE_FONT_CONTENT));
+    wndButton.SetVariant(nVariant);
+    wndButton.SetIcon(nIcon);
+}
+
+int SagePrepaymentPanel::MeasureText(const CString& strText, SageFontRole nRole) {
+    CClientDC dc(this);
+    CFont* pOldFont = dc.SelectObject(SageUiResources::GetFont(nRole));
+    int nWidth = dc.GetTextExtent(strText).cx;
+    dc.SelectObject(pOldFont);
+    return nWidth;
+}
+
+int SagePrepaymentPanel::MeasureHeaderButton(LPCWSTR pszText) {
+    return MeasureText(pszText, SAGE_FONT_CONTENT) + SAGE_ICON_SIZE + SAGE_ICON_TEXT_GAP + SAGE_PREPAYMENT_HEADER_BUTTON_PAD_X * 2;
 }
 
 void SagePrepaymentPanel::ConfigureBalanceGrid(int nWidth) {
@@ -384,6 +433,7 @@ void SagePrepaymentPanel::LayoutBalanceCard(const CRect& rectCard) {
 void SagePrepaymentPanel::LayoutDetail(const CRect& rectArea) {
     int nSummaryWidth = m_wndDetailSummary.GetContentWidth();
     m_wndDetailSummary.MoveWindow(rectArea.right - nSummaryWidth, rectArea.top, nSummaryWidth, SAGE_PREPAYMENT_DETAIL_HEADER_HEIGHT);
+    m_wndDetailSummary.Invalidate();
     m_wndDetailTitle.MoveWindow(rectArea.left, rectArea.top, rectArea.Width() - nSummaryWidth - SAGE_CARD_PADDING,
                                 SAGE_PREPAYMENT_DETAIL_HEADER_HEIGHT);
     CRect rectState(rectArea);
@@ -407,11 +457,10 @@ void SagePrepaymentPanel::LayoutDetail(const CRect& rectArea) {
         CSageLabel& wndTitle = (nCard == 0) ? m_wndDepositTitle : m_wndSettleTitle;
         CSageLabel& wndCount = (nCard == 0) ? m_wndDepositCount : m_wndSettleCount;
         CSageGridCtrl& wndGrid = (nCard == 0) ? m_wndDepositGrid : m_wndSettleGrid;
-        int nLeft = rectCard.left + SAGE_CARD_PADDING;
-        int nRight = rectCard.right - SAGE_CARD_PADDING;
-        int nHeaderHeight = SAGE_CARD_HEADER_HEIGHT - SAGE_BORDER_THICKNESS;
-        wndTitle.MoveWindow(nLeft, rectCard.top + SAGE_BORDER_THICKNESS, (nRight - nLeft) / 2, nHeaderHeight);
-        wndCount.MoveWindow(nLeft + (nRight - nLeft) / 2, rectCard.top + SAGE_BORDER_THICKNESS, (nRight - nLeft) / 2, nHeaderHeight);
+        if (nCard == 0)
+            LayoutCardHeader(rectCard, wndTitle, wndCount, m_wndDepositEditBtn, m_wndDepositDeleteBtn, m_wndDepositAddBtn);
+        else
+            LayoutCardHeader(rectCard, wndTitle, wndCount, m_wndSettleEditBtn, m_wndSettleDeleteBtn, m_wndSettleAddBtn);
         CRect rectGrid(rectCard.left + SAGE_BORDER_THICKNESS, rectCard.top + SAGE_CARD_HEADER_HEIGHT,
                        rectCard.right - SAGE_BORDER_THICKNESS, rectCard.bottom - SAGE_BORDER_THICKNESS);
         if (nCard == 0)
@@ -419,6 +468,30 @@ void SagePrepaymentPanel::LayoutDetail(const CRect& rectArea) {
         else
             ConfigureSettleGrid(rectGrid.Width());
         wndGrid.MoveWindow(rectGrid);
+    }
+}
+
+void SagePrepaymentPanel::LayoutCardHeader(const CRect& rectCard, CSageLabel& wndTitle, CSageLabel& wndCount, CSageButton& wndEdit,
+                                           CSageButton& wndDelete, CSageButton& wndAdd) {
+    int nLeft = rectCard.left + SAGE_CARD_PADDING;
+    int nHeaderTop = rectCard.top + SAGE_BORDER_THICKNESS;
+    int nHeaderHeight = SAGE_CARD_HEADER_HEIGHT - SAGE_BORDER_THICKNESS;
+    CString strText;
+    wndTitle.GetWindowText(strText);
+    int nTitleWidth = MeasureText(strText, SAGE_FONT_HEADER);
+    wndTitle.MoveWindow(nLeft, nHeaderTop, nTitleWidth, nHeaderHeight);
+    wndCount.GetWindowText(strText);
+    int nCountLeft = nLeft + nTitleWidth + SAGE_PREPAYMENT_HEADER_COUNT_GAP;
+    wndCount.MoveWindow(nCountLeft, nHeaderTop, MeasureText(strText, SAGE_FONT_CAPTION), nHeaderHeight);
+    wndTitle.Invalidate();
+    wndCount.Invalidate();
+    int nButtonTop = rectCard.top + (SAGE_CARD_HEADER_HEIGHT - SAGE_BUTTON_HEIGHT) / 2;
+    int nRight = rectCard.right - SAGE_CARD_PADDING;
+    for (CSageButton* pButton : { &wndAdd, &wndDelete, &wndEdit }) {
+        pButton->GetWindowText(strText);
+        int nWidth = MeasureHeaderButton(strText);
+        pButton->MoveWindow(nRight - nWidth, nButtonTop, nWidth, SAGE_BUTTON_HEIGHT);
+        nRight -= nWidth + SAGE_PREPAYMENT_HEADER_ITEM_GAP;
     }
 }
 
@@ -462,8 +535,11 @@ BOOL SagePrepaymentPanel::PreTranslateMessage(MSG* pMsg) {
 }
 
 void SagePrepaymentPanel::Activate() {
-    if (!IsBusy())
-        StartLoadBalances();
+    if (IsBusy())
+        return;
+    StartLoadBalances();
+    if (!m_bCandidatesReady)
+        m_loader.SubmitLoadCandidates(GetSafeHwnd());
 }
 
 BOOL SagePrepaymentPanel::IsBusy() const {
@@ -494,6 +570,7 @@ LRESULT SagePrepaymentPanel::OnBalancesLoaded(WPARAM wParam, LPARAM lParam) {
     if (!pResult->bSuccess) {
         m_wndBalanceState.SetContent(SAGE_UI_PREPAYMENT_ERROR_TITLE, pResult->strError);
         delete pResult;
+        m_strSavedStatus.Empty();
         m_nState = SAGE_PREPAYMENT_VIEW_ERROR;
         ApplyFilter();
         return 0;
@@ -502,8 +579,10 @@ LRESULT SagePrepaymentPanel::OnBalancesLoaded(WPARAM wParam, LPARAM lParam) {
     delete pResult;
     m_nState = SAGE_PREPAYMENT_VIEW_READY;
     ApplyFilter();
-    CString strStatus;
-    strStatus.Format(SAGE_UI_PREPAYMENT_STATUS_LOADED_FORMAT, static_cast<int>(m_arrBalances.size()));
+    CString strStatus = m_strSavedStatus;
+    m_strSavedStatus.Empty();
+    if (strStatus.IsEmpty())
+        strStatus.Format(SAGE_UI_PREPAYMENT_STATUS_LOADED_FORMAT, static_cast<int>(m_arrBalances.size()));
     NotifyStatus(strStatus);
     if (m_bHasDetail) {
         int nIndex = FindBalanceIndex(m_strCompany, m_strProfessor);
@@ -592,6 +671,7 @@ void SagePrepaymentPanel::UpdateBalanceSummary() {
 LRESULT SagePrepaymentPanel::OnGridSelectionChanged(WPARAM wParam, LPARAM lParam) {
     UNREFERENCED_PARAMETER(wParam);
     UNREFERENCED_PARAMETER(lParam);
+    UpdateEditButtons();
     if (::GetFocus() != m_wndBalanceGrid.GetSafeHwnd())
         return 0;
     int nRow = m_wndBalanceGrid.GetSelection().GetFirstSelectedRow();
@@ -673,7 +753,10 @@ void SagePrepaymentPanel::ShowDetail() {
     for (CWnd* pWnd : { static_cast<CWnd*>(&m_wndDetailTitle), static_cast<CWnd*>(&m_wndDetailSummary),
                         static_cast<CWnd*>(&m_wndDepositTitle), static_cast<CWnd*>(&m_wndDepositCount),
                         static_cast<CWnd*>(&m_wndDepositGrid), static_cast<CWnd*>(&m_wndSettleTitle),
-                        static_cast<CWnd*>(&m_wndSettleCount), static_cast<CWnd*>(&m_wndSettleGrid) })
+                        static_cast<CWnd*>(&m_wndSettleCount), static_cast<CWnd*>(&m_wndSettleGrid),
+                        static_cast<CWnd*>(&m_wndDepositEditBtn), static_cast<CWnd*>(&m_wndDepositDeleteBtn),
+                        static_cast<CWnd*>(&m_wndDepositAddBtn), static_cast<CWnd*>(&m_wndSettleEditBtn),
+                        static_cast<CWnd*>(&m_wndSettleDeleteBtn), static_cast<CWnd*>(&m_wndSettleAddBtn) })
         pWnd->ShowWindow(bShow ? SW_SHOW : SW_HIDE);
     if (m_bHasDetail && m_bDetailError) {
         m_wndDetailTitle.ShowWindow(SW_SHOW);
@@ -683,6 +766,8 @@ void SagePrepaymentPanel::ShowDetail() {
     m_wndDetailState.Invalidate();
     if (!m_rectLayout.IsRectEmpty())
         Layout(m_rectLayout);
+    SelectPendingRow();
+    UpdateEditButtons();
 }
 
 void SagePrepaymentPanel::ClearDetail() {
@@ -700,4 +785,176 @@ void SagePrepaymentPanel::NotifyStatus(const CString& strStatus) {
     if (pParent == NULL || !::IsWindow(pParent->GetSafeHwnd()))
         return;
     pParent->SendMessage(WM_SAGE_WORKSPACE_STATUS, 0, reinterpret_cast<LPARAM>(strStatus.GetString()));
+}
+
+int SagePrepaymentPanel::FindSelectedRow(const CSageGridCtrl& wndGrid, int nRowCount) const {
+    if (wndGrid.GetSelection().GetSelectedCount() != 1)
+        return SAGE_GRID_NO_ROW;
+    int nRow = wndGrid.GetSelection().GetFirstSelectedRow();
+    return (nRow >= 0 && nRow < nRowCount) ? nRow : SAGE_GRID_NO_ROW;
+}
+
+void SagePrepaymentPanel::UpdateEditButtons() {
+    BOOL bDetailReady = (m_bHasDetail && !m_bDetailError && !m_bSaving) ? TRUE : FALSE;
+    BOOL bDeposit = (bDetailReady && FindSelectedRow(m_wndDepositGrid, static_cast<int>(m_detail.arrDeposits.size())) >= 0) ? TRUE : FALSE;
+    BOOL bSettle = (bDetailReady && FindSelectedRow(m_wndSettleGrid, static_cast<int>(m_detail.arrSettles.size())) >= 0) ? TRUE : FALSE;
+    m_wndDepositEditBtn.EnableWindow(bDeposit);
+    m_wndDepositDeleteBtn.EnableWindow(bDeposit);
+    m_wndSettleEditBtn.EnableWindow(bSettle);
+    m_wndSettleDeleteBtn.EnableWindow(bSettle);
+    m_wndDepositAddBtn.EnableWindow(m_bSaving ? FALSE : TRUE);
+    m_wndSettleAddBtn.EnableWindow(bDetailReady);
+}
+
+void SagePrepaymentPanel::OnDepositAdd() {
+    if (m_bSaving)
+        return;
+    SagePrepaymentDepositInputDto input;
+    if (m_bHasDetail) {
+        input.strCompany = m_strCompany;
+        input.strProfessor = m_strProfessor;
+    }
+    input.strDate = SageIsoDate::Today();
+    OpenDepositDialog(input, 0);
+}
+
+void SagePrepaymentPanel::OnDepositEdit() {
+    int nRow = FindSelectedRow(m_wndDepositGrid, static_cast<int>(m_detail.arrDeposits.size()));
+    if (m_bSaving || nRow == SAGE_GRID_NO_ROW)
+        return;
+    const SagePrepaymentDepositDto& deposit = m_detail.arrDeposits[nRow];
+    OpenDepositDialog(SagePrepaymentEditor::BuildDepositInput(m_strCompany, m_strProfessor, deposit), deposit.nId);
+}
+
+void SagePrepaymentPanel::OpenDepositDialog(const SagePrepaymentDepositInputDto& input, __int64 nId) {
+    SagePrepaymentDepositDlg dlg(input, nId, m_arrBalances, this);
+    if (dlg.DoModal() != IDOK)
+        return;
+    BeginSave(m_loader.SubmitSaveDeposit(GetSafeHwnd(), dlg.GetDeposit()), SAGE_PREPAYMENT_SAVE_DEPOSIT);
+}
+
+void SagePrepaymentPanel::OnSettleAdd() {
+    if (m_bSaving || !m_bHasDetail || m_bDetailError)
+        return;
+    SagePrepaymentSettleInputDto input;
+    input.strSettleDate = SageIsoDate::Today();
+    OpenSettleDialog(input, CString(), 0);
+}
+
+void SagePrepaymentPanel::OnSettleEdit() {
+    int nRow = FindSelectedRow(m_wndSettleGrid, static_cast<int>(m_detail.arrSettles.size()));
+    if (m_bSaving || nRow == SAGE_GRID_NO_ROW)
+        return;
+    const SagePrepaymentSettleDto& settle = m_detail.arrSettles[nRow];
+    OpenSettleDialog(SagePrepaymentEditor::BuildSettleInput(settle), settle.strSettleDate, settle.nId);
+}
+
+void SagePrepaymentPanel::OpenSettleDialog(const SagePrepaymentSettleInputDto& input, const CString& strStoredDate, __int64 nId) {
+    SagePrepaymentSettleSaveDto target;
+    target.nId = nId;
+    target.strCompany = m_strCompany;
+    target.strProfessor = m_strProfessor;
+    SagePrepaymentSettleSources sources(m_arrCandidates, m_arrCandidateKeys, m_arrUnits);
+    SagePrepaymentSettleDlg dlg(input, strStoredDate, target, sources, this);
+    if (dlg.DoModal() != IDOK)
+        return;
+    BeginSave(m_loader.SubmitSaveSettle(GetSafeHwnd(), dlg.GetSettle()), SAGE_PREPAYMENT_SAVE_SETTLE);
+}
+
+void SagePrepaymentPanel::OnDepositDelete() {
+    int nRow = FindSelectedRow(m_wndDepositGrid, static_cast<int>(m_detail.arrDeposits.size()));
+    if (m_bSaving || nRow == SAGE_GRID_NO_ROW)
+        return;
+    const SagePrepaymentDepositDto& deposit = m_detail.arrDeposits[nRow];
+    CString strQuestion;
+    strQuestion.Format(SAGE_UI_PREPAYMENT_DELETE_DEPOSIT_FORMAT, SagePrepaymentLedger::FormatDepositDate(deposit).GetString(),
+                       FormatMoneyNumber(deposit.total).GetString());
+    SubmitDelete(deposit.nId, strQuestion);
+}
+
+void SagePrepaymentPanel::OnSettleDelete() {
+    int nRow = FindSelectedRow(m_wndSettleGrid, static_cast<int>(m_detail.arrSettles.size()));
+    if (m_bSaving || nRow == SAGE_GRID_NO_ROW)
+        return;
+    const SagePrepaymentSettleDto& settle = m_detail.arrSettles[nRow];
+    CString strQuestion;
+    strQuestion.Format(SAGE_UI_PREPAYMENT_DELETE_SETTLE_FORMAT, settle.strItemName.GetString(), FormatMoneyNumber(settle.total).GetString());
+    SubmitDelete(settle.nId, strQuestion);
+}
+
+void SagePrepaymentPanel::SubmitDelete(__int64 nId, const CString& strQuestion) {
+    if (ShowSageMessageBox(strQuestion, MB_YESNO | MB_ICONWARNING, this) != IDYES)
+        return;
+    BeginSave(m_loader.SubmitDelete(GetSafeHwnd(), nId), SAGE_PREPAYMENT_SAVE_DELETE);
+}
+
+void SagePrepaymentPanel::BeginSave(BOOL bSubmitted, SagePrepaymentSaveAction nAction) {
+    if (!bSubmitted) {
+        ShowSageMessageBox(SAGE_UI_PREPAYMENT_WORKER_FAILED, MB_ICONERROR, this);
+        return;
+    }
+    m_bSaving = TRUE;
+    m_nPendingAction = nAction;
+    UpdateEditButtons();
+}
+
+LRESULT SagePrepaymentPanel::OnSaved(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(wParam);
+    SagePrepaymentSaveResult* pResult = reinterpret_cast<SagePrepaymentSaveResult*>(lParam);
+    if (pResult == NULL)
+        return 0;
+    m_bSaving = FALSE;
+    if (!pResult->bSuccess) {
+        CString strError = pResult->strError;
+        delete pResult;
+        UpdateEditButtons();
+        ShowSageMessageBox(strError, MB_ICONERROR, this);
+        return 0;
+    }
+    m_nPendingAction = pResult->nAction;
+    m_nPendingId = pResult->nSavedId;
+    if (pResult->nAction != SAGE_PREPAYMENT_SAVE_DELETE) {
+        m_strCompany = pResult->strCompany;
+        m_strProfessor = pResult->strProfessor;
+        m_bHasDetail = TRUE;
+    }
+    m_strSavedStatus = (pResult->nAction == SAGE_PREPAYMENT_SAVE_DEPOSIT) ? SAGE_UI_PREPAYMENT_SAVED_DEPOSIT
+        : (pResult->nAction == SAGE_PREPAYMENT_SAVE_SETTLE) ? SAGE_UI_PREPAYMENT_SAVED_SETTLE : SAGE_UI_PREPAYMENT_DELETED;
+    delete pResult;
+    UpdateEditButtons();
+    StartLoadBalances();
+    return 0;
+}
+
+void SagePrepaymentPanel::SelectPendingRow() {
+    __int64 nId = m_nPendingId;
+    m_nPendingId = 0;
+    if (nId == 0 || !m_bHasDetail || m_bDetailError)
+        return;
+    BOOL bDeposit = (m_nPendingAction == SAGE_PREPAYMENT_SAVE_DEPOSIT) ? TRUE : FALSE;
+    CSageGridCtrl& wndGrid = bDeposit ? m_wndDepositGrid : m_wndSettleGrid;
+    int nCount = bDeposit ? static_cast<int>(m_detail.arrDeposits.size()) : static_cast<int>(m_detail.arrSettles.size());
+    for (int i = 0; i < nCount; ++i) {
+        __int64 nRowId = bDeposit ? m_detail.arrDeposits[i].nId : m_detail.arrSettles[i].nId;
+        if (nRowId == nId) {
+            wndGrid.SelectOnlyRow(i);
+            wndGrid.ScrollRowIntoView(i);
+            return;
+        }
+    }
+}
+
+LRESULT SagePrepaymentPanel::OnCandidatesLoaded(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(wParam);
+    SagePrepaymentCandidatesResult* pResult = reinterpret_cast<SagePrepaymentCandidatesResult*>(lParam);
+    if (pResult == NULL)
+        return 0;
+    if (pResult->bSuccess) {
+        m_arrCandidates.swap(pResult->arrCandidates);
+        SagePrepaymentEditor::BuildOrderSearchKeys(m_arrCandidates, m_arrCandidateKeys);
+        SagePrepaymentEditor::CollectUnits(m_arrCandidates, m_arrUnits);
+        m_bCandidatesReady = TRUE;
+    }
+    delete pResult;
+    return 0;
 }

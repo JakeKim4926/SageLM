@@ -36,6 +36,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\prepayment\SagePrepaymentEditorTests.cpp">
+      <Filter>테스트\core\prepayment</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\prepayment\SagePrepaymentEditor.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\prepayment\SagePrepaymentLedgerTests.cpp">
       <Filter>테스트\core\prepayment</Filter>
     </ClCompile>

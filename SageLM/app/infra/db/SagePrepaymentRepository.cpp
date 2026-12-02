@@ -14,12 +14,35 @@ constexpr const char* SAGE_PREPAYMENT_SQL_BALANCES =
 constexpr const char* SAGE_PREPAYMENT_SQL_DEPOSITS =
     "SELECT id, deposit_year, deposit_year_raw, deposit_month, deposit_month_raw, deposit_day, deposit_day_raw, "
     "deposit_supply_amount, deposit_supply_amount_raw, deposit_total, deposit_total_raw, memo "
-    "FROM SagePrepayment WHERE kind = ? AND IFNULL(company, '') = ? AND IFNULL(professor, '') = ? ORDER BY source_row, id";
+    "FROM SagePrepayment WHERE kind = ? AND IFNULL(company, '') = ? AND IFNULL(professor, '') = ? ORDER BY id";
 constexpr const char* SAGE_PREPAYMENT_SQL_SETTLES =
     "SELECT id, settle_date, order_no, item_name, quantity, quantity_raw, unit, unit_price, unit_price_raw, "
     "settle_supply_amount, settle_supply_amount_raw, settle_vat, settle_vat_raw, settle_total, settle_total_raw, memo "
-    "FROM SagePrepayment WHERE kind = ? AND IFNULL(company, '') = ? AND IFNULL(professor, '') = ? ORDER BY source_row, id";
+    "FROM SagePrepayment WHERE kind = ? AND IFNULL(company, '') = ? AND IFNULL(professor, '') = ? ORDER BY id";
+constexpr const char* SAGE_PREPAYMENT_SQL_ORDER_CANDIDATES =
+    "SELECT order_no, item_name, quantity, quantity_raw, unit, unit_price, unit_price_raw FROM SageOrderItem "
+    "WHERE order_no IS NOT NULL AND order_no <> '' ORDER BY id DESC";
+constexpr const char* SAGE_PREPAYMENT_SQL_INSERT_DEPOSIT =
+    "INSERT INTO SagePrepayment (source_row, kind, company, professor, deposit_year, deposit_month, deposit_day, "
+    "deposit_supply_amount, deposit_total, memo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+constexpr const char* SAGE_PREPAYMENT_SQL_UPDATE_DEPOSIT =
+    "UPDATE SagePrepayment SET kind = ?, company = ?, professor = ?, "
+    "deposit_year = ?, deposit_year_raw = NULL, deposit_month = ?, deposit_month_raw = NULL, deposit_day = ?, deposit_day_raw = NULL, "
+    "deposit_supply_amount = ?, deposit_supply_amount_raw = NULL, deposit_total = ?, deposit_total_raw = NULL, memo = ? "
+    "WHERE id = ?";
+constexpr const char* SAGE_PREPAYMENT_SQL_INSERT_SETTLE =
+    "INSERT INTO SagePrepayment (source_row, kind, company, professor, settle_date, order_no, item_name, quantity, unit, unit_price, "
+    "settle_supply_amount, settle_vat, settle_total, memo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+constexpr const char* SAGE_PREPAYMENT_SQL_UPDATE_SETTLE =
+    "UPDATE SagePrepayment SET kind = ?, company = ?, professor = ?, settle_date = ?, order_no = ?, "
+    "item_name = ?, quantity = ?, quantity_raw = NULL, unit = ?, unit_price = ?, unit_price_raw = NULL, "
+    "settle_supply_amount = ?, settle_supply_amount_raw = NULL, settle_vat = ?, settle_vat_raw = NULL, "
+    "settle_total = ?, settle_total_raw = NULL, memo = ? WHERE id = ?";
+constexpr const char* SAGE_PREPAYMENT_SQL_DELETE = "DELETE FROM SagePrepayment WHERE id = ?";
+constexpr int SAGE_PREPAYMENT_APP_SOURCE_ROW = 0;
+constexpr int SAGE_PREPAYMENT_FIRST_PARAM = 1;
 constexpr LPCWSTR SAGE_UI_PREPAYMENT_DB_CLOSED = L"SQLite DB가 열려 있지 않습니다.";
+constexpr LPCWSTR SAGE_UI_PREPAYMENT_ROW_MISSING = L"선택한 행을 찾지 못했습니다. 다른 곳에서 지웠을 수 있습니다.";
 
 enum SagePrepaymentBalanceColumn
 {
@@ -80,6 +103,17 @@ enum SagePrepaymentSettleColumn
     SAGE_PREPAYMENT_SETTLE_COL_TOTAL,
     SAGE_PREPAYMENT_SETTLE_COL_TOTAL_RAW,
     SAGE_PREPAYMENT_SETTLE_COL_MEMO
+};
+
+enum SagePrepaymentCandidateColumn
+{
+    SAGE_PREPAYMENT_CANDIDATE_COL_ORDER_NO,
+    SAGE_PREPAYMENT_CANDIDATE_COL_ITEM_NAME,
+    SAGE_PREPAYMENT_CANDIDATE_COL_QUANTITY,
+    SAGE_PREPAYMENT_CANDIDATE_COL_QUANTITY_RAW,
+    SAGE_PREPAYMENT_CANDIDATE_COL_UNIT,
+    SAGE_PREPAYMENT_CANDIDATE_COL_UNIT_PRICE,
+    SAGE_PREPAYMENT_CANDIDATE_COL_UNIT_PRICE_RAW
 };
 
 SagePrepaymentNumberDto ReadNumber(sqlite3_stmt* pStatement, int nValueColumn, int nRawColumn) {
@@ -215,4 +249,110 @@ BOOL SagePrepaymentRepository::LoadSettles(const CString& strCompany, const CStr
         arrSettles.push_back(settle);
     }
     return FinishSteps(pStatement, nResult, strError);
+}
+
+BOOL SagePrepaymentRepository::LoadOrderCandidates(std::vector<SagePrepaymentOrderCandidateDto>& arrCandidates, CString& strError) {
+    arrCandidates.clear();
+    sqlite3_stmt* pStatement = NULL;
+    if (!Prepare(SAGE_PREPAYMENT_SQL_ORDER_CANDIDATES, pStatement, strError))
+        return FALSE;
+    int nResult = SQLITE_ROW;
+    while ((nResult = sqlite3_step(pStatement)) == SQLITE_ROW) {
+        SagePrepaymentOrderCandidateDto candidate;
+        candidate.strOrderNo = RepositoryHelper::GetColumnText(pStatement, SAGE_PREPAYMENT_CANDIDATE_COL_ORDER_NO);
+        candidate.strItemName = RepositoryHelper::GetColumnText(pStatement, SAGE_PREPAYMENT_CANDIDATE_COL_ITEM_NAME);
+        candidate.quantity = ReadNumber(pStatement, SAGE_PREPAYMENT_CANDIDATE_COL_QUANTITY, SAGE_PREPAYMENT_CANDIDATE_COL_QUANTITY_RAW);
+        candidate.strUnit = RepositoryHelper::GetColumnText(pStatement, SAGE_PREPAYMENT_CANDIDATE_COL_UNIT);
+        candidate.unitPrice = ReadNumber(pStatement, SAGE_PREPAYMENT_CANDIDATE_COL_UNIT_PRICE, SAGE_PREPAYMENT_CANDIDATE_COL_UNIT_PRICE_RAW);
+        arrCandidates.push_back(candidate);
+    }
+    return FinishSteps(pStatement, nResult, strError);
+}
+
+BOOL SagePrepaymentRepository::BindDepositFields(sqlite3_stmt* pStatement, int& nIndex, const SagePrepaymentDepositSaveDto& deposit,
+                                                 CString& strError) {
+    return RepositoryHelper::BindInt(pStatement, nIndex++, SAGE_PREPAYMENT_KIND_DEPOSIT, strError)
+        && RepositoryHelper::BindText(pStatement, nIndex++, deposit.strCompany, strError)
+        && RepositoryHelper::BindText(pStatement, nIndex++, deposit.strProfessor, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, deposit.nYear, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, deposit.nMonth, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, deposit.nDay, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, deposit.nSupply, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, deposit.nTotal, strError)
+        && BindOptionalText(pStatement, nIndex++, deposit.strMemo, strError);
+}
+
+BOOL SagePrepaymentRepository::BindSettleFields(sqlite3_stmt* pStatement, int& nIndex, const SagePrepaymentSettleSaveDto& settle,
+                                                CString& strError) {
+    return RepositoryHelper::BindInt(pStatement, nIndex++, SAGE_PREPAYMENT_KIND_SETTLEMENT, strError)
+        && RepositoryHelper::BindText(pStatement, nIndex++, settle.strCompany, strError)
+        && RepositoryHelper::BindText(pStatement, nIndex++, settle.strProfessor, strError)
+        && RepositoryHelper::BindText(pStatement, nIndex++, settle.strSettleDate, strError)
+        && BindOptionalText(pStatement, nIndex++, settle.strOrderNo, strError)
+        && RepositoryHelper::BindText(pStatement, nIndex++, settle.strItemName, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, settle.nQuantity, strError)
+        && BindOptionalText(pStatement, nIndex++, settle.strUnit, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, settle.nUnitPrice, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, settle.nSupply, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, settle.nVat, strError)
+        && RepositoryHelper::BindInt64(pStatement, nIndex++, settle.nTotal, strError)
+        && BindOptionalText(pStatement, nIndex++, settle.strMemo, strError);
+}
+
+BOOL SagePrepaymentRepository::BindOptionalText(sqlite3_stmt* pStatement, int nIndex, const CString& strValue, CString& strError) {
+    if (strValue.IsEmpty())
+        return RepositoryHelper::BindNull(pStatement, nIndex, strError);
+    return RepositoryHelper::BindText(pStatement, nIndex, strValue, strError);
+}
+
+BOOL SagePrepaymentRepository::RunWrite(sqlite3_stmt* pStatement, BOOL bBound, __int64 nId, __int64& nSavedId, CString& strError) {
+    int nResult = bBound ? sqlite3_step(pStatement) : SQLITE_ERROR;
+    sqlite3_finalize(pStatement);
+    if (!bBound)
+        return FALSE;
+    if (nResult != SQLITE_DONE) {
+        strError = RepositoryHelper::GetLastError(m_pSqlContext->GetDb());
+        return FALSE;
+    }
+    if (nId != 0 && sqlite3_changes(m_pSqlContext->GetDb()) == 0) {
+        strError = SAGE_UI_PREPAYMENT_ROW_MISSING;
+        return FALSE;
+    }
+    nSavedId = (nId == 0) ? sqlite3_last_insert_rowid(m_pSqlContext->GetDb()) : nId;
+    return TRUE;
+}
+
+BOOL SagePrepaymentRepository::SaveDeposit(const SagePrepaymentDepositSaveDto& deposit, __int64& nSavedId, CString& strError) {
+    nSavedId = deposit.nId;
+    BOOL bInsert = (deposit.nId == 0) ? TRUE : FALSE;
+    sqlite3_stmt* pStatement = NULL;
+    if (!Prepare(bInsert ? SAGE_PREPAYMENT_SQL_INSERT_DEPOSIT : SAGE_PREPAYMENT_SQL_UPDATE_DEPOSIT, pStatement, strError))
+        return FALSE;
+    int nIndex = SAGE_PREPAYMENT_FIRST_PARAM;
+    BOOL bBound = (!bInsert || RepositoryHelper::BindInt(pStatement, nIndex++, SAGE_PREPAYMENT_APP_SOURCE_ROW, strError))
+        && BindDepositFields(pStatement, nIndex, deposit, strError)
+        && (bInsert || RepositoryHelper::BindInt64(pStatement, nIndex, deposit.nId, strError));
+    return RunWrite(pStatement, bBound, deposit.nId, nSavedId, strError);
+}
+
+BOOL SagePrepaymentRepository::SaveSettle(const SagePrepaymentSettleSaveDto& settle, __int64& nSavedId, CString& strError) {
+    nSavedId = settle.nId;
+    BOOL bInsert = (settle.nId == 0) ? TRUE : FALSE;
+    sqlite3_stmt* pStatement = NULL;
+    if (!Prepare(bInsert ? SAGE_PREPAYMENT_SQL_INSERT_SETTLE : SAGE_PREPAYMENT_SQL_UPDATE_SETTLE, pStatement, strError))
+        return FALSE;
+    int nIndex = SAGE_PREPAYMENT_FIRST_PARAM;
+    BOOL bBound = (!bInsert || RepositoryHelper::BindInt(pStatement, nIndex++, SAGE_PREPAYMENT_APP_SOURCE_ROW, strError))
+        && BindSettleFields(pStatement, nIndex, settle, strError)
+        && (bInsert || RepositoryHelper::BindInt64(pStatement, nIndex, settle.nId, strError));
+    return RunWrite(pStatement, bBound, settle.nId, nSavedId, strError);
+}
+
+BOOL SagePrepaymentRepository::DeleteEntry(__int64 nId, CString& strError) {
+    sqlite3_stmt* pStatement = NULL;
+    if (!Prepare(SAGE_PREPAYMENT_SQL_DELETE, pStatement, strError))
+        return FALSE;
+    __int64 nDeletedId = 0;
+    BOOL bBound = RepositoryHelper::BindInt64(pStatement, SAGE_PREPAYMENT_FIRST_PARAM, nId, strError);
+    return RunWrite(pStatement, bBound, nId, nDeletedId, strError);
 }

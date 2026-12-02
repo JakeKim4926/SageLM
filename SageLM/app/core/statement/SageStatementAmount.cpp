@@ -13,6 +13,8 @@ SageMoney CalcItemsSupply(const std::vector<SageStatementItemDto>& arrItems) {
 }
 
 SageMoney CalcStatementTax(SageMoney nSupply) {
+    if (nSupply < 0)
+        return -CalcStatementTax(-nSupply);
     return (nSupply * SAGE_STATEMENT_TAX_PERCENT + SAGE_PERCENT_BASE / 2) / SAGE_PERCENT_BASE;
 }
 

@@ -7,6 +7,18 @@
 
 ## 열린 항목
 
+### [2026-12-02] 범위 — 선수금 입금·반제 수정의 남은 것
+- 위치: `app/ui/panels/SagePrepaymentPanel.cpp` · `app/ui/dialogs/SagePrepaymentSettleDlg.cpp` · `app/infra/db/SagePrepaymentRepository.cpp`
+- 설명: ① 행을 지워도 이관 때 그 행에 붙은 셀 메모(`SageCellMemo`)는 남는다 — 이 테이블은 앱 어디에서도 읽지 않고, 원장 행 삭제도 같다 ② 원장 수주번호 후보(33,025건)는 화면을 처음 열 때 한 번 읽는다 — 그 뒤 원장에 생긴 번호는 앱을 다시 켜야 나오고, 읽기에 실패하면 안내 없이 후보만 안 나온다 ③ 반제 창 금액 띠 숫자는 목록 반굵은 글꼴(9.8pt) — 디자인 12px과 실측 비교 안 함, 폭 488에 세 금액이 들어가는지는 7,180,000.3원 행으로만 확인 ④ 다른 곳에서 지운 행을 수정·삭제하면 「선택한 행을 찾지 못했습니다」 오류는 뜨지만 목록은 저절로 새로 읽지 않는다(앱 시험으로 확인)
+- 위험도: 낮음
+- 후속: ①은 셀 메모를 화면에 띄울 때 원장과 함께, ②④는 원장 갱신 연동·다중 사용자가 생기면, ③은 S2 디자인 점검 때
+
+### [2026-12-02] 기존부채 — 콤보 높이를 맞추면 목록의 비슷한 항목으로 글자가 바뀐다
+- 위치: `app/ui/drawing/SageComboBox.cpp` (`ApplyFieldHeight`) · `app/ui/dialogs/SageLedgerRowDlg.cpp` · `app/ui/panels/SageOrderPanel.cpp`
+- 설명: 드롭다운 콤보에 값을 넣은 뒤 배치(`ApplyFieldHeight`)하면 대소문자 무시로 맞는 목록 항목의 글자로 바뀐다. 선수금 반제 창에서 단위 「ea」→「EA」 저장을 앱 시험으로 확인했고, 두 선수금 창은 배치 뒤 글자를 다시 넣어 막았다. 행 수정 창·주문 입력 콤보는 확인하지 않았다
+- 위험도: 중
+- 후속: 8-B 머지 직후 별도 `fix/` 브랜치에서 `CSageComboBox::ApplyFieldHeight`가 편집 글자를 지키게 고치고 선수금 창의 우회 코드를 걷어낸다
+
 ### [2026-12-02] 범위 — 거래처 설정 화면의 남은 것
 - 위치: `app/ui/panels/SageCompanyNamesPanel.cpp` · `SageSplitRulePanel.cpp` · `SageCompanyAddDlg.cpp`
 - 설명: ① 상호 추가 창의 정식명칭 칸 안내 글(cue banner)이 보이지 않는다(테마를 끈 에디트) ② 「상호 추가」 버튼 폭 112는 목업 실측 없이 정한 값 ③ 「정식명칭 없음 N」 배지는 개수만 보여 주고 누르면 거르지 않는다 ④ 원장 상호 표기는 고칠 수 없다(원장 행과 이어지는 열쇠) ⑤ 검색칸 안내 글이 비어 보인다(단가 화면과 같은 공통 컨트롤)

@@ -203,3 +203,8 @@
 - **목적**: Step 8-A 선수금현황 보기 (SPEC R-PP-1·2·5·7)
 - **변경 내용**: SPEC R-PP-1(반제 메모)·R-PP-5(반제날짜)·R-PP-6(수주번호 자동완성)·R-PP-7(입금 연도 두 자리) 추가. core `app/core/prepayment`(DTO · `ISagePrepaymentStore` · `SagePrepaymentAccess` · `SagePrepaymentLedger`). infra `SagePrepaymentRepository`. ui 사이드바 「원장 > 선수금현황」(선납서 다음), `SagePrepaymentPanel` · `SagePrepaymentLoader`. 공통 `CSageFilterPillBar::SetSurfaceColor`(흰 카드 위 회색 띠 제거)
 - **검증**: verify 통과(테스트 199, 신규 6). 앱 실행 — 거래처 266곳·잔액 있음 190·마이너스 41·잔액 합 2,640,077,212.6원, 고대구로 강상희 입금 27건 73,286,900원 · 반제 113건 34,392,000원 · 잔액 38,894,900원(DB 합계와 일치), 입금 날짜가 「0020-02-21」로 보여 사용자 결정으로 2000을 더해 「2020-02-21」, 「고대구로」 검색 + 「잔액 마이너스」 → 18곳 · 합 -3,865,404.3원, 밀린 행 45280 · 고대구로병원은 반제 1건 원문 그대로. 읽기만 해서 개발 DB 해시 그대로. 검색칸 안내 문구가 안 보이는 것은 선납서 품목명 칸도 같아 이번 범위 밖
+
+## [2026-12-02] feature/prepayment-edit
+- **목적**: Step 8-B 선수금 입금·반제 추가·수정·삭제 (SPEC R-PP-3·4·5·6·7)
+- **변경 내용**: core `SagePrepaymentEditor`(입금 합계 ×1.1, 반제 금액 계산, 입력 검사, 원장 수주번호 후보 찾기·채우기, 단위 모으기). infra `SagePrepaymentRepository` 입금·반제 저장·삭제·수주번호 후보 읽기 — 다른 곳에서 지운 행을 수정·삭제하면 「선택한 행을 찾지 못했습니다」 오류. ui `SagePrepaymentDepositDlg`·`SagePrepaymentSettleDlg`, 표마다 수정·삭제·추가 버튼과 삭제 확인창. 공통 `CSageButton`·`CSageSummaryBar` 보강. 함께 고침: `CalcStatementTax`가 음수 공급가액에서 0.01원 틀리던 반올림(−3,000,005 → −300,000.49)을 대칭 반올림으로
+- **검증**: verify 통과(테스트 210, 신규 11). 앱 실행(아주대 · 김소희) — 입금 추가(합계 ×1.1 자동)·수정, 반제 추가(수주번호 후보 ↓·Enter로 채움, 금액 계산, 잘못된 날짜 오류), 이관 반제 수정(날짜 원문·단위 소문자 유지), 입금·반제 삭제(확인창) — 화면 합계·DB 반영 확인. 앱 밖에서 지운 입금 행을 삭제·수정 → 두 경우 모두 오류창. 시험 중 고친 것: 단위 「ea」→「EA」 말없이 저장(콤보 배치 뒤 글자 다시 넣음 — 공통 원인은 DEBT_LOG), 후보 목록 겹쳐 그림, 금액 띠 「합계」 잘림, 저장 뒤 요약 라벨 잘림. 시험 뒤 개발 DB 백업으로 되돌림

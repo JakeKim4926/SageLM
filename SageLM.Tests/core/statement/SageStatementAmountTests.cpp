@@ -13,6 +13,8 @@ public:
         Assert::AreEqual(1LL, CalcStatementTax(5));
         Assert::AreEqual(0LL, CalcStatementTax(4));
         Assert::AreEqual(515450LL, CalcStatementTax(WonToMoney(51545)));
+        Assert::AreEqual(-1LL, CalcStatementTax(-5));
+        Assert::AreEqual(-30000050LL, CalcStatementTax(WonToMoney(-3000005)));
     }
 
     TEST_METHOD(CalcTotal_R_CA_1_3_MatchesSeptemberSheets) {

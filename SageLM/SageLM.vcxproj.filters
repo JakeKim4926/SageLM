@@ -153,6 +153,15 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\dialogs\SagePrepaymentSettleDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\dialogs\SagePrepaymentDepositDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\prepayment\SagePrepaymentEditor.cpp">
+      <Filter>소스 파일\app\core\prepayment</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\panels\SagePrepaymentPanel.cpp">
       <Filter>소스 파일\app\ui\panels</Filter>
     </ClCompile>
@@ -629,6 +638,15 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\dialogs\SagePrepaymentSettleDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\dialogs\SagePrepaymentDepositDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentEditor.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\panels\SagePrepaymentPanel.h">
       <Filter>헤더 파일\app\ui\panels</Filter>
     </ClInclude>

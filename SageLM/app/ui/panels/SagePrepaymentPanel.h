@@ -2,6 +2,8 @@
 
 #include "pch.h"
 #include "app/core/prepayment/SagePrepaymentDto.h"
+#include "app/core/prepayment/SagePrepaymentEditor.h"
+#include "app/ui/drawing/SageUiResources.h"
 #include "app/ui/prepayment/SagePrepaymentLoader.h"
 #include "app/ui/drawing/SageGridCtrl.h"
 #include "app/ui/drawing/SageLabel.h"
@@ -9,6 +11,7 @@
 #include "app/ui/drawing/SageFilterPillBar.h"
 #include "app/ui/drawing/SageEmptyState.h"
 #include "app/ui/drawing/SageSummaryBar.h"
+#include "app/ui/drawing/SageButton.h"
 
 enum SagePrepaymentViewState
 {
@@ -74,11 +77,31 @@ protected:
     afx_msg LRESULT OnBalancesLoaded(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnDetailLoaded(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnGridSelectionChanged(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnCandidatesLoaded(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnSaved(WPARAM wParam, LPARAM lParam);
+    afx_msg void OnDepositAdd();
+    afx_msg void OnDepositEdit();
+    afx_msg void OnDepositDelete();
+    afx_msg void OnSettleAdd();
+    afx_msg void OnSettleEdit();
+    afx_msg void OnSettleDelete();
     DECLARE_MESSAGE_MAP()
 
 private:
     void CreateBalanceControls();
     void CreateDetailControls();
+    void CreateHeaderButton(CSageButton& wndButton, LPCWSTR pszText, UINT nId, SageButtonVariant nVariant, SageButtonIcon nIcon);
+    int  MeasureHeaderButton(LPCWSTR pszText);
+    int  MeasureText(const CString& strText, SageFontRole nRole);
+    void LayoutCardHeader(const CRect& rectCard, CSageLabel& wndTitle, CSageLabel& wndCount, CSageButton& wndEdit,
+                          CSageButton& wndDelete, CSageButton& wndAdd);
+    void UpdateEditButtons();
+    int  FindSelectedRow(const CSageGridCtrl& wndGrid, int nRowCount) const;
+    void OpenDepositDialog(const SagePrepaymentDepositInputDto& input, __int64 nId);
+    void OpenSettleDialog(const SagePrepaymentSettleInputDto& input, const CString& strStoredDate, __int64 nId);
+    void SubmitDelete(__int64 nId, const CString& strQuestion);
+    void BeginSave(BOOL bSubmitted, SagePrepaymentSaveAction nAction);
+    void SelectPendingRow();
     void ConfigureBalanceGrid(int nWidth);
     void ConfigureDepositGrid(int nWidth);
     void ConfigureSettleGrid(int nWidth);
@@ -116,6 +139,14 @@ private:
     int m_nBalanceColumnsWidth;
     int m_nDepositColumnsWidth;
     int m_nSettleColumnsWidth;
+    std::vector<SagePrepaymentOrderCandidateDto> m_arrCandidates;
+    std::vector<CString> m_arrCandidateKeys;
+    std::vector<CString> m_arrUnits;
+    BOOL m_bCandidatesReady;
+    BOOL m_bSaving;
+    SagePrepaymentSaveAction m_nPendingAction;
+    __int64 m_nPendingId;
+    CString m_strSavedStatus;
 
     CSageLabel m_wndBalanceTitle;
     CSageSearchBox m_wndSearch;
@@ -132,5 +163,11 @@ private:
     CSageLabel m_wndSettleTitle;
     CSageLabel m_wndSettleCount;
     CSageGridCtrl m_wndSettleGrid;
+    CSageButton m_wndDepositEditBtn;
+    CSageButton m_wndDepositDeleteBtn;
+    CSageButton m_wndDepositAddBtn;
+    CSageButton m_wndSettleEditBtn;
+    CSageButton m_wndSettleDeleteBtn;
+    CSageButton m_wndSettleAddBtn;
     CSageEmptyState m_wndDetailState;
 };
