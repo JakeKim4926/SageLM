@@ -175,6 +175,95 @@ public:
         Assert::AreEqual(1, check.m_nInvalidDates);
         Assert::IsFalse(check.m_bCanSave == TRUE);
     }
+    TEST_METHOD(MoveLine_R_TS_10_MovesToNewSheet) {
+        SageStatementBoard board;
+        board.Start(MakeTargets(3, WonToMoney(1000)), TRUE, BOARD_TODAY);
+        Assert::IsTrue(board.MoveLine(0, 1, 1) == TRUE);
+        Assert::AreEqual(static_cast<size_t>(2), board.GetSheets().size());
+        Assert::AreEqual(static_cast<size_t>(2), board.GetSheets()[0].m_arrLines.size());
+        Assert::AreEqual(static_cast<__int64>(2), board.GetSheets()[1].m_arrLines[0].m_nOrderItemId);
+        Assert::AreEqual(BOARD_TODAY, static_cast<LPCWSTR>(board.GetSheets()[1].m_strDate));
+        Assert::IsTrue(board.IsDirty() == TRUE);
+        Assert::IsFalse(board.MoveLine(0, 0, 0) == TRUE);
+    }
+
+    TEST_METHOD(SplitLine_R_TS_8_SplitsAndMergesBack) {
+        std::vector<SageStatementItemDto> arrTargets;
+        arrTargets.push_back(MakeTarget(1, 10, WonToMoney(21000)));
+        SageStatementBoard board;
+        board.Start(arrTargets, TRUE, BOARD_TODAY);
+        Assert::IsTrue(board.SplitLine(0, 0, 4, 1) == TRUE);
+        Assert::AreEqual(6, board.GetSheets()[0].m_arrLines[0].m_nQuantity);
+        Assert::AreEqual(4, board.GetSheets()[1].m_arrLines[0].m_nQuantity);
+        Assert::AreEqual(10, board.GetTargetQuantity(1));
+        Assert::IsFalse(board.SplitLine(0, 0, 7, 1) == TRUE);
+        Assert::IsTrue(board.MoveLine(1, 0, 0) == TRUE);
+        Assert::AreEqual(static_cast<size_t>(1), board.GetSheets()[0].m_arrLines.size());
+        Assert::AreEqual(10, board.GetSheets()[0].m_arrLines[0].m_nQuantity);
+        Assert::IsTrue(board.GetSheets()[1].m_arrLines.empty());
+    }
+
+    TEST_METHOD(PreviewSplit_R_TS_10_KeepsBoard) {
+        std::vector<SageStatementItemDto> arrTargets;
+        arrTargets.push_back(MakeTarget(1, 10, WonToMoney(21000)));
+        SageStatementBoard board;
+        board.Start(arrTargets, TRUE, BOARD_TODAY);
+        SageStatementBoardCheckDto check;
+        Assert::IsTrue(board.PreviewSplit(0, 0, 4, 1, check) == TRUE);
+        Assert::AreEqual(static_cast<size_t>(2), check.m_arrSheets.size());
+        Assert::AreEqual(WonToMoney(92400), check.m_arrSheets[1].m_nTotal);
+        Assert::AreEqual(static_cast<size_t>(1), board.GetSheets().size());
+        Assert::IsFalse(board.IsDirty() == TRUE);
+    }
+
+    TEST_METHOD(RemoveEmptySheet_R_TS_16_OnlyEmptyAndRenumbers) {
+        SageStatementBoard board;
+        board.Start(MakeTargets(2, WonToMoney(1000)), TRUE, BOARD_TODAY);
+        board.AddSheet();
+        board.AddSheet();
+        board.MoveLine(0, 1, 2);
+        board.SetSheetDate(2, L"2026-12-05");
+        Assert::IsFalse(board.RemoveEmptySheet(0) == TRUE);
+        Assert::IsTrue(board.RemoveEmptySheet(1) == TRUE);
+        Assert::AreEqual(static_cast<size_t>(2), board.GetSheets().size());
+        Assert::AreEqual(L"2026-12-05", static_cast<LPCWSTR>(board.GetSheets()[1].m_strDate));
+        Assert::AreEqual(static_cast<__int64>(2), board.GetSheets()[1].m_arrLines[0].m_nOrderItemId);
+    }
+
+    TEST_METHOD(SetAllIncluded_R_TS_17_TurnsAllOnAndOff) {
+        std::vector<SageStatementItemDto> arrTargets;
+        arrTargets.push_back(MakeTarget(1, 1, WonToMoney(1000)));
+        arrTargets.push_back(MakeTarget(2, 1, WonToMoney(900001)));
+        SageStatementBoard board;
+        board.Start(arrTargets, TRUE, BOARD_TODAY);
+        board.AddSheet();
+        Assert::IsFalse(board.AreAllIncluded() == TRUE);
+        board.SetAllIncluded(TRUE);
+        Assert::IsTrue(board.AreAllIncluded() == TRUE);
+        Assert::AreEqual(static_cast<__int64>(2), board.GetSheets()[1].m_arrLines[0].m_nOrderItemId);
+        board.SetAllIncluded(FALSE);
+        Assert::AreEqual(0, board.GetIncludedCount());
+        Assert::IsTrue(board.GetSheets()[0].m_arrLines.empty());
+    }
+
+    TEST_METHOD(Check_R_TS_5_R_TS_6_SplitSheets) {
+        std::vector<SageStatementItemDto> arrTargets;
+        arrTargets.push_back(MakeTarget(1, 1, WonToMoney(500000)));
+        arrTargets.push_back(MakeTarget(2, 1, WonToMoney(500000)));
+        arrTargets.push_back(MakeTarget(3, 1, WonToMoney(100000)));
+        SageStatementBoard board;
+        board.Start(arrTargets, TRUE, BOARD_TODAY);
+        board.MoveLine(0, 1, 1);
+        board.MoveLine(0, 1, 2);
+        SageStatementBoardCheckDto check;
+        board.BuildCheck(check);
+        Assert::AreEqual(2, check.m_nSameTotalSheets);
+        Assert::AreEqual(1, check.m_arrSheets[0].m_nSameTotalSheet);
+        Assert::IsTrue(check.m_arrSheets[0].m_nBadge == SAGE_STATEMENT_BADGE_OUTSIDE);
+        Assert::IsTrue(check.m_arrSheets[2].m_nBadge == SAGE_STATEMENT_BADGE_REMAINDER);
+        Assert::AreEqual(2, check.m_nOutsideTargetSheets);
+        Assert::IsFalse(check.m_bCanSave == TRUE);
+    }
 };
 
 }

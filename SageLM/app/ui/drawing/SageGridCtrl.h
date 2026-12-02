@@ -13,7 +13,10 @@ enum SageGridCellStyle
     SAGE_GRID_CELL_BADGE,
     SAGE_GRID_CELL_TOGGLE,
     SAGE_GRID_CELL_NOTE,
-    SAGE_GRID_CELL_CHECK_BOX
+    SAGE_GRID_CELL_CHECK_BOX,
+    SAGE_GRID_CELL_MENU_BUTTON,
+    SAGE_GRID_CELL_TAG_TEXT,
+    SAGE_GRID_CELL_RADIO
 };
 
 struct SageGridCell
@@ -25,6 +28,7 @@ struct SageGridCell
     }
 
     CString strText;
+    CString strTag;
     SageGridCellStyle nStyle;
     int nBadge;
     BOOL bChecked;
@@ -39,6 +43,7 @@ struct SageGridColumnSpec
         nAlign = DT_LEFT;
         nGroup = SAGE_GRID_NO_GROUP;
         bSelectionCheck = FALSE;
+        bHeaderCheck = FALSE;
     }
 
     LPCWSTR pszLetter;
@@ -47,6 +52,7 @@ struct SageGridColumnSpec
     UINT nAlign;
     int nGroup;
     BOOL bSelectionCheck;
+    BOOL bHeaderCheck;
 };
 
 struct SageGridBadgeStyle
@@ -89,6 +95,7 @@ public:
     void SetToggleOnClick(BOOL bToggle);
     void SetOutlineVisible(BOOL bVisible);
     void SetSelectionVisible(BOOL bVisible);
+    void SetHeaderChecked(BOOL bChecked);
     int  CalcHeightForRows(int nRowCount) const;
     void InvalidateRows(int nFirstRow, int nLastRow);
     void ClearSelection();
@@ -144,6 +151,9 @@ private:
     void DrawBadge(CDC& dc, const SageGridCell& cell, const CRect& rectCell, UINT nAlign);
     void DrawCheckMark(CDC& dc, const CRect& rectCell);
     void DrawToggle(CDC& dc, const SageGridCell& cell, const CRect& rectCell);
+    void DrawMenuButton(CDC& dc, const SageGridCell& cell, const CRect& rectCell);
+    void DrawTagText(CDC& dc, const SageGridCell& cell, const CRect& rectText);
+    void DrawRadio(CDC& dc, const SageGridCell& cell, const CRect& rectCell);
     void DrawFrozenBorder(CDC& dc, const CRect& rectBody);
     BOOL FindColumnRect(int nColumn, int nTop, int nBottom, CRect& rectColumn) const;
 
@@ -167,5 +177,6 @@ private:
     BOOL m_bToggleOnClick;
     BOOL m_bOutlineVisible;
     BOOL m_bSelectionVisible;
+    BOOL m_bHeaderChecked;
     SageGridRowRange m_lastNotifiedRows;
 };

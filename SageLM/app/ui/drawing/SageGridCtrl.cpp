@@ -31,7 +31,8 @@ CSageGridCtrl::CSageGridCtrl()
 	, m_bScrollBarsVisible(TRUE)
 	, m_bToggleOnClick(FALSE)
 	, m_bOutlineVisible(FALSE)
-	, m_bSelectionVisible(TRUE) {
+	, m_bSelectionVisible(TRUE)
+	, m_bHeaderChecked(FALSE) {
 }
 
 BOOL CSageGridCtrl::Create(CWnd* pParent, UINT nId) {
@@ -204,6 +205,14 @@ void CSageGridCtrl::SetOutlineVisible(BOOL bVisible) {
 
 void CSageGridCtrl::SetSelectionVisible(BOOL bVisible) {
 	m_bSelectionVisible = bVisible;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate(FALSE);
+}
+
+void CSageGridCtrl::SetHeaderChecked(BOOL bChecked) {
+	if (m_bHeaderChecked == bChecked)
+		return;
+	m_bHeaderChecked = bChecked;
 	if (::IsWindow(GetSafeHwnd()))
 		Invalidate(FALSE);
 }
@@ -500,6 +509,13 @@ void CSageGridCtrl::DrawHeaderRow(CDC& dc) {
 
 void CSageGridCtrl::DrawHeaderCell(CDC& dc, int nColumn, const CRect& rectCell) {
 	const SageGridColumnSpec& column = m_arrColumns[nColumn];
+	if (column.bHeaderCheck) {
+		CRect rectBox(0, 0, SAGE_LIST_CHECK_BOX_SIZE, SAGE_LIST_CHECK_BOX_SIZE);
+		rectBox.OffsetRect(rectCell.left + (rectCell.Width() - SAGE_LIST_CHECK_BOX_SIZE) / 2,
+			rectCell.top + (rectCell.Height() - SAGE_LIST_CHECK_BOX_SIZE) / 2);
+		SageUiStyle::DrawCheckBox(dc, rectBox, m_bHeaderChecked);
+		return;
+	}
 	CString strLetter = column.pszLetter;
 	CString strLabel = column.pszLabel;
 
@@ -634,6 +650,15 @@ void CSageGridCtrl::DrawCell(CDC& dc, int nRow, int nColumn, const CRect& rectCe
 	case SAGE_GRID_CELL_TOGGLE:
 		DrawToggle(dc, cell, rectText);
 		return;
+	case SAGE_GRID_CELL_MENU_BUTTON:
+		DrawMenuButton(dc, cell, rectCell);
+		return;
+	case SAGE_GRID_CELL_TAG_TEXT:
+		DrawTagText(dc, cell, rectText);
+		return;
+	case SAGE_GRID_CELL_RADIO:
+		DrawRadio(dc, cell, rectCell);
+		return;
 	case SAGE_GRID_CELL_CHECK_BOX: {
 		CRect rectBox(0, 0, SAGE_LIST_CHECK_BOX_SIZE, SAGE_LIST_CHECK_BOX_SIZE);
 		rectBox.OffsetRect(rectCell.left + (rectCell.Width() - SAGE_LIST_CHECK_BOX_SIZE) / 2,
@@ -683,6 +708,71 @@ void CSageGridCtrl::DrawBadge(CDC& dc, const SageGridCell& cell, const CRect& re
 
 	dc.SetTextColor(style.clrText);
 	dc.DrawText(cell.strText, rectBadge, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+}
+
+void CSageGridCtrl::DrawMenuButton(CDC& dc, const SageGridCell& cell, const CRect& rectCell) {
+	dc.SelectObject(SageUiResources::GetFont(SAGE_FONT_LIST));
+	int nTextWidth = dc.GetTextExtent(cell.strText).cx;
+	int nContentWidth = nTextWidth + SAGE_GRID_MENU_CHEVRON_GAP + SAGE_GRID_MENU_CHEVRON_HALF * 2;
+	int nLeft = rectCell.left + (rectCell.Width() - nContentWidth) / 2;
+	dc.SetTextColor(SAGE_COLOR_TEXT_MUTED);
+	CRect rectLabel(nLeft, rectCell.top, nLeft + nTextWidth, rectCell.bottom);
+	dc.DrawText(cell.strText, rectLabel, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	int nCenterX = rectLabel.right + SAGE_GRID_MENU_CHEVRON_GAP + SAGE_GRID_MENU_CHEVRON_HALF;
+	int nCenterY = rectCell.top + rectCell.Height() / 2;
+	CPen pen(PS_SOLID, SAGE_ICON_STROKE, SAGE_COLOR_TEXT_MUTED);
+	CPen* pOldPen = dc.SelectObject(&pen);
+	dc.MoveTo(nCenterX - SAGE_GRID_MENU_CHEVRON_HALF, nCenterY - SAGE_GRID_MENU_CHEVRON_HALF / 2);
+	dc.LineTo(nCenterX, nCenterY + SAGE_GRID_MENU_CHEVRON_HALF / 2);
+	dc.LineTo(nCenterX + SAGE_GRID_MENU_CHEVRON_HALF, nCenterY - SAGE_GRID_MENU_CHEVRON_HALF / 2);
+	dc.SelectObject(pOldPen);
+}
+
+void CSageGridCtrl::DrawTagText(CDC& dc, const SageGridCell& cell, const CRect& rectText) {
+	int nLeft = rectText.left;
+	if (!cell.strTag.IsEmpty()) {
+		dc.SelectObject(SageUiResources::GetFont(SAGE_FONT_CAPTION_BOLD));
+		int nTagWidth = dc.GetTextExtent(cell.strTag).cx + SAGE_LIST_BADGE_PAD_X * 2;
+		int nTop = rectText.top + (rectText.Height() - SAGE_LIST_BADGE_HEIGHT) / 2;
+		CRect rectTag(nLeft, nTop, nLeft + nTagWidth, nTop + SAGE_LIST_BADGE_HEIGHT);
+		CBrush brush(SAGE_COLOR_LIST_HEADER);
+		CPen pen(PS_SOLID, SAGE_LIST_GRID_THICKNESS, SAGE_COLOR_LIST_HEADER_BORDER);
+		CBrush* pOldBrush = dc.SelectObject(&brush);
+		CPen* pOldPen = dc.SelectObject(&pen);
+		dc.RoundRect(rectTag, CPoint(SAGE_LIST_BADGE_RADIUS * 2, SAGE_LIST_BADGE_RADIUS * 2));
+		dc.SelectObject(pOldPen);
+		dc.SelectObject(pOldBrush);
+		dc.SetTextColor(SAGE_COLOR_TEXT_MUTED);
+		dc.DrawText(cell.strTag, rectTag, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+		nLeft = rectTag.right + SAGE_GRID_TAG_GAP;
+	}
+	dc.SelectObject(SageUiResources::GetFont(SAGE_FONT_LIST));
+	dc.SetTextColor(SAGE_COLOR_TEXT);
+	CRect rectLabel(nLeft, rectText.top, rectText.right, rectText.bottom);
+	dc.DrawText(cell.strText, rectLabel, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+}
+
+void CSageGridCtrl::DrawRadio(CDC& dc, const SageGridCell& cell, const CRect& rectCell) {
+	CRect rectCircle(0, 0, SAGE_GRID_RADIO_SIZE, SAGE_GRID_RADIO_SIZE);
+	rectCircle.OffsetRect(rectCell.left + (rectCell.Width() - SAGE_GRID_RADIO_SIZE) / 2,
+		rectCell.top + (rectCell.Height() - SAGE_GRID_RADIO_SIZE) / 2);
+	CBrush brush(SAGE_COLOR_PANEL);
+	CPen pen(PS_SOLID, SAGE_BORDER_THICKNESS, cell.bChecked ? SAGE_COLOR_PRIMARY : SAGE_COLOR_BUTTON_BORDER);
+	CBrush* pOldBrush = dc.SelectObject(&brush);
+	CPen* pOldPen = dc.SelectObject(&pen);
+	dc.Ellipse(rectCircle);
+	if (cell.bChecked) {
+		CBrush brushDot(SAGE_COLOR_PRIMARY);
+		CPen penDot(PS_SOLID, SAGE_BORDER_THICKNESS, SAGE_COLOR_PRIMARY);
+		dc.SelectObject(&brushDot);
+		dc.SelectObject(&penDot);
+		CRect rectDot(rectCircle);
+		rectDot.DeflateRect((SAGE_GRID_RADIO_SIZE - SAGE_GRID_RADIO_DOT) / 2, (SAGE_GRID_RADIO_SIZE - SAGE_GRID_RADIO_DOT) / 2);
+		dc.Ellipse(rectDot);
+		dc.SelectObject(&pen);
+	}
+	dc.SelectObject(pOldPen);
+	dc.SelectObject(pOldBrush);
 }
 
 void CSageGridCtrl::DrawCheckMark(CDC& dc, const CRect& rectCell) {

@@ -45,7 +45,7 @@ void SageStatementBoard::SetIncluded(int nTargetIndex, BOOL bIncluded) {
             sheet.m_strDate = m_strDefaultDate;
             m_arrSheets.push_back(sheet);
         }
-        m_arrSheets.back().m_arrLines.push_back(target);
+        AddLineToSheet(static_cast<int>(m_arrSheets.size()) - 1, target);
     }
     m_bDirty = TRUE;
 }
@@ -57,6 +57,64 @@ void SageStatementBoard::SetSheetDate(int nSheetIndex, const CString& strDate) {
         return;
     m_arrSheets[nSheetIndex].m_strDate = strDate;
     m_bDirty = TRUE;
+}
+
+void SageStatementBoard::SetAllIncluded(BOOL bIncluded) {
+    for (int i = 0; i < static_cast<int>(m_arrTargets.size()); ++i)
+        SetIncluded(i, bIncluded);
+}
+
+void SageStatementBoard::AddSheet() {
+    SageStatementBoardSheetDto sheet;
+    sheet.m_strDate = m_strDefaultDate;
+    m_arrSheets.push_back(sheet);
+    m_bDirty = TRUE;
+}
+
+BOOL SageStatementBoard::RemoveEmptySheet(int nSheetIndex) {
+    if (nSheetIndex < 0 || nSheetIndex >= static_cast<int>(m_arrSheets.size()) || !m_arrSheets[nSheetIndex].m_arrLines.empty())
+        return FALSE;
+    m_arrSheets.erase(m_arrSheets.begin() + nSheetIndex);
+    m_bDirty = TRUE;
+    return TRUE;
+}
+
+BOOL SageStatementBoard::MoveLine(int nFromSheet, int nLineIndex, int nToSheet) {
+    if (!IsValidLine(nFromSheet, nLineIndex))
+        return FALSE;
+    return SplitLine(nFromSheet, nLineIndex, m_arrSheets[nFromSheet].m_arrLines[nLineIndex].m_nQuantity, nToSheet);
+}
+
+BOOL SageStatementBoard::SplitLine(int nFromSheet, int nLineIndex, int nQuantity, int nToSheet) {
+    if (!IsValidLine(nFromSheet, nLineIndex) || nToSheet == nFromSheet || nToSheet < 0 ||
+        nToSheet > static_cast<int>(m_arrSheets.size()))
+        return FALSE;
+    SageStatementItemDto& source = m_arrSheets[nFromSheet].m_arrLines[nLineIndex];
+    if (nQuantity < 1 || nQuantity > source.m_nQuantity)
+        return FALSE;
+    SageStatementItemDto moved = source;
+    moved.m_nQuantity = nQuantity;
+    if (nQuantity == source.m_nQuantity)
+        m_arrSheets[nFromSheet].m_arrLines.erase(m_arrSheets[nFromSheet].m_arrLines.begin() + nLineIndex);
+    else
+        source.m_nQuantity -= nQuantity;
+    if (nToSheet == static_cast<int>(m_arrSheets.size())) {
+        SageStatementBoardSheetDto sheet;
+        sheet.m_strDate = m_strDefaultDate;
+        m_arrSheets.push_back(sheet);
+    }
+    AddLineToSheet(nToSheet, moved);
+    m_bDirty = TRUE;
+    return TRUE;
+}
+
+BOOL SageStatementBoard::PreviewSplit(int nFromSheet, int nLineIndex, int nQuantity, int nToSheet,
+                                      SageStatementBoardCheckDto& outCheck) const {
+    SageStatementBoard preview = *this;
+    if (!preview.SplitLine(nFromSheet, nLineIndex, nQuantity, nToSheet))
+        return FALSE;
+    preview.BuildCheck(outCheck);
+    return TRUE;
 }
 
 BOOL SageStatementBoard::NeedsSplitQuestion() const {
@@ -82,6 +140,22 @@ BOOL SageStatementBoard::IsIncluded(int nTargetIndex) const {
     if (nTargetIndex < 0 || nTargetIndex >= static_cast<int>(m_arrIncluded.size()))
         return FALSE;
     return m_arrIncluded[nTargetIndex];
+}
+
+BOOL SageStatementBoard::AreAllIncluded() const {
+    for (BOOL bIncluded : m_arrIncluded) {
+        if (!bIncluded)
+            return FALSE;
+    }
+    return m_arrIncluded.empty() ? FALSE : TRUE;
+}
+
+int SageStatementBoard::GetTargetQuantity(__int64 nOrderItemId) const {
+    for (const SageStatementItemDto& target : m_arrTargets) {
+        if (target.m_nOrderItemId == nOrderItemId)
+            return target.m_nQuantity;
+    }
+    return 0;
 }
 
 int SageStatementBoard::GetIncludedCount() const {
@@ -160,6 +234,22 @@ void SageStatementBoard::RemoveTargetLines(__int64 nOrderItemId) {
         }
         sheet.m_arrLines = arrKept;
     }
+}
+
+BOOL SageStatementBoard::IsValidLine(int nSheetIndex, int nLineIndex) const {
+    return (nSheetIndex >= 0 && nSheetIndex < static_cast<int>(m_arrSheets.size()) && nLineIndex >= 0 &&
+            nLineIndex < static_cast<int>(m_arrSheets[nSheetIndex].m_arrLines.size())) ? TRUE : FALSE;
+}
+
+void SageStatementBoard::AddLineToSheet(int nSheetIndex, const SageStatementItemDto& line) {
+    std::vector<SageStatementItemDto>& arrLines = m_arrSheets[nSheetIndex].m_arrLines;
+    for (SageStatementItemDto& existing : arrLines) {
+        if (existing.m_nOrderItemId == line.m_nOrderItemId) {
+            existing.m_nQuantity += line.m_nQuantity;
+            return;
+        }
+    }
+    arrLines.push_back(line);
 }
 
 void SageStatementBoard::CheckSheetStates(SageStatementBoardCheckDto& outCheck) const {

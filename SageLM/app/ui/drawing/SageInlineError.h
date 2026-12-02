@@ -5,7 +5,8 @@
 enum SageInlineMessageVariant
 {
 	SAGE_INLINE_ERROR,
-	SAGE_INLINE_WARNING
+	SAGE_INLINE_WARNING,
+	SAGE_INLINE_SUCCESS
 };
 
 class CSageInlineError : public CStatic

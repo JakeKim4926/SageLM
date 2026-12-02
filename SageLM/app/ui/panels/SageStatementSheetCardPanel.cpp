@@ -12,6 +12,7 @@ enum SageStatementCardColumn
     SAGE_STATEMENT_CARD_COL_ITEM_NAME,
     SAGE_STATEMENT_CARD_COL_QUANTITY,
     SAGE_STATEMENT_CARD_COL_SUPPLY,
+    SAGE_STATEMENT_CARD_COL_MOVE,
     SAGE_STATEMENT_CARD_COL_COUNT
 };
 
@@ -39,11 +40,14 @@ BEGIN_MESSAGE_MAP(SageStatementSheetCardPanel, CWnd)
     ON_WM_ERASEBKGND()
     ON_WM_CTLCOLOR()
     ON_EN_CHANGE(ID_SAGE_STATEMENT_CARD_DATE, &SageStatementSheetCardPanel::OnDateChanged)
+    ON_BN_CLICKED(ID_SAGE_STATEMENT_CARD_DELETE, &SageStatementSheetCardPanel::OnDeleteClicked)
+    ON_MESSAGE(WM_SAGE_GRID_CELL_CLICKED, &SageStatementSheetCardPanel::OnGridCellClicked)
 END_MESSAGE_MAP()
 
 SageStatementSheetCardPanel::SageStatementSheetCardPanel(int nSheetIndex, HWND hNotifyWnd)
     : m_nSheetIndex(nSheetIndex)
     , m_hNotifyWnd(hNotifyWnd)
+    , m_bEditable(TRUE)
     , m_nColumnsWidth(0)
     , m_bApplyingDate(FALSE) {
 }
@@ -80,9 +84,21 @@ void SageStatementSheetCardPanel::CreateControls() {
     m_wndGrid.SetScrollBarsVisible(FALSE);
     m_wndGrid.SetDataSource(this);
     m_wndAmount.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_STATEMENT_CARD_AMOUNT);
+    m_wndDelete.Create(SAGE_UI_STATEMENT_DELETE_SHEET, WS_CHILD | BS_OWNERDRAW, r, this, ID_SAGE_STATEMENT_CARD_DELETE);
+    m_wndDelete.SetFont(SageUiResources::GetFont(SAGE_FONT_LIST));
+    m_wndDelete.SetVariant(SAGE_BUTTON_GHOST);
+    m_wndDelete.SetIcon(SAGE_BUTTON_ICON_DELETE);
+    CString strEmpty;
+    strEmpty.Format(SAGE_UI_STATEMENT_EMPTY_CARD_FORMAT, m_nSheetIndex + 1);
+    m_wndEmptyNote.Create(strEmpty, WS_CHILD | SS_CENTER | SS_NOPREFIX, r, this, ID_SAGE_STATEMENT_CARD_EMPTY_NOTE);
+    m_wndEmptyNote.SetFontRole(SAGE_FONT_LIST);
+    m_wndEmptyNote.SetTextColorRole(SAGE_TEXT_SECONDARY);
+    m_wndEmptyNote.SetBackgroundRole(SAGE_BG_PANEL);
 }
 
-void SageStatementSheetCardPanel::ShowSheet(const SageStatementBoardSheetDto& sheet, const SageStatementSheetStateDto& state) {
+void SageStatementSheetCardPanel::ShowSheet(const SageStatementBoardSheetDto& sheet, const SageStatementSheetStateDto& state,
+                                            const std::vector<int>& arrTargetQuantities) {
+    m_arrTargetQuantities = arrTargetQuantities;
     if (HasMoreLinesThanSheet(sheet) != HasMoreLinesThanSheet(m_sheet))
         m_nColumnsWidth = 0;
     m_sheet = sheet;
@@ -104,11 +120,23 @@ void SageStatementSheetCardPanel::ShowSheet(const SageStatementBoardSheetDto& sh
     m_wndGrid.Invalidate();
     ApplyBadge();
     ApplyAmounts();
+    BOOL bEmpty = IsEmptySheet();
+    m_wndGrid.ShowWindow(bEmpty ? SW_HIDE : SW_SHOW);
+    m_wndAmount.ShowWindow(bEmpty ? SW_HIDE : SW_SHOW);
+    m_wndLines.ShowWindow(bEmpty ? SW_HIDE : SW_SHOW);
+    m_wndEmptyNote.ShowWindow(bEmpty ? SW_SHOW : SW_HIDE);
+    m_wndDelete.ShowWindow(bEmpty ? SW_SHOW : SW_HIDE);
     Invalidate();
 }
 
 void SageStatementSheetCardPanel::SetEditable(BOOL bEditable) {
+    m_bEditable = bEditable;
     m_wndDate.EnableWindow(bEditable);
+    m_wndDelete.EnableWindow(bEditable);
+}
+
+BOOL SageStatementSheetCardPanel::IsEmptySheet() const {
+    return m_sheet.m_arrLines.empty() ? TRUE : FALSE;
 }
 
 BOOL SageStatementSheetCardPanel::HasViolation() const {
@@ -168,18 +196,22 @@ void SageStatementSheetCardPanel::ApplyColumns(int nTableWidth) {
         return;
     m_nColumnsWidth = nTableWidth;
     int nScrollWidth = HasMoreLinesThanSheet(m_sheet) ? SAGE_SCROLLBAR_THICKNESS : 0;
-    int nItemNameWidth = nTableWidth - nScrollWidth - SAGE_STATEMENT_COL_CARD_QUANTITY_WIDTH - SAGE_STATEMENT_COL_CARD_SUPPLY_WIDTH;
+    int nItemNameWidth = nTableWidth - nScrollWidth - SAGE_STATEMENT_COL_CARD_QUANTITY_WIDTH - SAGE_STATEMENT_COL_CARD_SUPPLY_WIDTH
+        - SAGE_STATEMENT_COL_CARD_MOVE_WIDTH;
     if (nItemNameWidth < SAGE_STATEMENT_COL_ITEM_NAME_MIN_WIDTH)
         nItemNameWidth = SAGE_STATEMENT_COL_ITEM_NAME_MIN_WIDTH;
     std::vector<SageGridColumnSpec> arrColumns(SAGE_STATEMENT_CARD_COL_COUNT);
     arrColumns[SAGE_STATEMENT_CARD_COL_ITEM_NAME] = MakeColumn(SAGE_UI_STATEMENT_COL_ITEM_NAME, nItemNameWidth, DT_LEFT);
     arrColumns[SAGE_STATEMENT_CARD_COL_QUANTITY] = MakeColumn(SAGE_UI_STATEMENT_COL_QUANTITY, SAGE_STATEMENT_COL_CARD_QUANTITY_WIDTH, DT_RIGHT);
     arrColumns[SAGE_STATEMENT_CARD_COL_SUPPLY] = MakeColumn(SAGE_UI_STATEMENT_COL_SUPPLY, SAGE_STATEMENT_COL_CARD_SUPPLY_WIDTH, DT_RIGHT);
+    arrColumns[SAGE_STATEMENT_CARD_COL_MOVE] = MakeColumn(L"", SAGE_STATEMENT_COL_CARD_MOVE_WIDTH, DT_CENTER);
     m_wndGrid.SetColumns(arrColumns, std::vector<CString>(), 0);
     m_wndGrid.SetRowCount(static_cast<int>(m_sheet.m_arrLines.size()));
 }
 
 int SageStatementSheetCardPanel::CalcHeight() const {
+    if (IsEmptySheet())
+        return SAGE_STATEMENT_CARD_HEADER_HEIGHT + SAGE_STATEMENT_CARD_EMPTY_HEIGHT;
     return SAGE_STATEMENT_CARD_HEADER_HEIGHT + m_wndGrid.CalcHeightForRows(CountVisibleRows(m_sheet))
         + SAGE_STATEMENT_CARD_AMOUNT_MARGIN * 2 + SAGE_STATEMENT_CARD_AMOUNT_HEIGHT;
 }
@@ -213,6 +245,14 @@ void SageStatementSheetCardPanel::Layout(const CRect& rectPanel) {
     if (nX + nBadgeWidth > nLinesLeft - SAGE_STATEMENT_CARD_GAP_X)
         nBadgeWidth = (nLinesLeft - SAGE_STATEMENT_CARD_GAP_X > nX) ? nLinesLeft - SAGE_STATEMENT_CARD_GAP_X - nX : 0;
     m_wndBadge.MoveWindow(nX, nHeaderTop, nBadgeWidth, SAGE_EDIT_HEIGHT);
+    int nDeleteWidth = MeasureText(SAGE_UI_STATEMENT_DELETE_SHEET, SAGE_FONT_LIST) + SAGE_ICON_SIZE + SAGE_ICON_TEXT_GAP
+        + SAGE_STATEMENT_CARD_DELETE_PAD * 2;
+    m_wndDelete.MoveWindow(nWidth - SAGE_STATEMENT_CARD_PAD_X - nDeleteWidth,
+                           (SAGE_STATEMENT_CARD_HEADER_HEIGHT - SAGE_STATEMENT_CARD_DELETE_HEIGHT) / 2, nDeleteWidth,
+                           SAGE_STATEMENT_CARD_DELETE_HEIGHT);
+    m_wndEmptyNote.MoveWindow(SAGE_STATEMENT_CARD_EMPTY_PAD_X, SAGE_STATEMENT_CARD_HEADER_HEIGHT + SAGE_STATEMENT_CARD_PAD_X,
+                              nWidth - SAGE_STATEMENT_CARD_EMPTY_PAD_X * 2,
+                              SAGE_STATEMENT_CARD_EMPTY_HEIGHT - SAGE_STATEMENT_CARD_PAD_X * 2);
 
     int nTableWidth = nWidth - SAGE_BORDER_THICKNESS * 2;
     ApplyColumns(nTableWidth);
@@ -260,7 +300,10 @@ BOOL SageStatementSheetCardPanel::FindCell(int nRow, int nColumn, SageGridCell& 
     const SageStatementItemDto& line = m_sheet.m_arrLines[nRow];
     switch (nColumn) {
     case SAGE_STATEMENT_CARD_COL_ITEM_NAME:
+        cell.nStyle = SAGE_GRID_CELL_TAG_TEXT;
         cell.strText = line.m_strItemName;
+        if (nRow < static_cast<int>(m_arrTargetQuantities.size()) && line.m_nQuantity < m_arrTargetQuantities[nRow])
+            cell.strTag.Format(SAGE_UI_STATEMENT_SPLIT_TAG_FORMAT, line.m_nQuantity, m_arrTargetQuantities[nRow]);
         return TRUE;
     case SAGE_STATEMENT_CARD_COL_QUANTITY:
         cell.strText.Format(SAGE_UI_STATEMENT_QUANTITY_FORMAT, SageLedgerFormatter::FormatInteger(line.m_nQuantity).GetString(),
@@ -269,7 +312,34 @@ BOOL SageStatementSheetCardPanel::FindCell(int nRow, int nColumn, SageGridCell& 
     case SAGE_STATEMENT_CARD_COL_SUPPLY:
         cell.strText = SageLedgerFormatter::FormatMoney(CalcLineSupply(line));
         return TRUE;
+    case SAGE_STATEMENT_CARD_COL_MOVE:
+        if (!m_bEditable)
+            return FALSE;
+        cell.nStyle = SAGE_GRID_CELL_MENU_BUTTON;
+        cell.strText = SAGE_UI_STATEMENT_MOVE;
+        return TRUE;
     default:
         return FALSE;
     }
+}
+
+void SageStatementSheetCardPanel::OnDeleteClicked() {
+    if (m_bEditable && ::IsWindow(m_hNotifyWnd))
+        ::SendMessage(m_hNotifyWnd, WM_SAGE_STATEMENT_SHEET_DELETE_REQUESTED, static_cast<WPARAM>(m_nSheetIndex), 0);
+}
+
+LRESULT SageStatementSheetCardPanel::OnGridCellClicked(WPARAM wParam, LPARAM lParam) {
+    int nRow = static_cast<int>(wParam);
+    if (!m_bEditable || static_cast<int>(lParam) != SAGE_STATEMENT_CARD_COL_MOVE || !::IsWindow(m_hNotifyWnd))
+        return 0;
+    CRect rectCell;
+    if (!m_wndGrid.FindCellRect(nRow, SAGE_STATEMENT_CARD_COL_MOVE, rectCell))
+        return 0;
+    m_wndGrid.ClientToScreen(&rectCell);
+    SageStatementMoveRequest request;
+    request.nSheet = m_nSheetIndex;
+    request.nLine = nRow;
+    request.ptAnchor = CPoint(rectCell.right, rectCell.bottom);
+    ::SendMessage(m_hNotifyWnd, WM_SAGE_STATEMENT_MOVE_REQUESTED, 0, reinterpret_cast<LPARAM>(&request));
+    return 0;
 }

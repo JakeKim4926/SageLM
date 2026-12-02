@@ -49,8 +49,8 @@ void SageStatementBoardPanel::Clear() {
         LayoutCards();
 }
 
-void SageStatementBoardPanel::ShowBoard(const std::vector<SageStatementBoardSheetDto>& arrSheets,
-                                        const SageStatementBoardCheckDto& check) {
+void SageStatementBoardPanel::ShowBoard(const SageStatementBoard& board, const SageStatementBoardCheckDto& check) {
+    const std::vector<SageStatementBoardSheetDto>& arrSheets = board.GetSheets();
     if (m_arrCards.size() != arrSheets.size()) {
         DestroyCards();
         for (size_t i = 0; i < arrSheets.size(); ++i) {
@@ -63,7 +63,10 @@ void SageStatementBoardPanel::ShowBoard(const std::vector<SageStatementBoardShee
         }
     }
     for (size_t i = 0; i < m_arrCards.size() && i < arrSheets.size() && i < check.m_arrSheets.size(); ++i) {
-        m_arrCards[i]->ShowSheet(arrSheets[i], check.m_arrSheets[i]);
+        std::vector<int> arrTargetQuantities;
+        for (const SageStatementItemDto& line : arrSheets[i].m_arrLines)
+            arrTargetQuantities.push_back(board.GetTargetQuantity(line.m_nOrderItemId));
+        m_arrCards[i]->ShowSheet(arrSheets[i], check.m_arrSheets[i], arrTargetQuantities);
         m_arrCards[i]->SetEditable(m_bEditable);
     }
     LayoutCards();

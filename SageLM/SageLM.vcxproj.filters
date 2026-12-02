@@ -153,6 +153,12 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\dialogs\SageStatementSplitDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SagePopupMenu.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\panels\SageStatementPanel.cpp">
       <Filter>소스 파일\app\ui\panels</Filter>
     </ClCompile>
@@ -596,6 +602,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\dialogs\SageStatementSplitDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SagePopupMenu.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\panels\SageStatementPanel.h">
       <Filter>헤더 파일\app\ui\panels</Filter>
     </ClInclude>

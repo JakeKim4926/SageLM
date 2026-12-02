@@ -2,6 +2,9 @@
 #include "app/ui/panels/SageStatementPanel.h"
 #include "app/ui/statement/SageStatementViewDefine.h"
 #include "app/ui/dialogs/SageMessageBoxDlg.h"
+#include "app/ui/dialogs/SageStatementSplitDlg.h"
+#include "app/ui/panels/SageStatementSheetCardPanel.h"
+#include "app/ui/drawing/SagePopupMenu.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/statement/SageStatementDocument.h"
 #include "app/core/ledger/SageLedgerFormatter.h"
@@ -162,6 +165,10 @@ BEGIN_MESSAGE_MAP(SageStatementPanel, CWnd)
     ON_MESSAGE(WM_SAGE_STATEMENT_PUBLISHED, &SageStatementPanel::OnPublished)
     ON_MESSAGE(WM_SAGE_STATEMENT_SHEET_DATE_CHANGED, &SageStatementPanel::OnSheetDateChanged)
     ON_MESSAGE(WM_SAGE_GRID_CELL_CLICKED, &SageStatementPanel::OnGridCellClicked)
+    ON_MESSAGE(WM_SAGE_GRID_SORT_REQUESTED, &SageStatementPanel::OnGridSortRequested)
+    ON_MESSAGE(WM_SAGE_STATEMENT_MOVE_REQUESTED, &SageStatementPanel::OnMoveRequested)
+    ON_MESSAGE(WM_SAGE_STATEMENT_SHEET_DELETE_REQUESTED, &SageStatementPanel::OnSheetDeleteRequested)
+    ON_BN_CLICKED(ID_SAGE_STATEMENT_ADD_SHEET, &SageStatementPanel::OnAddSheet)
 END_MESSAGE_MAP()
 
 SageStatementPanel::SageStatementPanel()
@@ -240,6 +247,10 @@ void SageStatementPanel::CreateBoardControls() {
     m_wndBoardCaption.Create(L"", WS_CHILD | WS_VISIBLE | SS_RIGHT | SS_CENTERIMAGE, r, this);
     m_wndBoardCaption.SetFontRole(SAGE_FONT_CAPTION);
     m_wndBoardCaption.SetTextColorRole(SAGE_TEXT_SECONDARY);
+    m_wndAddSheetBtn.Create(SAGE_UI_STATEMENT_ADD_SHEET, WS_CHILD | BS_OWNERDRAW, r, this, ID_SAGE_STATEMENT_ADD_SHEET);
+    m_wndAddSheetBtn.SetFont(SageUiResources::GetFont(SAGE_FONT_LIST));
+    m_wndAddSheetBtn.SetVariant(SAGE_BUTTON_SECONDARY);
+    m_wndAddSheetBtn.SetIcon(SAGE_BUTTON_ICON_ADD);
     m_wndRuleBar.Create(L"", WS_CHILD | SS_OWNERDRAW, r, this, ID_SAGE_STATEMENT_RULE_BAR);
     m_wndBoard.Create(this, ID_SAGE_STATEMENT_BOARD, GetSafeHwnd());
     m_wndBoardState.Create(L"", WS_CHILD | SS_OWNERDRAW, r, this, ID_SAGE_STATEMENT_BOARD_STATE);
@@ -285,6 +296,7 @@ void SageStatementPanel::ConfigureTargetGrid(int nTableWidth) {
         nNameWidth = SAGE_STATEMENT_COL_ITEM_NAME_MIN_WIDTH;
     std::vector<SageGridColumnSpec> arrColumns(SAGE_STATEMENT_TARGET_COL_COUNT);
     arrColumns[SAGE_STATEMENT_TARGET_COL_CHECK] = MakeColumn(L"", SAGE_STATEMENT_COL_CHECK_WIDTH, DT_CENTER);
+    arrColumns[SAGE_STATEMENT_TARGET_COL_CHECK].bHeaderCheck = TRUE;
     arrColumns[SAGE_STATEMENT_TARGET_COL_ORDER_NO] = MakeColumn(SAGE_UI_STATEMENT_COL_ORDER_NO, SAGE_STATEMENT_COL_ORDER_NO_WIDTH, DT_CENTER);
     arrColumns[SAGE_STATEMENT_TARGET_COL_ITEM_NAME] = MakeColumn(SAGE_UI_STATEMENT_COL_ITEM_NAME, nNameWidth, DT_LEFT);
     arrColumns[SAGE_STATEMENT_TARGET_COL_REMAINING] = MakeColumn(SAGE_UI_STATEMENT_COL_REMAINING, SAGE_STATEMENT_COL_REMAINING_WIDTH, DT_RIGHT);
@@ -378,10 +390,18 @@ void SageStatementPanel::LayoutBoardCard(const CRect& rectCard) {
     int nTitleWidth = MeasureText(strTitle, SAGE_FONT_HEADER);
     m_wndBoardTitle.MoveWindow(nLeft, rectCard.top + SAGE_BORDER_THICKNESS, nTitleWidth, nHeaderHeight);
     int nCaptionLeft = nLeft + nTitleWidth + SAGE_STATEMENT_HEADER_GAP;
+    int nAddWidth = MeasureText(SAGE_UI_STATEMENT_ADD_SHEET, SAGE_FONT_LIST) + SAGE_ICON_ADD_SIZE + SAGE_ICON_TEXT_GAP
+        + SAGE_STATEMENT_ADD_SHEET_PAD * 2;
+    BOOL bShowAdd = (m_nState == SAGE_STATEMENT_VIEW_READY && !m_board.GetTargets().empty()) ? TRUE : FALSE;
+    m_wndAddSheetBtn.MoveWindow(nRight - nAddWidth, rectCard.top + (SAGE_CARD_HEADER_HEIGHT - SAGE_STATEMENT_ADD_SHEET_HEIGHT) / 2,
+                                nAddWidth, SAGE_STATEMENT_ADD_SHEET_HEIGHT);
+    m_wndAddSheetBtn.ShowWindow(bShowAdd ? SW_SHOW : SW_HIDE);
+    int nCaptionRight = bShowAdd ? nRight - nAddWidth - SAGE_STATEMENT_HEADER_GAP : nRight;
     BOOL bDone = (m_nState == SAGE_STATEMENT_VIEW_DONE) ? TRUE : FALSE;
     int nSummaryWidth = bDone ? m_wndResultSummary.GetContentWidth() : 0;
     m_wndResultSummary.MoveWindow(nRight - nSummaryWidth, rectCard.top + SAGE_BORDER_THICKNESS, nSummaryWidth, nHeaderHeight);
-    m_wndBoardCaption.MoveWindow(nCaptionLeft, rectCard.top + SAGE_BORDER_THICKNESS, (nRight > nCaptionLeft) ? nRight - nCaptionLeft : 0,
+    m_wndBoardCaption.MoveWindow(nCaptionLeft, rectCard.top + SAGE_BORDER_THICKNESS,
+                                 (nCaptionRight > nCaptionLeft) ? nCaptionRight - nCaptionLeft : 0,
                                  nHeaderHeight);
 
     m_nBottomBarTop = bDone ? rectCard.bottom : rectCard.bottom - SAGE_STATEMENT_BOTTOM_BAR_HEIGHT;
@@ -663,6 +683,104 @@ LRESULT SageStatementPanel::OnGridCellClicked(WPARAM wParam, LPARAM lParam) {
     return 0;
 }
 
+LRESULT SageStatementPanel::OnGridSortRequested(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(lParam);
+    if (::GetFocus() != m_wndTargetGrid.GetSafeHwnd() || static_cast<int>(wParam) != SAGE_STATEMENT_TARGET_COL_CHECK)
+        return 0;
+    if (m_nState != SAGE_STATEMENT_VIEW_READY && m_nState != SAGE_STATEMENT_VIEW_DONE)
+        return 0;
+    m_board.SetAllIncluded(m_board.AreAllIncluded() ? FALSE : TRUE);
+    if (m_nState == SAGE_STATEMENT_VIEW_DONE)
+        SetViewState(SAGE_STATEMENT_VIEW_READY);
+    else
+        RefreshBoard();
+    return 0;
+}
+
+void SageStatementPanel::OnAddSheet() {
+    if (m_nState != SAGE_STATEMENT_VIEW_READY)
+        return;
+    m_board.AddSheet();
+    RefreshBoard();
+}
+
+LRESULT SageStatementPanel::OnSheetDeleteRequested(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(lParam);
+    if (m_nState != SAGE_STATEMENT_VIEW_READY)
+        return 0;
+    if (m_board.RemoveEmptySheet(static_cast<int>(wParam)))
+        RefreshBoard();
+    return 0;
+}
+
+LRESULT SageStatementPanel::OnMoveRequested(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(wParam);
+    const SageStatementMoveRequest* pRequest = reinterpret_cast<const SageStatementMoveRequest*>(lParam);
+    if (pRequest == NULL || m_nState != SAGE_STATEMENT_VIEW_READY)
+        return 0;
+    int nSheet = pRequest->nSheet;
+    int nLine = pRequest->nLine;
+    CPoint ptAnchor = pRequest->ptAnchor;
+    const std::vector<SageStatementBoardSheetDto>& arrSheets = m_board.GetSheets();
+    if (nSheet < 0 || nSheet >= static_cast<int>(arrSheets.size()) || nLine < 0 ||
+        nLine >= static_cast<int>(arrSheets[nSheet].m_arrLines.size()))
+        return 0;
+    SageStatementBoardCheckDto check;
+    m_board.BuildCheck(check);
+    std::vector<SagePopupMenuItem> arrItems;
+    SagePopupMenuItem header;
+    header.nKind = SAGE_POPUP_MENU_HEADER;
+    header.strText = SAGE_UI_STATEMENT_MOVE_HEADER;
+    arrItems.push_back(header);
+    for (int i = 0; i < static_cast<int>(arrSheets.size()); ++i) {
+        if (i == nSheet)
+            continue;
+        SagePopupMenuItem item;
+        item.nIcon = SAGE_POPUP_ICON_ARROW;
+        item.strText.Format(SAGE_UI_STATEMENT_MOVE_TO_FORMAT, i + 1);
+        item.strValue = SageLedgerFormatter::FormatMoney(check.m_arrSheets[i].m_nTotal);
+        item.nCommand = ID_SAGE_STATEMENT_MOVE_TO_FIRST + static_cast<UINT>(i);
+        arrItems.push_back(item);
+    }
+    SagePopupMenuItem separator;
+    separator.nKind = SAGE_POPUP_MENU_SEPARATOR;
+    arrItems.push_back(separator);
+    SagePopupMenuItem newSheet;
+    newSheet.nIcon = SAGE_POPUP_ICON_ADD;
+    newSheet.strText = SAGE_UI_STATEMENT_MOVE_NEW_SHEET;
+    newSheet.nCommand = ID_SAGE_STATEMENT_MOVE_NEW_SHEET;
+    arrItems.push_back(newSheet);
+    if (arrSheets[nSheet].m_arrLines[nLine].m_nQuantity > SAGE_STATEMENT_MIN_SPLIT_QUANTITY) {
+        SagePopupMenuItem split;
+        split.nIcon = SAGE_POPUP_ICON_SPLIT;
+        split.strText = SAGE_UI_STATEMENT_MOVE_SPLIT;
+        split.nCommand = ID_SAGE_STATEMENT_MOVE_SPLIT;
+        arrItems.push_back(split);
+    }
+    CSagePopupMenu menu;
+    UINT nCommand = menu.Track(this, ptAnchor, arrItems);
+    if (nCommand == ID_SAGE_STATEMENT_MOVE_SPLIT) {
+        OpenSplitDialog(nSheet, nLine);
+        return 0;
+    }
+    if (nCommand == ID_SAGE_STATEMENT_MOVE_NEW_SHEET)
+        m_board.MoveLine(nSheet, nLine, static_cast<int>(arrSheets.size()));
+    else if (nCommand >= ID_SAGE_STATEMENT_MOVE_TO_FIRST)
+        m_board.MoveLine(nSheet, nLine, static_cast<int>(nCommand - ID_SAGE_STATEMENT_MOVE_TO_FIRST));
+    else
+        return 0;
+    RefreshBoard();
+    return 0;
+}
+
+void SageStatementPanel::OpenSplitDialog(int nSheet, int nLine) {
+    SageStatementSplitDlg dlg(m_board, nSheet, nLine, this);
+    if (dlg.DoModal() != IDOK)
+        return;
+    if (m_board.SplitLine(nSheet, nLine, dlg.GetQuantity(), dlg.GetTargetSheet()))
+        RefreshBoard();
+}
+
 LRESULT SageStatementPanel::OnSheetDateChanged(WPARAM wParam, LPARAM lParam) {
     LPCWSTR pszDate = reinterpret_cast<LPCWSTR>(lParam);
     if (pszDate == NULL || m_nState != SAGE_STATEMENT_VIEW_READY)
@@ -731,8 +849,9 @@ void SageStatementPanel::RefreshBoard() {
     m_board.BuildCheck(check);
     if (m_nState == SAGE_STATEMENT_VIEW_READY || m_nState == SAGE_STATEMENT_VIEW_SAVING) {
         if (!m_board.GetTargets().empty())
-            m_wndBoard.ShowBoard(m_board.GetSheets(), check);
+            m_wndBoard.ShowBoard(m_board, check);
     }
+    m_wndTargetGrid.SetHeaderChecked(m_board.AreAllIncluded());
     m_wndTargetGrid.Invalidate();
     UpdateTargetSummary();
     UpdateRuleBar(check);

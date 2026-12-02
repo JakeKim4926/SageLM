@@ -1,7 +1,7 @@
 #pragma once
 
 #include "pch.h"
-#include "app/core/statement/SageStatementBoardDto.h"
+#include "app/core/statement/SageStatementBoard.h"
 #include "app/ui/drawing/SageScrollBar.h"
 
 class SageStatementSheetCardPanel;
@@ -18,7 +18,7 @@ private:
 
 public:
     BOOL Create(CWnd* pParent, UINT nId, HWND hNotifyWnd);
-    void ShowBoard(const std::vector<SageStatementBoardSheetDto>& arrSheets, const SageStatementBoardCheckDto& check);
+    void ShowBoard(const SageStatementBoard& board, const SageStatementBoardCheckDto& check);
     void SetEditable(BOOL bEditable);
     void Clear();
     void Layout(const CRect& rectPanel);

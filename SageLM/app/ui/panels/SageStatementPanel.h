@@ -78,6 +78,10 @@ protected:
     afx_msg LRESULT OnPublished(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnSheetDateChanged(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnGridCellClicked(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnGridSortRequested(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnMoveRequested(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnSheetDeleteRequested(WPARAM wParam, LPARAM lParam);
+    afx_msg void OnAddSheet();
     DECLARE_MESSAGE_MAP()
 
 private:
@@ -98,6 +102,7 @@ private:
     BOOL ConfirmDiscard(LPCWSTR pszMessage);
     void StartLoadTargets(BOOL bKeepResult);
     void AskSplit();
+    void OpenSplitDialog(int nSheet, int nLine);
 
     void SetViewState(SageStatementViewState nState);
     void RefreshBoard();
@@ -147,6 +152,7 @@ private:
 
     CSageLabel m_wndBoardTitle;
     CSageLabel m_wndBoardCaption;
+    CSageButton m_wndAddSheetBtn;
     CSageRuleCheckBar m_wndRuleBar;
     SageStatementBoardPanel m_wndBoard;
     CSageEmptyState m_wndBoardState;
