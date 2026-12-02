@@ -5,6 +5,8 @@
 #include "app/core/ledger/SageLedgerFormatter.h"
 #include "app/ui/dialogs/SageMessageBoxDlg.h"
 #include "app/ui/drawing/SageUiResources.h"
+#include "app/ui/export/SageExportFileDialog.h"
+#include "app/core/export/SagePriceExport.h"
 #include "SageDefine.h"
 
 namespace {
@@ -73,6 +75,8 @@ BEGIN_MESSAGE_MAP(SagePricePanel, CWnd)
     ON_COMMAND(ID_SAGE_PRICE_CLEAR_CMD, &SagePricePanel::OnClearSelection)
     ON_COMMAND(ID_SAGE_PRICE_NEW_CMD, &SagePricePanel::OnNewItem)
     ON_COMMAND(ID_SAGE_PRICE_DELETE_CMD, &SagePricePanel::OnDeleteItems)
+    ON_COMMAND(ID_SAGE_PRICE_EXPORT_CMD, &SagePricePanel::OnExportItems)
+    ON_MESSAGE(WM_SAGE_PRICE_EXPORT_DONE, &SagePricePanel::OnExportDone)
 END_MESSAGE_MAP()
 
 SagePricePanel::SagePricePanel()
@@ -104,6 +108,7 @@ int SagePricePanel::OnCreate(LPCREATESTRUCT lpCreateStruct) {
 
 void SagePricePanel::OnDestroy() {
     m_loader.WaitForIdle();
+    m_exporter.WaitForIdle();
     CWnd::OnDestroy();
 }
 
@@ -133,6 +138,7 @@ void SagePricePanel::CreateControls() {
     m_wndSelection.SetCommands(ID_SAGE_PRICE_SELECT_ALL_CMD, ID_SAGE_PRICE_CLEAR_CMD);
     m_wndSelection.AddAction(SAGE_UI_PRICE_ACTION_NEW, ID_SAGE_PRICE_NEW_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ALWAYS);
     m_wndSelection.AddAction(SAGE_UI_PRICE_ACTION_DELETE, ID_SAGE_PRICE_DELETE_CMD, SAGE_BUTTON_DANGER, SAGE_SELECTION_ENABLE_ANY);
+    m_wndSelection.AddAction(SAGE_UI_EXPORT_ACTION, ID_SAGE_PRICE_EXPORT_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ALWAYS);
     m_wndGrid.Create(this, ID_SAGE_PRICE_GRID);
     m_wndGrid.ModifyStyle(0, WS_CLIPSIBLINGS);
     m_wndEmpty.Create(L"", WS_CHILD | SS_OWNERDRAW, r, this, ID_SAGE_PRICE_EMPTY);
@@ -259,7 +265,7 @@ void SagePricePanel::StartLoad() {
 }
 
 BOOL SagePricePanel::IsBusy() const {
-    return (m_loader.IsBusy() || m_bWorking) ? TRUE : FALSE;
+    return (m_loader.IsBusy() || m_bWorking || m_exporter.IsBusy()) ? TRUE : FALSE;
 }
 
 LRESULT SagePricePanel::OnLoaded(WPARAM wParam, LPARAM lParam) {
@@ -577,6 +583,47 @@ BOOL SagePricePanel::RequestLeave(DWORD_PTR nTarget, BOOL bClosing) {
         StartSave(SAGE_PRICE_AFTER_SAVE_LEAVE, 0);
     }
     return FALSE;
+}
+
+void SagePricePanel::OnExportItems() {
+    if (IsBusy())
+        return;
+    if (!m_bLoaded || m_arrRows.empty()) {
+        ShowSageMessageBox(SAGE_UI_EXPORT_EMPTY, MB_ICONINFORMATION, this);
+        return;
+    }
+    CString strPath;
+    if (!SageExportFileDialog::AskSavePath(this, SAGE_UI_PRICE_EXPORT_TITLE, SAGE_UI_PRICE_EXPORT_FILE_NAME_FORMAT, strPath))
+        return;
+
+    SageExportTable table;
+    SagePriceExport::BuildTable(m_arrItems, m_arrRows, table);
+    SetWorking(TRUE);
+    if (!m_exporter.SubmitWrite(GetSafeHwnd(), WM_SAGE_PRICE_EXPORT_DONE, table, strPath)) {
+        SetWorking(FALSE);
+        ShowSageMessageBox(SAGE_UI_WORKFLOW_START_FAILED, MB_ICONERROR, this);
+        return;
+    }
+    NotifyStatus(SageExportFileDialog::FormatRunningStatus(static_cast<int>(table.arrRows.size())));
+}
+
+LRESULT SagePricePanel::OnExportDone(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(wParam);
+    SageExportRunResult* pResult = reinterpret_cast<SageExportRunResult*>(lParam);
+    if (pResult == NULL)
+        return 0;
+    SetWorking(FALSE);
+    if (!pResult->bSuccess) {
+        CString strError = pResult->strError;
+        delete pResult;
+        NotifyStatus(CString());
+        ShowSageMessageBox(strError, MB_ICONERROR, this);
+        return 0;
+    }
+    CString strStatus = SageExportFileDialog::FormatDoneStatus(pResult->nRowCount, pResult->dwElapsedMs);
+    delete pResult;
+    NotifyStatus(strStatus);
+    return 0;
 }
 
 void SagePricePanel::SetWorking(BOOL bWorking) {

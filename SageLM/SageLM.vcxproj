@@ -219,6 +219,11 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\export\SageExportFileDialog.h" />
+    <ClInclude Include="app\ui\export\SageExportRunner.h" />
+    <ClInclude Include="app\core\export\SagePrepaymentExport.h" />
+    <ClInclude Include="app\core\export\SagePriceExport.h" />
+    <ClInclude Include="app\core\export\SageExportCells.h" />
     <ClInclude Include="app\infra\office\SageExcelTableWriter.h" />
     <ClInclude Include="app\core\export\SageLedgerExport.h" />
     <ClInclude Include="app\core\export\SageExportDefine.h" />
@@ -407,6 +412,11 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\export\SageExportFileDialog.cpp" />
+    <ClCompile Include="app\ui\export\SageExportRunner.cpp" />
+    <ClCompile Include="app\core\export\SagePrepaymentExport.cpp" />
+    <ClCompile Include="app\core\export\SagePriceExport.cpp" />
+    <ClCompile Include="app\core\export\SageExportCells.cpp" />
     <ClCompile Include="app\infra\office\SageExcelTableWriter.cpp" />
     <ClCompile Include="app\core\export\SageLedgerExport.cpp" />
     <ClCompile Include="app\core\export\SageExportAccess.cpp" />

@@ -8,6 +8,7 @@
 #include "app/ui/drawing/SageGridCtrl.h"
 #include "app/ui/drawing/SageLabel.h"
 #include "app/ui/drawing/SageSearchBox.h"
+#include "app/ui/export/SageExportRunner.h"
 #include "app/ui/drawing/SageFilterPillBar.h"
 #include "app/ui/drawing/SageEmptyState.h"
 #include "app/ui/drawing/SageSummaryBar.h"
@@ -85,6 +86,8 @@ protected:
     afx_msg void OnSettleAdd();
     afx_msg void OnSettleEdit();
     afx_msg void OnSettleDelete();
+    afx_msg void OnExport();
+    afx_msg LRESULT OnExportDone(WPARAM wParam, LPARAM lParam);
     DECLARE_MESSAGE_MAP()
 
 private:
@@ -119,6 +122,7 @@ private:
 
 private:
     SagePrepaymentLoader m_loader;
+    SageExportRunner m_exporter;
     std::vector<SagePrepaymentBalanceDto> m_arrBalances;
     std::vector<int> m_arrRows;
     SagePrepaymentDetailDto m_detail;
@@ -169,5 +173,6 @@ private:
     CSageButton m_wndSettleEditBtn;
     CSageButton m_wndSettleDeleteBtn;
     CSageButton m_wndSettleAddBtn;
+    CSageButton m_wndExportBtn;
     CSageEmptyState m_wndDetailState;
 };

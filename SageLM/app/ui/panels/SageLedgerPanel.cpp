@@ -6,6 +6,7 @@
 #include "app/core/ledger/SageLedgerRowEditor.h"
 #include "app/common/SageIsoDate.h"
 #include "app/ui/panels/SageLedgerPanel.h"
+#include "app/ui/export/SageExportFileDialog.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/ledger/SageLedgerColumns.h"
 #include "app/core/ledger/SageLedgerDefine.h"
@@ -160,7 +161,7 @@ void SageLedgerPanel::CreateResultControls() {
 	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_ADD, ID_SAGE_LEDGER_ADD_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ALWAYS);
 	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_EDIT, ID_SAGE_LEDGER_EDIT_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_SINGLE);
 	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_DELETE, ID_SAGE_LEDGER_DELETE_CMD, SAGE_BUTTON_DANGER, SAGE_SELECTION_ENABLE_ANY);
-	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_EXPORT, ID_SAGE_LEDGER_EXPORT_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ALWAYS);
+	m_wndSelection.AddAction(SAGE_UI_EXPORT_ACTION, ID_SAGE_LEDGER_EXPORT_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ALWAYS);
 	m_wndGrid.Create(this, ID_SAGE_LEDGER_GRID);
 	m_wndDetail.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_DETAIL);
 	m_wndDetail.SetPlaceholder(SAGE_UI_LEDGER_DETAIL_PLACEHOLDER);
@@ -804,27 +805,20 @@ void SageLedgerPanel::OnExportAction() {
 	if (m_bUpdating)
 		return;
 	if (m_nViewState != SAGE_LEDGER_VIEW_READY || m_arrIds.empty()) {
-		ShowSageMessageBox(SAGE_UI_LEDGER_EXPORT_EMPTY, MB_ICONINFORMATION);
+		ShowSageMessageBox(SAGE_UI_EXPORT_EMPTY, MB_ICONINFORMATION);
 		return;
 	}
-	CString strFileName;
-	strFileName.Format(SAGE_UI_LEDGER_EXPORT_FILE_NAME_FORMAT, SageIsoDate::Today().GetString());
-	CFileDialog dlg(FALSE, SAGE_UI_LEDGER_EXPORT_DEFAULT_EXT, strFileName,
-		OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY, SAGE_UI_LEDGER_EXPORT_FILTER, this);
-	dlg.m_ofn.lpstrTitle = SAGE_UI_LEDGER_EXPORT_TITLE;
-	if (dlg.DoModal() != IDOK)
+	CString strPath;
+	if (!SageExportFileDialog::AskSavePath(this, SAGE_UI_LEDGER_EXPORT_TITLE, SAGE_UI_LEDGER_EXPORT_FILE_NAME_FORMAT, strPath))
 		return;
 
 	SetBusy(TRUE);
-	if (!m_loader.SubmitExport(GetSafeHwnd(), m_arrIds, dlg.GetPathName())) {
+	if (!m_loader.SubmitExport(GetSafeHwnd(), m_arrIds, strPath)) {
 		SetBusy(FALSE);
 		ShowSageMessageBox(SAGE_UI_WORKFLOW_START_FAILED, MB_ICONERROR);
 		return;
 	}
-	CString strStatus;
-	strStatus.Format(SAGE_UI_LEDGER_EXPORT_RUNNING_FORMAT,
-		SageLedgerFormatter::FormatInteger(static_cast<__int64>(m_arrIds.size())).GetString());
-	NotifyStatus(strStatus);
+	NotifyStatus(SageExportFileDialog::FormatRunningStatus(static_cast<int>(m_arrIds.size())));
 }
 
 LRESULT SageLedgerPanel::OnExportDone(WPARAM wParam, LPARAM lParam) {
@@ -840,11 +834,7 @@ LRESULT SageLedgerPanel::OnExportDone(WPARAM wParam, LPARAM lParam) {
 		ShowSageMessageBox(strError, MB_ICONERROR);
 		return 0;
 	}
-	CString strStatus;
-	strStatus.Format(SAGE_UI_LEDGER_EXPORT_DONE_FORMAT,
-		SageLedgerFormatter::FormatInteger(pResult->nExportedRows).GetString(),
-		static_cast<unsigned long>(pResult->dwElapsedMs / SAGE_LEDGER_MS_PER_SECOND),
-		static_cast<unsigned long>((pResult->dwElapsedMs % SAGE_LEDGER_MS_PER_SECOND) / SAGE_LEDGER_CENTISECOND_MS));
+	CString strStatus = SageExportFileDialog::FormatDoneStatus(pResult->nExportedRows, pResult->dwElapsedMs);
 	delete pResult;
 	NotifyStatus(strStatus);
 	return 0;

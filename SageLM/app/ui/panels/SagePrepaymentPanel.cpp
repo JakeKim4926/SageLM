@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "app/ui/panels/SagePrepaymentPanel.h"
+#include "app/ui/export/SageExportFileDialog.h"
+#include "app/core/export/SagePrepaymentExport.h"
 #include "app/ui/prepayment/SagePrepaymentViewDefine.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/prepayment/SagePrepaymentLedger.h"
@@ -223,6 +225,8 @@ BEGIN_MESSAGE_MAP(SagePrepaymentPanel, CWnd)
     ON_BN_CLICKED(ID_SAGE_PREPAYMENT_SETTLE_ADD_BTN, &SagePrepaymentPanel::OnSettleAdd)
     ON_BN_CLICKED(ID_SAGE_PREPAYMENT_SETTLE_EDIT_BTN, &SagePrepaymentPanel::OnSettleEdit)
     ON_BN_CLICKED(ID_SAGE_PREPAYMENT_SETTLE_DELETE_BTN, &SagePrepaymentPanel::OnSettleDelete)
+    ON_BN_CLICKED(ID_SAGE_PREPAYMENT_EXPORT_BTN, &SagePrepaymentPanel::OnExport)
+    ON_MESSAGE(WM_SAGE_PREPAYMENT_EXPORT_DONE, &SagePrepaymentPanel::OnExportDone)
 END_MESSAGE_MAP()
 
 SagePrepaymentPanel::SagePrepaymentPanel()
@@ -258,6 +262,7 @@ int SagePrepaymentPanel::OnCreate(LPCREATESTRUCT lpCreateStruct) {
 
 void SagePrepaymentPanel::OnDestroy() {
     m_loader.WaitForIdle();
+    m_exporter.WaitForIdle();
     CWnd::OnDestroy();
 }
 
@@ -268,6 +273,8 @@ void SagePrepaymentPanel::CreateBalanceControls() {
     m_wndBalanceTitle.SetFontRole(SAGE_FONT_HEADER);
     m_wndBalanceTitle.SetBackgroundRole(SAGE_BG_PANEL);
     m_wndSearch.CreateBox(this, ID_SAGE_PREPAYMENT_SEARCH_BOX, ID_SAGE_PREPAYMENT_SEARCH_EDIT);
+    CreateHeaderButton(m_wndExportBtn, SAGE_UI_EXPORT_ACTION, ID_SAGE_PREPAYMENT_EXPORT_BTN, SAGE_BUTTON_SECONDARY, SAGE_BUTTON_ICON_NONE);
+    m_wndExportBtn.ShowWindow(SW_SHOW);
     m_wndSearch.SetCommand(ID_SAGE_PREPAYMENT_SEARCH_CMD);
     m_wndSearch.SetPlaceholder(SAGE_UI_PREPAYMENT_SEARCH_PLACEHOLDER);
     m_wndSearch.SetFont(pFont);
@@ -417,7 +424,9 @@ void SagePrepaymentPanel::LayoutBalanceCard(const CRect& rectCard) {
     int nWidth = nRight - nLeft;
     m_wndBalanceTitle.MoveWindow(nLeft, rectCard.top + SAGE_BORDER_THICKNESS, nWidth, SAGE_CARD_HEADER_HEIGHT - SAGE_BORDER_THICKNESS);
     int nTop = rectCard.top + SAGE_CARD_HEADER_HEIGHT + SAGE_CARD_PADDING;
-    m_wndSearch.MoveWindow(nLeft, nTop, nWidth, SAGE_BUTTON_HEIGHT);
+    int nExportWidth = MeasureText(SAGE_UI_EXPORT_ACTION, SAGE_FONT_CONTENT) + SAGE_PREPAYMENT_HEADER_BUTTON_PAD_X * 2;
+    m_wndSearch.MoveWindow(nLeft, nTop, nWidth - nExportWidth - SAGE_PREPAYMENT_HEADER_ITEM_GAP, SAGE_BUTTON_HEIGHT);
+    m_wndExportBtn.MoveWindow(nRight - nExportWidth, nTop, nExportWidth, SAGE_BUTTON_HEIGHT);
     nTop += SAGE_BUTTON_HEIGHT + SAGE_CARD_ROW_GAP;
     m_wndPills.MoveWindow(nLeft, nTop, nWidth, SAGE_LEDGER_PILL_HEIGHT);
     nTop += SAGE_LEDGER_PILL_HEIGHT + SAGE_CARD_ROW_GAP;
@@ -543,7 +552,49 @@ void SagePrepaymentPanel::Activate() {
 }
 
 BOOL SagePrepaymentPanel::IsBusy() const {
-    return m_loader.IsBusy();
+    return (m_loader.IsBusy() || m_exporter.IsBusy()) ? TRUE : FALSE;
+}
+
+void SagePrepaymentPanel::OnExport() {
+    if (IsBusy())
+        return;
+    if (m_arrRows.empty()) {
+        ShowSageMessageBox(SAGE_UI_EXPORT_EMPTY, MB_ICONINFORMATION, this);
+        return;
+    }
+    CString strPath;
+    if (!SageExportFileDialog::AskSavePath(this, SAGE_UI_PREPAYMENT_EXPORT_TITLE, SAGE_UI_PREPAYMENT_EXPORT_FILE_NAME_FORMAT,
+                                           strPath))
+        return;
+
+    SageExportTable table;
+    SagePrepaymentExport::BuildTable(m_arrBalances, m_arrRows, table);
+    m_wndExportBtn.EnableWindow(FALSE);
+    if (!m_exporter.SubmitWrite(GetSafeHwnd(), WM_SAGE_PREPAYMENT_EXPORT_DONE, table, strPath)) {
+        m_wndExportBtn.EnableWindow(TRUE);
+        ShowSageMessageBox(SAGE_UI_WORKFLOW_START_FAILED, MB_ICONERROR, this);
+        return;
+    }
+    NotifyStatus(SageExportFileDialog::FormatRunningStatus(static_cast<int>(table.arrRows.size())));
+}
+
+LRESULT SagePrepaymentPanel::OnExportDone(WPARAM wParam, LPARAM lParam) {
+    UNREFERENCED_PARAMETER(wParam);
+    SageExportRunResult* pResult = reinterpret_cast<SageExportRunResult*>(lParam);
+    if (pResult == NULL)
+        return 0;
+    m_wndExportBtn.EnableWindow(TRUE);
+    if (!pResult->bSuccess) {
+        CString strError = pResult->strError;
+        delete pResult;
+        NotifyStatus(CString());
+        ShowSageMessageBox(strError, MB_ICONERROR, this);
+        return 0;
+    }
+    CString strStatus = SageExportFileDialog::FormatDoneStatus(pResult->nRowCount, pResult->dwElapsedMs);
+    delete pResult;
+    NotifyStatus(strStatus);
+    return 0;
 }
 
 void SagePrepaymentPanel::StartLoadBalances() {

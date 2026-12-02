@@ -10,6 +10,7 @@
 #include "app/ui/drawing/SageFilterPillBar.h"
 #include "app/ui/drawing/SageSummaryBar.h"
 #include "app/ui/drawing/SageSelectionBar.h"
+#include "app/ui/export/SageExportRunner.h"
 #include "app/ui/drawing/SageEmptyState.h"
 
 enum SagePriceGridColumn
@@ -62,6 +63,8 @@ protected:
     afx_msg void OnClearSelection();
     afx_msg void OnNewItem();
     afx_msg void OnDeleteItems();
+    afx_msg void OnExportItems();
+    afx_msg LRESULT OnExportDone(WPARAM wParam, LPARAM lParam);
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     DECLARE_MESSAGE_MAP()
 
@@ -88,6 +91,7 @@ private:
 
 private:
     SagePriceLoader m_loader;
+    SageExportRunner m_exporter;
     std::vector<SagePriceItemDto> m_arrItems;
     std::vector<CString> m_arrSearchNames;
     std::vector<int> m_arrRows;

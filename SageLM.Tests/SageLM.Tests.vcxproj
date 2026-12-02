@@ -87,6 +87,9 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup Label="UnderTest">
+    <ClCompile Include="..\SageLM\app\core\export\SagePrepaymentExport.cpp" />
+    <ClCompile Include="..\SageLM\app\core\export\SagePriceExport.cpp" />
+    <ClCompile Include="..\SageLM\app\core\export\SageExportCells.cpp" />
     <ClCompile Include="..\SageLM\app\core\export\SageLedgerExport.cpp" />
     <ClCompile Include="..\SageLM\app\core\prepayment\SagePrepaymentEditor.cpp" />
     <ClCompile Include="..\SageLM\app\core\prepayment\SagePrepaymentLedger.cpp" />
@@ -123,6 +126,8 @@
     <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryPriceCheck.cpp" />
   </ItemGroup>
   <ItemGroup Label="Tests">
+    <ClCompile Include="core\export\SagePrepaymentExportTests.cpp" />
+    <ClCompile Include="core\export\SagePriceExportTests.cpp" />
     <ClCompile Include="core\export\SageLedgerExportTests.cpp" />
     <ClCompile Include="core\prepayment\SagePrepaymentEditorTests.cpp" />
     <ClCompile Include="core\prepayment\SagePrepaymentLedgerTests.cpp" />

@@ -39,6 +39,21 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\export\SagePrepaymentExportTests.cpp">
+      <Filter>테스트\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="core\export\SagePriceExportTests.cpp">
+      <Filter>테스트\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\export\SagePrepaymentExport.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\export\SagePriceExport.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\export\SageExportCells.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\export\SageLedgerExportTests.cpp">
       <Filter>테스트\core\export</Filter>
     </ClCompile>

@@ -112,7 +112,7 @@ UINT RunLedgerExportWorker(LPVOID pParam) {
     if (pStore == NULL)
         pResult->strError = SAGE_UI_LEDGER_STORE_MISSING;
     else if (pWriter == NULL)
-        pResult->strError = SAGE_UI_LEDGER_EXPORT_WRITER_MISSING;
+        pResult->strError = SAGE_UI_EXPORT_WRITER_MISSING;
     else
         pResult->bSuccess = SageLedgerExport::Export(*pStore, *pWriter, pTask->arrIds, pTask->strOutputPath,
                                                      pResult->nExportedRows, pResult->strError);

@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 #include "app/core/export/SageLedgerExport.h"
 #include "app/core/export/SageExportDefine.h"
+#include "app/core/export/SageExportCells.h"
 #include "app/core/ledger/SageLedgerColumns.h"
 #include "app/core/import/SageImportDefine.h"
 
@@ -29,22 +30,6 @@ BOOL IsStoredRecord(const SageLedgerRecord& record) {
     return (record.nStatus == SAGE_ORDER_STATUS_QUOTE || record.nStatus == SAGE_ORDER_STATUS_CONFIRMED) ? TRUE : FALSE;
 }
 
-SageExportCell MakeTextCell(const CString& strText) {
-    SageExportCell cell;
-    if (strText.IsEmpty())
-        return cell;
-    cell.nKind = SAGE_EXPORT_CELL_TEXT;
-    cell.strText = strText;
-    return cell;
-}
-
-SageExportCell MakeNumberCell(double dNumber) {
-    SageExportCell cell;
-    cell.nKind = SAGE_EXPORT_CELL_NUMBER;
-    cell.dNumber = dNumber;
-    return cell;
-}
-
 SageExportCell MakeProfitRateCell(const SageLedgerRecord& record) {
     const SageFieldValue& supply = record.arrFields[SAGE_LEDGER_VIEW_COL_SUPPLY];
     const SageFieldValue& cost = record.arrFields[SAGE_LEDGER_VIEW_COL_COST_AMOUNT];
@@ -63,24 +48,21 @@ SageExportCell BuildCell(const SageLedgerRecord& record, int nColumn) {
 
     const SageFieldValue& field = record.arrFields[nColumn];
     if (!field.strRaw.IsEmpty())
-        return MakeTextCell(field.strRaw);
+        return SageExportCells::MakeText(field.strRaw);
     if (!field.bHasValue)
         return SageExportCell();
 
     switch (column.nKind) {
     case SAGE_LEDGER_FIELD_MONEY:
-        return MakeNumberCell(static_cast<double>(field.nNumber) / static_cast<double>(SAGE_MONEY_UNITS_PER_WON));
+        return SageExportCells::MakeMoney(field.nNumber);
     case SAGE_LEDGER_FIELD_INTEGER:
     case SAGE_LEDGER_FIELD_PLAIN_INTEGER:
-        return MakeNumberCell(static_cast<double>(field.nNumber));
+        return SageExportCells::MakeNumber(static_cast<double>(field.nNumber));
     default:
         break;
     }
 
-    SageExportCell cell = MakeTextCell(field.strText);
-    if (cell.nKind == SAGE_EXPORT_CELL_TEXT && IsDateColumn(nColumn))
-        cell.nKind = SAGE_EXPORT_CELL_DATE;
-    return cell;
+    return IsDateColumn(nColumn) ? SageExportCells::MakeDate(field.strText) : SageExportCells::MakeText(field.strText);
 }
 
 }

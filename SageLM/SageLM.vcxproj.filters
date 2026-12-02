@@ -153,6 +153,21 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\export\SageExportFileDialog.cpp">
+      <Filter>소스 파일\app\ui\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\export\SageExportRunner.cpp">
+      <Filter>소스 파일\app\ui\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SagePrepaymentExport.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SagePriceExport.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SageExportCells.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
     <ClCompile Include="app\infra\office\SageExcelTableWriter.cpp">
       <Filter>소스 파일\app\infra\office</Filter>
     </ClCompile>
@@ -651,8 +666,29 @@
     <Filter Include="소스 파일\app\core\export">
       <UniqueIdentifier>{1E076594-94DA-4BC3-9A41-B5292CEA35C7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\app\ui\export">
+      <UniqueIdentifier>{A5A090C6-0BE9-475C-A95E-6BC62D9C7A6D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\export">
+      <UniqueIdentifier>{F257B825-396D-44E1-86FD-29A424B94B18}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\export\SageExportFileDialog.h">
+      <Filter>헤더 파일\app\ui\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\export\SageExportRunner.h">
+      <Filter>헤더 파일\app\ui\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SagePrepaymentExport.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SagePriceExport.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageExportCells.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
     <ClInclude Include="app\infra\office\SageExcelTableWriter.h">
       <Filter>헤더 파일\app\infra\office</Filter>
     </ClInclude>
