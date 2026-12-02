@@ -233,3 +233,8 @@
 - **목적**: Step 9-C 배포 묶음 (Release|x64 · 런타임 DLL · zip)
 - **변경 내용**: `scripts/package.ps1` — Release verify → `deploy\SageLM\`에 `SageLM.exe`·`templates\*.xls`·`mfc140u.dll`·`msvcp140.dll`·`vcruntime140.dll`·`vcruntime140_1.dll`(VS 재배포 폴더 VC145) → `deploy\SageLM-YYYYMMDD.zip`. DB는 넣지 않음
 - **검증**: Release verify 통과(테스트 222). zip을 저장소 밖에 풀어 실행 — DLL 4개 묶음 폴더에서 불러옴, 빈 DB 생성, 「엑셀 이관」 35,197행 32.9초, 납품서 1개·거래명세서 1장 생성(풀어 둔 폴더 안), 기동 → 첫 행 1.54~1.60초. 깨끗한 PC 시험은 못 함. 개발 DB·원본 폴더 손대지 않음
+
+## [2026-12-02] docs/release-notes-v1.0
+- **목적**: 첫 `main` 릴리스 v1.0의 변경 내역 기록 (사용자 지시, 버전은 사용자 결정)
+- **변경 내용**: `RELEASE_NOTES.md`에 v1.0 — 기능 10개 묶음(F1·F2·F3·F8·F9·F10·주문 입력·단가·거래처 설정·배포 묶음), 개선·버그, 알려진 한계(깨끗한 PC 미시험·Q-14 자동 반제·Q-11 재고 칸·검색칸 안내 글)
+- **검증**: 문서만 바꿈 — verify 대상 아님. 릴리스 머지 뒤 `main`에서 verify
