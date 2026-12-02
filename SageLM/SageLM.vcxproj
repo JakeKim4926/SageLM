@@ -219,6 +219,15 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SagePrepaymentPanel.h" />
+    <ClInclude Include="app\ui\prepayment\SagePrepaymentLoader.h" />
+    <ClInclude Include="app\ui\prepayment\SagePrepaymentViewDefine.h" />
+    <ClInclude Include="app\infra\db\SagePrepaymentRepository.h" />
+    <ClInclude Include="app\core\prepayment\SagePrepaymentLedger.h" />
+    <ClInclude Include="app\core\prepayment\SagePrepaymentAccess.h" />
+    <ClInclude Include="app\core\prepayment\ISagePrepaymentStore.h" />
+    <ClInclude Include="app\core\prepayment\SagePrepaymentDefine.h" />
+    <ClInclude Include="app\core\prepayment\SagePrepaymentDto.h" />
     <ClInclude Include="app\ui\dialogs\SageStatementSplitDlg.h" />
     <ClInclude Include="app\ui\drawing\SagePopupMenu.h" />
     <ClInclude Include="app\ui\panels\SageStatementPanel.h" />
@@ -389,6 +398,11 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\panels\SagePrepaymentPanel.cpp" />
+    <ClCompile Include="app\ui\prepayment\SagePrepaymentLoader.cpp" />
+    <ClCompile Include="app\infra\db\SagePrepaymentRepository.cpp" />
+    <ClCompile Include="app\core\prepayment\SagePrepaymentLedger.cpp" />
+    <ClCompile Include="app\core\prepayment\SagePrepaymentAccess.cpp" />
     <ClCompile Include="app\ui\dialogs\SageStatementSplitDlg.cpp" />
     <ClCompile Include="app\ui\drawing\SagePopupMenu.cpp" />
     <ClCompile Include="app\ui\panels\SageStatementPanel.cpp" />

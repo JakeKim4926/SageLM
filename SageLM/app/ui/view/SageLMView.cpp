@@ -9,6 +9,7 @@
 #include "app/ui/view/SageLMView.h"
 #include "app/ui/drawing/SageEdit.h"
 #include "app/ui/statement/SageStatementViewDefine.h"
+#include "app/ui/prepayment/SagePrepaymentViewDefine.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/workflow/ISageWorkflowHandler.h"
 #include "app/core/workflow/SageWorkflowRegistry.h"
@@ -119,6 +120,7 @@ void CSageLMView::CreateChildControls() {
 	m_panelPrice.Create(this, ID_SAGE_PRICE_PANEL);
 	m_panelCustomer.Create(this, ID_SAGE_CUSTOMER_PANEL);
 	m_panelStatement.Create(this, ID_SAGE_STATEMENT_PANEL);
+	m_panelPrepayment.Create(this, ID_SAGE_PREPAYMENT_PANEL);
 
 	OnWorkflowChanged();
 	m_panelSidebar.BuildTree();
@@ -164,6 +166,8 @@ void CSageLMView::LayoutChildControls() {
 		m_panelCustomer.Layout(rectContent);
 	if (::IsWindow(m_panelStatement.GetSafeHwnd()))
 		m_panelStatement.Layout(rectContent);
+	if (::IsWindow(m_panelPrepayment.GetSafeHwnd()))
+		m_panelPrepayment.Layout(rectContent);
 	m_panelWorkspace.ShowWindow((m_nScreen == SAGE_SIDEBAR_ACTION_NONE) ? SW_SHOW : SW_HIDE);
 	if (::IsWindow(m_panelLedger.GetSafeHwnd()))
 		m_panelLedger.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_LEDGER) ? SW_SHOW : SW_HIDE);
@@ -177,6 +181,8 @@ void CSageLMView::LayoutChildControls() {
 		m_panelCustomer.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_CUSTOMER) ? SW_SHOW : SW_HIDE);
 	if (::IsWindow(m_panelStatement.GetSafeHwnd()))
 		m_panelStatement.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_STATEMENT) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelPrepayment.GetSafeHwnd()))
+		m_panelPrepayment.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_PREPAYMENT) ? SW_SHOW : SW_HIDE);
 }
 
 void CSageLMView::OnDraw(CDC* pDC) {
@@ -203,7 +209,8 @@ int CSageLMView::GetSelectedWorkflow() const {
 
 BOOL CSageLMView::IsWorkflowRunning() const {
 	return (m_panelWorkspace.IsRunning() || m_panelDelivery.IsBusy() || m_panelOrder.IsBusy()
-		|| m_panelPrice.IsBusy() || m_panelCustomer.IsBusy() || m_panelStatement.IsBusy()) ? TRUE : FALSE;
+		|| m_panelPrice.IsBusy() || m_panelCustomer.IsBusy() || m_panelStatement.IsBusy()
+		|| m_panelPrepayment.IsBusy()) ? TRUE : FALSE;
 }
 
 ISageWorkflowHandler* CSageLMView::FindCurrentHandler() const {
@@ -237,6 +244,8 @@ LPCWSTR CSageLMView::GetScreenTitle(DWORD_PTR nScreen) const {
 		return SAGE_UI_CUSTOMER_SCREEN_TITLE;
 	if (nScreen == SAGE_SIDEBAR_SCREEN_STATEMENT)
 		return SAGE_UI_STATEMENT_SCREEN_TITLE;
+	if (nScreen == SAGE_SIDEBAR_SCREEN_PREPAYMENT)
+		return SAGE_UI_PREPAYMENT_SCREEN_TITLE;
 	return SAGE_UI_LEDGER_SCREEN_TITLE;
 }
 
@@ -257,6 +266,8 @@ LRESULT CSageLMView::OnSidebarScreen(WPARAM wParam, LPARAM lParam) {
 		m_panelCustomer.Activate();
 	if (m_nScreen == SAGE_SIDEBAR_SCREEN_STATEMENT)
 		m_panelStatement.Activate();
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_PREPAYMENT)
+		m_panelPrepayment.Activate();
 	return 0;
 }
 

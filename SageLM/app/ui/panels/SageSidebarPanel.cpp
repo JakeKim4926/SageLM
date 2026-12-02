@@ -4,6 +4,7 @@
 #include "SageDefine.h"
 #include "app/core/import/SageImportDefine.h"
 #include "app/ui/statement/SageStatementViewDefine.h"
+#include "app/ui/prepayment/SagePrepaymentViewDefine.h"
 #include <uxtheme.h>
 
 BEGIN_MESSAGE_MAP(SageSidebarPanel, CWnd)
@@ -54,6 +55,8 @@ void SageSidebarPanel::BuildTree() {
 	m_wndTree.SetItemData(hLedger, SAGE_SIDEBAR_ACTION_NONE);
 	HTREEITEM hLedgerScreen = m_wndTree.InsertItem(SAGE_UI_LEDGER_SCREEN_TITLE, hLedger, TVI_LAST);
 	m_wndTree.SetItemData(hLedgerScreen, SAGE_SIDEBAR_SCREEN_LEDGER);
+	HTREEITEM hPrepaymentScreen = m_wndTree.InsertItem(SAGE_UI_PREPAYMENT_SCREEN_TITLE, hLedger, TVI_LAST);
+	m_wndTree.SetItemData(hPrepaymentScreen, SAGE_SIDEBAR_SCREEN_PREPAYMENT);
 	HTREEITEM hOrderScreen = m_wndTree.InsertItem(SAGE_UI_ORDER_SCREEN_TITLE, hLedger, TVI_LAST);
 	m_wndTree.SetItemData(hOrderScreen, SAGE_SIDEBAR_SCREEN_ORDER);
 	HTREEITEM hPriceScreen = m_wndTree.InsertItem(SAGE_UI_PRICE_SCREEN_TITLE, hLedger, TVI_LAST);
@@ -98,7 +101,8 @@ CString SageSidebarPanel::GetSelectedCategory() const {
 BOOL SageSidebarPanel::IsScreenItem(DWORD_PTR nItemData) const {
 	return (nItemData == SAGE_SIDEBAR_SCREEN_LEDGER || nItemData == SAGE_SIDEBAR_SCREEN_ORDER
 		|| nItemData == SAGE_SIDEBAR_SCREEN_PRICE || nItemData == SAGE_SIDEBAR_SCREEN_DELIVERY
-		|| nItemData == SAGE_SIDEBAR_SCREEN_CUSTOMER || nItemData == SAGE_SIDEBAR_SCREEN_STATEMENT) ? TRUE : FALSE;
+		|| nItemData == SAGE_SIDEBAR_SCREEN_CUSTOMER || nItemData == SAGE_SIDEBAR_SCREEN_STATEMENT
+		|| nItemData == SAGE_SIDEBAR_SCREEN_PREPAYMENT) ? TRUE : FALSE;
 }
 
 HTREEITEM SageSidebarPanel::FindScreenItem(DWORD_PTR nScreen) const {

@@ -153,6 +153,21 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\panels\SagePrepaymentPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\prepayment\SagePrepaymentLoader.cpp">
+      <Filter>소스 파일\app\ui\prepayment</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SagePrepaymentRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\prepayment\SagePrepaymentLedger.cpp">
+      <Filter>소스 파일\app\core\prepayment</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\prepayment\SagePrepaymentAccess.cpp">
+      <Filter>소스 파일\app\core\prepayment</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\dialogs\SageStatementSplitDlg.cpp">
       <Filter>소스 파일\app\ui\dialogs</Filter>
     </ClCompile>
@@ -600,8 +615,47 @@
     <Filter Include="소스 파일\app\ui\statement">
       <UniqueIdentifier>{C59B22CB-D5CF-40D1-A39D-B64A9126610C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\app\core\prepayment">
+      <UniqueIdentifier>{076EB44B-C2C3-40CB-8648-FBC9017A7D12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\prepayment">
+      <UniqueIdentifier>{BFA2829F-3D2B-44EA-BA67-CF690A08BF89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\prepayment">
+      <UniqueIdentifier>{A94595C6-E208-40AC-B44E-D387E23618B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\prepayment">
+      <UniqueIdentifier>{1D1F6DB6-052E-4A63-A8BA-34021CCF5E1B}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\panels\SagePrepaymentPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\prepayment\SagePrepaymentLoader.h">
+      <Filter>헤더 파일\app\ui\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\prepayment\SagePrepaymentViewDefine.h">
+      <Filter>헤더 파일\app\ui\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SagePrepaymentRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentLedger.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentAccess.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\ISagePrepaymentStore.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentDefine.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentDto.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\dialogs\SageStatementSplitDlg.h">
       <Filter>헤더 파일\app\ui\dialogs</Filter>
     </ClInclude>
