@@ -5,6 +5,8 @@
 #include "app/core/ledger/SageLedgerStatusUpdate.h"
 #include "app/core/order/SageOrderAccess.h"
 #include "app/core/order/SageOrderNumberAssigner.h"
+#include "app/core/export/SageExportAccess.h"
+#include "app/core/export/SageLedgerExport.h"
 #include "app/core/import/SageImportDefine.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
@@ -90,6 +92,34 @@ UINT RunLedgerRowSaveWorker(LPVOID pParam) {
     HWND hNotifyWnd = pTask->hNotifyWnd;
     delete pTask;
     PostLedgerResult(hNotifyWnd, WM_SAGE_LEDGER_ROW_SAVED, pResult);
+    ::InterlockedDecrement(&g_nRunningWorkers);
+    return 0;
+}
+
+struct SageLedgerExportTask
+{
+    HWND hNotifyWnd;
+    std::vector<__int64> arrIds;
+    CString strOutputPath;
+};
+
+UINT RunLedgerExportWorker(LPVOID pParam) {
+    SageLedgerExportTask* pTask = static_cast<SageLedgerExportTask*>(pParam);
+    SageLedgerExportResult* pResult = new SageLedgerExportResult();
+    ULONGLONG nStart = ::GetTickCount64();
+    ISageLedgerStore* pStore = SageLedgerAccess::FindStore();
+    ISageTableWriter* pWriter = SageExportAccess::FindWriter();
+    if (pStore == NULL)
+        pResult->strError = SAGE_UI_LEDGER_STORE_MISSING;
+    else if (pWriter == NULL)
+        pResult->strError = SAGE_UI_LEDGER_EXPORT_WRITER_MISSING;
+    else
+        pResult->bSuccess = SageLedgerExport::Export(*pStore, *pWriter, pTask->arrIds, pTask->strOutputPath,
+                                                     pResult->nExportedRows, pResult->strError);
+    pResult->dwElapsedMs = static_cast<DWORD>(::GetTickCount64() - nStart);
+    HWND hNotifyWnd = pTask->hNotifyWnd;
+    delete pTask;
+    PostLedgerResult(hNotifyWnd, WM_SAGE_LEDGER_EXPORT_DONE, pResult);
     ::InterlockedDecrement(&g_nRunningWorkers);
     return 0;
 }
@@ -301,6 +331,17 @@ BOOL SageLedgerLoader::SubmitRowSave(HWND hNotifyWnd, const SageLedgerRecord& re
     pTask->nId = record.nId;
     pTask->record = record;
     if (StartWorker(RunLedgerRowSaveWorker, pTask))
+        return TRUE;
+    delete pTask;
+    return FALSE;
+}
+
+BOOL SageLedgerLoader::SubmitExport(HWND hNotifyWnd, const std::vector<__int64>& arrIds, const CString& strOutputPath) {
+    SageLedgerExportTask* pTask = new SageLedgerExportTask();
+    pTask->hNotifyWnd = hNotifyWnd;
+    pTask->arrIds = arrIds;
+    pTask->strOutputPath = strOutputPath;
+    if (StartWorker(RunLedgerExportWorker, pTask))
         return TRUE;
     delete pTask;
     return FALSE;

@@ -21,6 +21,7 @@ class SageDeliveryExcelWriter;
 class SageStatementRepository;
 class SageStatementExcelWriter;
 class SagePrepaymentRepository;
+class SageExcelTableWriter;
 
 // CSageLMApp:
 // 이 클래스의 구현에 대해서는 SageLM.cpp을(를) 참조하세요.
@@ -54,6 +55,7 @@ private:
 	SageStatementRepository* m_pStatementRepository;
 	SageStatementExcelWriter* m_pStatementWriter;
 	SagePrepaymentRepository* m_pPrepaymentRepository;
+	SageExcelTableWriter* m_pTableWriter;
 
 	HANDLE LoadPrivateFont(UINT nResourceId);
 	void LoadPrivateFonts();

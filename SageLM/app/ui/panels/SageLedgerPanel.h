@@ -36,6 +36,7 @@ public:
     void Layout(const CRect& rectPanel);
     void Activate();
     void MarkDataChanged();
+    BOOL IsBusy() const;
     virtual BOOL FindCell(int nRow, int nColumn, SageGridCell& cell) const;
 
 protected:
@@ -71,6 +72,8 @@ protected:
     afx_msg LRESULT OnRowLoaded(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnRowSaved(WPARAM wParam, LPARAM lParam);
     afx_msg void OnStateAction();
+    afx_msg void OnExportAction();
+    afx_msg LRESULT OnExportDone(WPARAM wParam, LPARAM lParam);
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     DECLARE_MESSAGE_MAP()
 

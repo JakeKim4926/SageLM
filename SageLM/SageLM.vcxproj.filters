@@ -153,6 +153,15 @@
     </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\infra\office\SageExcelTableWriter.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SageLedgerExport.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SageExportAccess.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
     <ClCompile Include="app\ui\dialogs\SagePrepaymentSettleDlg.cpp">
       <Filter>소스 파일\app\ui\dialogs</Filter>
     </ClCompile>
@@ -636,8 +645,32 @@
     <Filter Include="소스 파일\app\ui\prepayment">
       <UniqueIdentifier>{1D1F6DB6-052E-4A63-A8BA-34021CCF5E1B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\app\core\export">
+      <UniqueIdentifier>{E9BA9E73-E17A-4800-AE32-E99BE1546223}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\export">
+      <UniqueIdentifier>{1E076594-94DA-4BC3-9A41-B5292CEA35C7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\infra\office\SageExcelTableWriter.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageLedgerExport.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageExportDefine.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageExportAccess.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\ISageTableWriter.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageExportDto.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
     <ClInclude Include="app\ui\dialogs\SagePrepaymentSettleDlg.h">
       <Filter>헤더 파일\app\ui\dialogs</Filter>
     </ClInclude>

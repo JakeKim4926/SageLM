@@ -26,6 +26,8 @@
 #include "app/infra/db/SagePrepaymentRepository.h"
 #include "app/core/prepayment/SagePrepaymentAccess.h"
 #include "app/infra/office/SageExcelWorkbookReader.h"
+#include "app/infra/office/SageExcelTableWriter.h"
+#include "app/core/export/SageExportAccess.h"
 #include "app/core/workflow/SageWorkflowRegistry.h"
 #include "app/ui/frame/MainFrm.h"
 
@@ -61,7 +63,8 @@ CSageLMApp::CSageLMApp() noexcept
 	, m_pDeliveryWriter(NULL)
 	, m_pStatementRepository(NULL)
 	, m_pStatementWriter(NULL)
-	, m_pPrepaymentRepository(NULL) {
+	, m_pPrepaymentRepository(NULL)
+	, m_pTableWriter(NULL) {
 	for (int i = 0; i < SAGE_PRIVATE_FONT_COUNT; ++i)
 		m_hPrivateFonts[i] = NULL;
 
@@ -198,9 +201,14 @@ void CSageLMApp::ConnectLedgerImport() {
 	SageLedgerAccess::ConnectStore(m_pLedgerRepository);
 	m_pLedgerImportRepository = new SageLedgerImportRepository(sageDBMgr.GetSqlContext());
 	SageWorkflowRegistry::ConnectLedgerImport(m_pWorkbookReader, m_pLedgerImportRepository);
+	m_pTableWriter = new SageExcelTableWriter();
+	SageExportAccess::ConnectWriter(m_pTableWriter);
 }
 
 void CSageLMApp::DisconnectLedgerImport() {
+	SageExportAccess::DisconnectWriter();
+	delete m_pTableWriter;
+	m_pTableWriter = NULL;
 	SageWorkflowRegistry::ConnectLedgerImport(NULL, NULL);
 	SageLedgerAccess::DisconnectStore();
 	delete m_pLedgerRepository;

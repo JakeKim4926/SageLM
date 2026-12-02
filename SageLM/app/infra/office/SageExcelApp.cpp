@@ -89,6 +89,17 @@ CString SageExcelApp::BuildCellAddress(LPCWSTR pszColumn, int nRow) {
     return strAddress;
 }
 
+CString SageExcelApp::BuildColumnLetters(int nColumnNumber) {
+    CString strLetters;
+    int nRemaining = nColumnNumber;
+    while (nRemaining > 0) {
+        int nDigit = (nRemaining - 1) % SAGE_EXCEL_ALPHABET_SIZE;
+        strLetters.Insert(0, static_cast<wchar_t>(SAGE_EXCEL_FIRST_COLUMN_LETTER + nDigit));
+        nRemaining = (nRemaining - 1) / SAGE_EXCEL_ALPHABET_SIZE;
+    }
+    return strLetters;
+}
+
 BOOL SageExcelApp::PutText(SageComObject& sheet, LPCWSTR pszColumn, int nRow, const CString& strText, CString& strError) {
     VARIANT value;
     ::VariantInit(&value);
@@ -112,13 +123,17 @@ BOOL SageExcelApp::PutMoney(SageComObject& sheet, LPCWSTR pszColumn, int nRow, S
 }
 
 BOOL SageExcelApp::SaveWorkbookAsXls(SageComObject& workbook, const CString& strOutputPath, CString& strError) {
+    return SaveWorkbookAs(workbook, strOutputPath, SAGE_EXCEL_FILE_FORMAT_XLS, strError);
+}
+
+BOOL SageExcelApp::SaveWorkbookAs(SageComObject& workbook, const CString& strOutputPath, int nFileFormat, CString& strError) {
     VARIANT args[SAGE_EXCEL_SAVE_AS_ARG_COUNT];
     for (int i = 0; i < SAGE_EXCEL_SAVE_AS_ARG_COUNT; ++i)
         ::VariantInit(&args[i]);
     args[SAGE_EXCEL_SAVE_AS_ARG_FILENAME].vt = VT_BSTR;
     args[SAGE_EXCEL_SAVE_AS_ARG_FILENAME].bstrVal = ::SysAllocString(strOutputPath);
     args[SAGE_EXCEL_SAVE_AS_ARG_FORMAT].vt = VT_I4;
-    args[SAGE_EXCEL_SAVE_AS_ARG_FORMAT].lVal = SAGE_EXCEL_FILE_FORMAT_XLS;
+    args[SAGE_EXCEL_SAVE_AS_ARG_FORMAT].lVal = nFileFormat;
     VARIANT result;
     ::VariantInit(&result);
     BOOL bSaved = workbook.CallMethod(SAGE_EXCEL_METHOD_SAVE_AS, args, SAGE_EXCEL_SAVE_AS_ARG_COUNT, result, strError);

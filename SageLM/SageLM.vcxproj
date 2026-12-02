@@ -219,6 +219,12 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="app\infra\office\SageExcelTableWriter.h" />
+    <ClInclude Include="app\core\export\SageLedgerExport.h" />
+    <ClInclude Include="app\core\export\SageExportDefine.h" />
+    <ClInclude Include="app\core\export\SageExportAccess.h" />
+    <ClInclude Include="app\core\export\ISageTableWriter.h" />
+    <ClInclude Include="app\core\export\SageExportDto.h" />
     <ClInclude Include="app\ui\dialogs\SagePrepaymentSettleDlg.h" />
     <ClInclude Include="app\ui\dialogs\SagePrepaymentDepositDlg.h" />
     <ClInclude Include="app\core\prepayment\SagePrepaymentEditor.h" />
@@ -401,6 +407,9 @@ if exist "$(ProjectDir)templates" xcopy "$(ProjectDir)templates" "$(OutDir)templ
     <ClInclude Include="app\core\statement\SageStatementSplitter.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\infra\office\SageExcelTableWriter.cpp" />
+    <ClCompile Include="app\core\export\SageLedgerExport.cpp" />
+    <ClCompile Include="app\core\export\SageExportAccess.cpp" />
     <ClCompile Include="app\ui\dialogs\SagePrepaymentSettleDlg.cpp" />
     <ClCompile Include="app\ui\dialogs\SagePrepaymentDepositDlg.cpp" />
     <ClCompile Include="app\core\prepayment\SagePrepaymentEditor.cpp" />

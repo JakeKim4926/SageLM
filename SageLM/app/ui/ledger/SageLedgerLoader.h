@@ -90,6 +90,20 @@ struct SageLedgerRowSaveResult
     __int64 nSavedId;
 };
 
+struct SageLedgerExportResult
+{
+    SageLedgerExportResult() {
+        bSuccess = FALSE;
+        nExportedRows = 0;
+        dwElapsedMs = 0;
+    }
+
+    BOOL bSuccess;
+    CString strError;
+    int nExportedRows;
+    DWORD dwElapsedMs;
+};
+
 class SageLedgerLoader
 {
 public:
@@ -99,5 +113,6 @@ public:
     BOOL SubmitUpdate(HWND hNotifyWnd, SageLedgerUpdateKind nKind, const std::vector<__int64>& arrIds);
     BOOL SubmitRowLoad(HWND hNotifyWnd, __int64 nId);
     BOOL SubmitRowSave(HWND hNotifyWnd, const SageLedgerRecord& record);
+    BOOL SubmitExport(HWND hNotifyWnd, const std::vector<__int64>& arrIds, const CString& strOutputPath);
     void WaitForIdle();
 };

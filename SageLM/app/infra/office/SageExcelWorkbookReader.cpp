@@ -74,17 +74,6 @@ void ConvertVariantCell(const VARIANT& value, _locale_t numberLocale, SageImport
     ::VariantClear(&number);
 }
 
-CString BuildColumnLetters(int nColumnCount) {
-    CString strLetters;
-    int nRemaining = nColumnCount;
-    while (nRemaining > 0) {
-        int nDigit = (nRemaining - 1) % SAGE_EXCEL_ALPHABET_SIZE;
-        strLetters.Insert(0, static_cast<wchar_t>(SAGE_EXCEL_FIRST_COLUMN_LETTER + nDigit));
-        nRemaining = (nRemaining - 1) / SAGE_EXCEL_ALPHABET_SIZE;
-    }
-    return strLetters;
-}
-
 BOOL GetLastUsedRow(SageComObject& sheet, int& nLastRow, CString& strError) {
     SageComObject usedRange;
     SageComObject usedRows;
@@ -236,7 +225,7 @@ BOOL SageExcelWorkbookReader::ReadSheetRows(
 
     CString strAddress;
     strAddress.Format(SAGE_EXCEL_RANGE_ADDRESS_FORMAT,
-        request.nFirstRow, BuildColumnLetters(request.nColumnCount).GetString(), nLastRow);
+        request.nFirstRow, SageExcelApp::BuildColumnLetters(request.nColumnCount).GetString(), nLastRow);
     VARIANT addressArg;
     ::VariantInit(&addressArg);
     addressArg.vt = VT_BSTR;

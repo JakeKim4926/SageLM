@@ -31,11 +31,20 @@
     <Filter Include="테스트\core\prepayment">
       <UniqueIdentifier>{91E1E71F-A7D6-453F-9601-94619C5BFB06}</UniqueIdentifier>
     </Filter>
+    <Filter Include="테스트\core\export">
+      <UniqueIdentifier>{91B52B92-6465-4D22-B80F-A3D35B4534CF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="테스트\core\order">
       <UniqueIdentifier>{0D5328C7-A8CA-45E8-8A70-615E56F05DA9}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\export\SageLedgerExportTests.cpp">
+      <Filter>테스트\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\export\SageLedgerExport.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
     <ClCompile Include="core\prepayment\SagePrepaymentEditorTests.cpp">
       <Filter>테스트\core\prepayment</Filter>
     </ClCompile>

@@ -210,7 +210,7 @@ int CSageLMView::GetSelectedWorkflow() const {
 BOOL CSageLMView::IsWorkflowRunning() const {
 	return (m_panelWorkspace.IsRunning() || m_panelDelivery.IsBusy() || m_panelOrder.IsBusy()
 		|| m_panelPrice.IsBusy() || m_panelCustomer.IsBusy() || m_panelStatement.IsBusy()
-		|| m_panelPrepayment.IsBusy()) ? TRUE : FALSE;
+		|| m_panelPrepayment.IsBusy() || m_panelLedger.IsBusy()) ? TRUE : FALSE;
 }
 
 ISageWorkflowHandler* CSageLMView::FindCurrentHandler() const {
