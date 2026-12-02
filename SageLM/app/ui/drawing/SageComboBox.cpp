@@ -104,9 +104,24 @@ void CSageComboBox::ApplyTextRect() {
 }
 
 void CSageComboBox::OnSize(UINT nType, int cx, int cy) {
+	BOOL bHasEdit = ((GetStyle() & CBS_DROPDOWNLIST) == CBS_DROPDOWN) ? TRUE : FALSE;
+	CString strTextBefore;
+	DWORD dwEditSel = 0;
+	if (bHasEdit) {
+		GetWindowText(strTextBefore);
+		dwEditSel = GetEditSel();
+	}
 	CComboBox::OnSize(nType, cx, cy);
 	ApplyFieldHeight();
 	ApplyTextRect();
+	if (!bHasEdit)
+		return;
+	CString strTextAfter;
+	GetWindowText(strTextAfter);
+	if (strTextAfter == strTextBefore)
+		return;
+	SetWindowText(strTextBefore);
+	SetEditSel(LOWORD(dwEditSel), HIWORD(dwEditSel));
 }
 
 LRESULT CSageComboBox::OnSetFontMessage(WPARAM wParam, LPARAM lParam) {

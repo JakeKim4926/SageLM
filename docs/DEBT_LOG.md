@@ -13,12 +13,6 @@
 - 위험도: 낮음
 - 후속: ①은 셀 메모를 화면에 띄울 때 원장과 함께, ②④는 원장 갱신 연동·다중 사용자가 생기면, ③은 S2 디자인 점검 때
 
-### [2026-12-02] 기존부채 — 콤보 높이를 맞추면 목록의 비슷한 항목으로 글자가 바뀐다
-- 위치: `app/ui/drawing/SageComboBox.cpp` (`ApplyFieldHeight`) · `app/ui/dialogs/SageLedgerRowDlg.cpp` · `app/ui/panels/SageOrderPanel.cpp`
-- 설명: 드롭다운 콤보에 값을 넣은 뒤 배치(`ApplyFieldHeight`)하면 대소문자 무시로 맞는 목록 항목의 글자로 바뀐다. 선수금 반제 창에서 단위 「ea」→「EA」 저장을 앱 시험으로 확인했고, 두 선수금 창은 배치 뒤 글자를 다시 넣어 막았다. 행 수정 창·주문 입력 콤보는 확인하지 않았다
-- 위험도: 중
-- 후속: 8-B 머지 직후 별도 `fix/` 브랜치에서 `CSageComboBox::ApplyFieldHeight`가 편집 글자를 지키게 고치고 선수금 창의 우회 코드를 걷어낸다
-
 ### [2026-12-02] 범위 — 거래처 설정 화면의 남은 것
 - 위치: `app/ui/panels/SageCompanyNamesPanel.cpp` · `SageSplitRulePanel.cpp` · `SageCompanyAddDlg.cpp`
 - 설명: ① 상호 추가 창의 정식명칭 칸 안내 글(cue banner)이 보이지 않는다(테마를 끈 에디트) ② 「상호 추가」 버튼 폭 112는 목업 실측 없이 정한 값 ③ 「정식명칭 없음 N」 배지는 개수만 보여 주고 누르면 거르지 않는다 ④ 원장 상호 표기는 고칠 수 없다(원장 행과 이어지는 열쇠) ⑤ 검색칸 안내 글이 비어 보인다(단가 화면과 같은 공통 컨트롤)
@@ -193,6 +187,13 @@
 - 추가 (2026-11-27): 본문이 「DEBT_LOG에 기록되어 있다」·「DESIGN_PLAN R1」처럼 이 저장소에 없는 SageTaechang 문서 항목을 가리킨다. 스킬 「참조」 절에 그 사실을 적어 두었다. 랩마스터 디자인(`DESIGN_PLAN`)이 생기면 해당 문단을 새 근거로 바꾼다
 
 ## 해결됨
+
+### [2026-12-02] 기존부채 — 콤보 높이를 맞추면 목록의 비슷한 항목으로 글자가 바뀐다
+- 위치: `app/ui/drawing/SageComboBox.cpp` (`ApplyFieldHeight`) · `app/ui/dialogs/SageLedgerRowDlg.cpp` · `app/ui/panels/SageOrderPanel.cpp`
+- 설명: 드롭다운 콤보에 값을 넣은 뒤 배치(`ApplyFieldHeight`)하면 대소문자 무시로 맞는 목록 항목의 글자로 바뀐다. 선수금 반제 창에서 단위 「ea」→「EA」 저장을 앱 시험으로 확인했고, 두 선수금 창은 배치 뒤 글자를 다시 넣어 막았다. 행 수정 창·주문 입력 콤보는 확인하지 않았다
+- 위험도: 중
+- 후속: 8-B 머지 직후 별도 `fix/` 브랜치에서 `CSageComboBox::ApplyFieldHeight`가 편집 글자를 지키게 고치고 선수금 창의 우회 코드를 걷어낸다
+- 해결 (2026-12-02, `fix/combo-keep-text`): 원인은 `ApplyFieldHeight`가 아니라 크기가 바뀔 때(`WM_SIZE`) 콤보 기본 처리가 목록 항목을 고르는 것이었다. `CSageComboBox::OnSize`가 편집 칸 글자를 기억했다가 바뀌었으면 되돌린다. 행 수정 창에서 「ea」 행 저장 → 고치기 전 「EA」로 저장됨, 고친 뒤 「ea」 그대로(앱 시험). 선수금 두 창의 우회 코드는 해가 없어 그대로 두었다. 주문 입력 화면은 앱 시험 안 함
 
 ### [2026-12-02] 데이터 — 앞뒤 공백만 다른 상호 4종(73행)
 - 위치: 원장 `SageOrderItem.company` (이관 때 상호를 다듬지 않았다)
