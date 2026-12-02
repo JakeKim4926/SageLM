@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="테스트 대상">
+      <UniqueIdentifier>{3A1C5E7F-2B4D-4F6A-8C9E-1D3F5A7B9C21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트">
+      <UniqueIdentifier>{7E9F1A3C-5D2B-4C8E-A6F4-0B2D4E6F8A35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\common">
+      <UniqueIdentifier>{9C2E4A6B-1F3D-4E5A-B7C9-3E5F7A9B1D47}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\core">
+      <UniqueIdentifier>{4D0C1235-87E1-4582-8A3F-687398209FE6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\core\import">
+      <UniqueIdentifier>{19BE9072-A9E6-427A-8425-93135247042F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\core\statement">
+      <UniqueIdentifier>{5D9A1E3C-7B2F-4E6D-8A4C-1F7B3D9E5A62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\core\delivery">
+      <UniqueIdentifier>{24B5FB16-7C18-4399-9B5E-3524B2C3EDD6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\core\price">
+      <UniqueIdentifier>{BFFDE284-2916-48CC-B80C-037BD08B385C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\core\customer">
+      <UniqueIdentifier>{DCF2C110-92A9-400C-B205-768D26D77C9D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\core\prepayment">
+      <UniqueIdentifier>{91E1E71F-A7D6-453F-9601-94619C5BFB06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\core\export">
+      <UniqueIdentifier>{91B52B92-6465-4D22-B80F-A3D35B4534CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="테스트\core\order">
+      <UniqueIdentifier>{0D5328C7-A8CA-45E8-8A70-615E56F05DA9}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="core\export\SagePrepaymentExportTests.cpp">
+      <Filter>테스트\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="core\export\SagePriceExportTests.cpp">
+      <Filter>테스트\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\export\SagePrepaymentExport.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\export\SagePriceExport.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\export\SageExportCells.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\export\SageLedgerExportTests.cpp">
+      <Filter>테스트\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\export\SageLedgerExport.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\prepayment\SagePrepaymentEditorTests.cpp">
+      <Filter>테스트\core\prepayment</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\prepayment\SagePrepaymentEditor.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\prepayment\SagePrepaymentLedgerTests.cpp">
+      <Filter>테스트\core\prepayment</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\prepayment\SagePrepaymentLedger.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\statement\SageStatementBoardTests.cpp">
+      <Filter>테스트\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementBoard.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\statement\SageStatementDocumentTests.cpp">
+      <Filter>테스트\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementPublisher.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementDocument.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\customer\SageCustomerSettingsTests.cpp">
+      <Filter>테스트\core\customer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\customer\SageCustomerSettings.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\price\SagePriceItemEditorTests.cpp">
+      <Filter>테스트\core\price</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\price\SagePriceItemEditor.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\price\SagePriceCatalogTests.cpp">
+      <Filter>테스트\core\price</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\price\SagePriceCatalog.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\order\SageOrderNumberAssignerTests.cpp">
+      <Filter>테스트\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderNumberAssigner.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\order\SageOrderPriceSuggestTests.cpp">
+      <Filter>테스트\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderPriceSuggest.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\order\SageOrderEntryTests.cpp">
+      <Filter>테스트\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="core\order\SageOrderNumberTests.cpp">
+      <Filter>테스트\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderEntry.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderNumber.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\SageLedgerRowEditorTests.cpp">
+      <Filter>테스트\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerRowEditor.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\common\SageIsoDate.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\SageLedgerStatusUpdateTests.cpp">
+      <Filter>테스트\core</Filter>
+    </ClCompile>
+    <ClCompile Include="common\SageGridIdSelectionTests.cpp">
+      <Filter>테스트\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerStatusUpdate.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\common\SageGridIdSelection.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\delivery\SageDeliveryServiceTests.cpp">
+      <Filter>테스트\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryService.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="core\SageLedgerFormatterTests.cpp">
+      <Filter>테스트\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerFormatter.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerColumns.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="common\SageGridSelectionTests.cpp">
+      <Filter>테스트\common</Filter>
+    </ClCompile>
+    <ClCompile Include="common\SageGridLayoutTests.cpp">
+      <Filter>테스트\common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\common\SageGridSelection.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\common\SageGridLayout.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\common\SageNumberFormat.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\import\SageCellConverter.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\import\SageImportRowRule.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\import\SageLedgerImportSpec.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\import\SagePriceBookBuilder.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\import\SageLedgerImporter.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryPlanner.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryPriceCheck.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementAmount.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementRuleChecker.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementSupplySearch.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementSplitter.cpp">
+      <Filter>테스트 대상</Filter>
+    </ClCompile>
+    <ClCompile Include="common\SageNumberFormatTests.cpp">
+      <Filter>테스트\common</Filter>
+    </ClCompile>
+    <ClCompile Include="core\import\SageCellConverterTests.cpp">
+      <Filter>테스트\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="core\import\SageImportRowRuleTests.cpp">
+      <Filter>테스트\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="core\import\SagePriceBookBuilderTests.cpp">
+      <Filter>테스트\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="core\import\SageLedgerImporterTests.cpp">
+      <Filter>테스트\core\import</Filter>
+    </ClCompile>
+    <ClInclude Include="core\import\SageImportTestRows.h">
+      <Filter>테스트\core\import</Filter>
+    </ClInclude>
+    <ClCompile Include="core\delivery\SageDeliveryPlannerTests.cpp">
+      <Filter>테스트\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="core\delivery\SageDeliveryPriceCheckTests.cpp">
+      <Filter>테스트\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="core\statement\SageStatementAmountTests.cpp">
+      <Filter>테스트\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="core\statement\SageStatementRuleCheckerTests.cpp">
+      <Filter>테스트\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="core\statement\SageStatementSplitterTests.cpp">
+      <Filter>테스트\core\statement</Filter>
+    </ClCompile>
+    <ClInclude Include="core\statement\SageSeptemberStatementFixture.h">
+      <Filter>테스트\core\statement</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

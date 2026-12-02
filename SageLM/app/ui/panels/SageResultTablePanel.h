@@ -80,6 +80,7 @@ private:
     int  GetFilterTotalWidth() const;
     int  GetBandRight() const;
     void RefreshRows();
+    void ApplyFirstColumnAlign();
     void UpdateColumnWidths();
     void UpdateTotalBarCells();
     int  GetColumnLeft(int nColumn) const;

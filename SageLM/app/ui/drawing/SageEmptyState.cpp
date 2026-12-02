@@ -76,14 +76,14 @@ int CSageEmptyState::MeasureBlockHeight(CDC* pDC, int nWidth) const {
 	if (nDescHeight > 0)
 		nHeight += SAGE_EMPTY_BLOCK_GAP + nDescHeight;
 
-	if (m_wndActionBtn.IsWindowVisible())
+	if ((m_wndActionBtn.GetStyle() & WS_VISIBLE) != 0)
 		nHeight += SAGE_EMPTY_BLOCK_GAP + SAGE_BUTTON_HEIGHT;
 
 	return nHeight;
 }
 
 void CSageEmptyState::LayoutActionButton() {
-	if (!::IsWindow(m_wndActionBtn.GetSafeHwnd()) || !m_wndActionBtn.IsWindowVisible())
+	if (!::IsWindow(m_wndActionBtn.GetSafeHwnd()) || (m_wndActionBtn.GetStyle() & WS_VISIBLE) == 0)
 		return;
 
 	CRect rectClient;

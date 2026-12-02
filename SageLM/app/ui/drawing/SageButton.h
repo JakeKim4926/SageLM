@@ -14,7 +14,9 @@ enum SageButtonIcon {
 	SAGE_BUTTON_ICON_ADD,
 	SAGE_BUTTON_ICON_CLOSE,
 	SAGE_BUTTON_ICON_MOVE_UP,
-	SAGE_BUTTON_ICON_MOVE_DOWN
+	SAGE_BUTTON_ICON_MOVE_DOWN,
+	SAGE_BUTTON_ICON_DELETE,
+	SAGE_BUTTON_ICON_EDIT
 };
 
 class CSageButton : public CButton
@@ -40,6 +42,8 @@ private:
 	void DrawAddIcon(CDC& dc, const CPoint& ptCenter, COLORREF clrIcon);
 	void DrawCloseIcon(CDC& dc, const CPoint& ptCenter, COLORREF clrIcon);
 	void DrawArrowIcon(CDC& dc, const CPoint& ptCenter, COLORREF clrIcon, BOOL bUp);
+	void DrawDeleteIcon(CDC& dc, const CPoint& ptCenter, COLORREF clrIcon);
+	void DrawEditIcon(CDC& dc, const CPoint& ptCenter, COLORREF clrIcon);
 
 private:
 	SageButtonVariant m_nVariant;

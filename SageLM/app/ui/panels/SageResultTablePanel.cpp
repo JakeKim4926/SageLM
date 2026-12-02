@@ -98,7 +98,6 @@ void SageResultTablePanel::CreateControls() {
 
 	m_wndList.Create(WS_CHILD | WS_VISIBLE | WS_BORDER | LVS_REPORT | LVS_SINGLESEL, r, this, ID_SAGE_RESULT_LIST);
 	m_wndList.SetAlternateRowColor(TRUE);
-	m_wndList.SetFirstColumnAlign(SAGE_LIST_FIRST_COLUMN_CENTER);
 	CHeaderCtrl* pHeader = m_wndList.GetHeaderCtrl();
 	if (pHeader != NULL && pHeader->GetSafeHwnd() != NULL) {
 		m_wndHeader.SubclassWindow(pHeader->GetSafeHwnd());
@@ -297,7 +296,22 @@ void SageResultTablePanel::SetColumns(const std::vector<SageWorkflowColumn>& arr
 			nFormat = LVCFMT_CENTER;
 		m_wndList.InsertColumn(i, column.pszLabel, nFormat, column.nWidth);
 	}
+	ApplyFirstColumnAlign();
 	UpdateColumnWidths();
+}
+
+void SageResultTablePanel::ApplyFirstColumnAlign() {
+	SageColumnAlign nAlign = m_arrColumns.empty() ? SAGE_COLUMN_ALIGN_LEFT : m_arrColumns[0].nAlign;
+	if (nAlign == SAGE_COLUMN_ALIGN_RIGHT) {
+		m_wndList.SetFirstColumnAlign(SAGE_LIST_FIRST_COLUMN_RIGHT);
+		m_wndHeader.SetFirstColumnFormat(HDF_RIGHT);
+	} else if (nAlign == SAGE_COLUMN_ALIGN_CENTER) {
+		m_wndList.SetFirstColumnAlign(SAGE_LIST_FIRST_COLUMN_CENTER);
+		m_wndHeader.SetFirstColumnFormat(HDF_CENTER);
+	} else {
+		m_wndList.SetFirstColumnAlign(SAGE_LIST_FIRST_COLUMN_DEFAULT);
+		m_wndHeader.SetFirstColumnFormat(HDF_LEFT);
+	}
 }
 
 void SageResultTablePanel::UpdateColumnWidths() {

@@ -1,40 +1,165 @@
 ﻿#include "pch.h"
 #include "app/infra/db/SqlInitializer.h"
-#include "SageDefine.h"
-#include "app/infra/db/SageUserRepository.h"
-#include "app/core/auth/SageUserService.h"
-#include "app/infra/db/RepositoryHelper.h"
-#include <bcrypt.h>
-
-#pragma comment(lib, "bcrypt.lib")
 
 namespace {
 
-constexpr LPCWSTR SAGE_TABLE_USER = L"SageUser";
-constexpr LPCWSTR SAGE_COLUMN_USER_LOGIN_ID = L"login_id";
-constexpr LPCWSTR SAGE_COLUMN_USER_MUST_CHANGE_PW = L"must_change_pw";
-constexpr LPCWSTR SAGE_MIGRATION_ADD_MUST_CHANGE_PW_SQL =
-	L"ALTER TABLE SageUser ADD COLUMN must_change_pw INTEGER NOT NULL DEFAULT 0;";
+const LPCTSTR g_arrCreateStatements[] = {
+    _T("CREATE TABLE IF NOT EXISTS SageOrderItem (")
+    _T("id INTEGER PRIMARY KEY, ")
+    _T("source_row INTEGER NOT NULL, ")
+    _T("status INTEGER NOT NULL, ")
+    _T("received INTEGER NOT NULL, ")
+    _T("order_date TEXT, ")
+    _T("order_date_raw TEXT, ")
+    _T("company TEXT, ")
+    _T("professor TEXT, ")
+    _T("order_no TEXT, ")
+    _T("item_name TEXT, ")
+    _T("quantity INTEGER, ")
+    _T("quantity_raw TEXT, ")
+    _T("unit TEXT, ")
+    _T("unit_price INTEGER, ")
+    _T("unit_price_raw TEXT, ")
+    _T("supply_amount INTEGER, ")
+    _T("supply_amount_raw TEXT, ")
+    _T("vat INTEGER, ")
+    _T("vat_raw TEXT, ")
+    _T("total INTEGER, ")
+    _T("total_raw TEXT, ")
+    _T("prepaid_year INTEGER, ")
+    _T("prepaid_year_raw TEXT, ")
+    _T("prepaid_month INTEGER, ")
+    _T("prepaid_month_raw TEXT, ")
+    _T("prepaid_day INTEGER, ")
+    _T("prepaid_day_raw TEXT, ")
+    _T("invoice_year INTEGER, ")
+    _T("invoice_year_raw TEXT, ")
+    _T("invoice_month INTEGER, ")
+    _T("invoice_month_raw TEXT, ")
+    _T("invoice_day INTEGER, ")
+    _T("invoice_day_raw TEXT, ")
+    _T("invoice_issuer TEXT, ")
+    _T("prepay_settlement TEXT, ")
+    _T("collection TEXT, ")
+    _T("collection_date TEXT, ")
+    _T("payment_method TEXT, ")
+    _T("purchase_quantity INTEGER, ")
+    _T("purchase_quantity_raw TEXT, ")
+    _T("unit_cost INTEGER, ")
+    _T("unit_cost_raw TEXT, ")
+    _T("cost_amount INTEGER, ")
+    _T("cost_amount_raw TEXT, ")
+    _T("category TEXT, ")
+    _T("purchase_invoice_date TEXT, ")
+    _T("purchase_invoice_date_raw TEXT, ")
+    _T("supplier TEXT, ")
+    _T("purchase_order_date TEXT, ")
+    _T("purchase_order_date_raw TEXT, ")
+    _T("receiving_note TEXT, ")
+    _T("memo TEXT")
+    _T(");"),
+    _T("CREATE TABLE IF NOT EXISTS SagePrepayment (")
+    _T("id INTEGER PRIMARY KEY, ")
+    _T("source_row INTEGER NOT NULL, ")
+    _T("kind INTEGER NOT NULL, ")
+    _T("company TEXT, ")
+    _T("professor TEXT, ")
+    _T("order_no TEXT, ")
+    _T("item_name TEXT, ")
+    _T("quantity INTEGER, ")
+    _T("quantity_raw TEXT, ")
+    _T("unit TEXT, ")
+    _T("unit_price INTEGER, ")
+    _T("unit_price_raw TEXT, ")
+    _T("settle_supply_amount INTEGER, ")
+    _T("settle_supply_amount_raw TEXT, ")
+    _T("settle_vat INTEGER, ")
+    _T("settle_vat_raw TEXT, ")
+    _T("settle_total INTEGER, ")
+    _T("settle_total_raw TEXT, ")
+    _T("deposit_year INTEGER, ")
+    _T("deposit_year_raw TEXT, ")
+    _T("deposit_month INTEGER, ")
+    _T("deposit_month_raw TEXT, ")
+    _T("deposit_day INTEGER, ")
+    _T("deposit_day_raw TEXT, ")
+    _T("deposit_supply_amount INTEGER, ")
+    _T("deposit_supply_amount_raw TEXT, ")
+    _T("deposit_total INTEGER, ")
+    _T("deposit_total_raw TEXT, ")
+    _T("balance INTEGER, ")
+    _T("balance_raw TEXT, ")
+    _T("settle_date TEXT, ")
+    _T("memo TEXT")
+    _T(");"),
+    _T("CREATE TABLE IF NOT EXISTS SagePriceItem (")
+    _T("id INTEGER PRIMARY KEY, ")
+    _T("item_name TEXT NOT NULL UNIQUE, ")
+    _T("sale_price INTEGER, ")
+    _T("cost_price INTEGER, ")
+    _T("in_stock INTEGER, ")
+    _T("lead_time TEXT, ")
+    _T("stock_expected_date TEXT")
+    _T(");"),
+    _T("CREATE TABLE IF NOT EXISTS SageCellMemo (")
+    _T("id INTEGER PRIMARY KEY, ")
+    _T("sheet INTEGER NOT NULL, ")
+    _T("source_row INTEGER NOT NULL, ")
+    _T("source_column INTEGER NOT NULL, ")
+    _T("memo_text TEXT NOT NULL")
+    _T(");"),
+    _T("CREATE TABLE IF NOT EXISTS SageCompany (")
+    _T("id INTEGER PRIMARY KEY, ")
+    _T("ledger_name TEXT NOT NULL UNIQUE, ")
+    _T("formal_name TEXT, ")
+    _T("file_short_name TEXT")
+    _T(");"),
+    _T("CREATE TABLE IF NOT EXISTS SageCustomer (")
+    _T("id INTEGER PRIMARY KEY, ")
+    _T("company_id INTEGER NOT NULL REFERENCES SageCompany(id) ON DELETE CASCADE, ")
+    _T("professor TEXT NOT NULL, ")
+    _T("split_rule_enabled INTEGER NOT NULL DEFAULT 0, ")
+    _T("UNIQUE (company_id, professor)")
+    _T(");"),
+    _T("CREATE TABLE IF NOT EXISTS SageIssuedDocument (")
+    _T("id INTEGER PRIMARY KEY, ")
+    _T("doc_type INTEGER NOT NULL, ")
+    _T("issue_date TEXT NOT NULL, ")
+    _T("company TEXT NOT NULL, ")
+    _T("professor TEXT, ")
+    _T("total INTEGER NOT NULL, ")
+    _T("file_path TEXT, ")
+    _T("created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP")
+    _T(");"),
+    _T("CREATE TABLE IF NOT EXISTS SageIssuedDocumentItem (")
+    _T("id INTEGER PRIMARY KEY, ")
+    _T("document_id INTEGER NOT NULL REFERENCES SageIssuedDocument(id) ON DELETE CASCADE, ")
+    _T("order_item_id INTEGER REFERENCES SageOrderItem(id) ON DELETE SET NULL, ")
+    _T("order_no TEXT, ")
+    _T("quantity INTEGER NOT NULL")
+    _T(");"),
+    _T("CREATE INDEX IF NOT EXISTS IX_SageOrderItem_OrderNo ON SageOrderItem (order_no);"),
+    _T("CREATE INDEX IF NOT EXISTS IX_SageOrderItem_ItemName ON SageOrderItem (item_name);"),
+    _T("CREATE INDEX IF NOT EXISTS IX_SageOrderItem_OrderDate ON SageOrderItem (order_date);"),
+    _T("CREATE INDEX IF NOT EXISTS IX_SageOrderItem_Customer ON SageOrderItem (company, professor);"),
+    _T("CREATE INDEX IF NOT EXISTS IX_SagePrepayment_Customer ON SagePrepayment (company, professor);"),
+    _T("CREATE INDEX IF NOT EXISTS IX_SageCellMemo_Source ON SageCellMemo (sheet, source_row);"),
+    _T("CREATE INDEX IF NOT EXISTS IX_SageIssuedDocumentItem_Document ON SageIssuedDocumentItem (document_id);"),
+    _T("CREATE INDEX IF NOT EXISTS IX_SageIssuedDocumentItem_OrderItem ON SageIssuedDocumentItem (order_item_id);")
+};
 
-BOOL GenerateInitialPassword(CString& strPassword, CString& strError) {
-	strPassword.Empty();
+constexpr int SQL_CREATE_STATEMENT_COUNT = sizeof(g_arrCreateStatements) / sizeof(g_arrCreateStatements[0]);
 
-	UCHAR arrBytes[SAGE_INITIAL_PW_LENGTH] = { 0 };
-	NTSTATUS status = BCryptGenRandom(
-		NULL, arrBytes, SAGE_INITIAL_PW_LENGTH, BCRYPT_USE_SYSTEM_PREFERRED_RNG);
-	if (!BCRYPT_SUCCESS(status)) {
-		strError = SAGE_UI_INITIAL_PW_GENERATE_FAILED;
-		return FALSE;
-	}
+const TCHAR* const g_arrTrimNameStatements[] = {
+    _T("UPDATE SageOrderItem SET company = NULLIF(trim(company, ' ' || char(9) || char(10) || char(13)), '') WHERE company <> trim(company, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SageOrderItem SET professor = NULLIF(trim(professor, ' ' || char(9) || char(10) || char(13)), '') WHERE professor <> trim(professor, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SagePrepayment SET company = NULLIF(trim(company, ' ' || char(9) || char(10) || char(13)), '') WHERE company <> trim(company, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SagePrepayment SET professor = NULLIF(trim(professor, ' ' || char(9) || char(10) || char(13)), '') WHERE professor <> trim(professor, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SageIssuedDocument SET company = trim(company, ' ' || char(9) || char(10) || char(13)) WHERE company <> trim(company, ' ' || char(9) || char(10) || char(13));"),
+    _T("UPDATE SageIssuedDocument SET professor = NULLIF(trim(professor, ' ' || char(9) || char(10) || char(13)), '') WHERE professor <> trim(professor, ' ' || char(9) || char(10) || char(13));")
+};
 
-	CString strAlphabet = SAGE_INITIAL_PW_ALPHABET;
-	int nAlphabetLength = strAlphabet.GetLength();
-	for (int i = 0; i < SAGE_INITIAL_PW_LENGTH; ++i)
-		strPassword += strAlphabet[arrBytes[i] % nAlphabetLength];
-
-	SecureZeroMemory(arrBytes, sizeof(arrBytes));
-	return TRUE;
-}
+constexpr int SQL_TRIM_NAME_STATEMENT_COUNT = sizeof(g_arrTrimNameStatements) / sizeof(g_arrTrimNameStatements[0]);
 
 }
 
@@ -44,10 +169,8 @@ SqlInitializer::SqlInitializer(SqlContext* pSqlContext) {
 
 SqlInitializer::~SqlInitializer() {}
 
-BOOL SqlInitializer::Initialize(CString& strInitialAdminPassword, CString& strError) {
+BOOL SqlInitializer::Initialize(CString& strError) {
     CString strRollbackError;
-
-    strInitialAdminPassword.Empty();
 
     if (m_pSqlContext == NULL) {
         strError = _T("SqlContext가 NULL입니다.");
@@ -63,12 +186,7 @@ BOOL SqlInitializer::Initialize(CString& strInitialAdminPassword, CString& strEr
         return FALSE;
     }
 
-    if (MigrateSageUserColumns(strError) == FALSE) {
-        m_pSqlContext->Rollback(strRollbackError);
-        return FALSE;
-    }
-
-    if (CreateTables(strInitialAdminPassword, strError) == FALSE) {
+    if (CreateTables(strError) == FALSE || TrimCustomerNames(strError) == FALSE) {
         m_pSqlContext->Rollback(strRollbackError);
         return FALSE;
     }
@@ -81,135 +199,20 @@ BOOL SqlInitializer::Initialize(CString& strInitialAdminPassword, CString& strEr
     return TRUE;
 }
 
-BOOL SqlInitializer::CreateTables(CString& strInitialAdminPassword, CString& strError) {
-    return CreateSageUserTable(strInitialAdminPassword, strError);
-}
-
-BOOL SqlInitializer::HasColumn(
-    const CString& strTableName,
-    const CString& strColumnName,
-    BOOL& bExists,
-    CString& strError
-) {
-    sqlite3_stmt* pStatement = NULL;
-    CStringA strSqlA;
-
-    bExists = FALSE;
-
-    strSqlA = "SELECT COUNT(*) FROM pragma_table_info(?) WHERE name = ?;";
-
-    int nResult = sqlite3_prepare_v2(
-        m_pSqlContext->GetDb(), strSqlA.GetString(), -1, &pStatement, NULL);
-    if (nResult != SQLITE_OK) {
-        strError = RepositoryHelper::GetLastError(m_pSqlContext->GetDb());
-        return FALSE;
-    }
-
-    if (RepositoryHelper::BindText(pStatement, 1, strTableName, strError) == FALSE ||
-        RepositoryHelper::BindText(pStatement, 2, strColumnName, strError) == FALSE) {
-        sqlite3_finalize(pStatement);
-        return FALSE;
-    }
-
-    nResult = sqlite3_step(pStatement);
-    if (nResult == SQLITE_ROW)
-        bExists = (sqlite3_column_int(pStatement, 0) > 0) ? TRUE : FALSE;
-
-    sqlite3_finalize(pStatement);
-
-    if (nResult != SQLITE_ROW) {
-        strError = RepositoryHelper::GetLastError(m_pSqlContext->GetDb());
-        return FALSE;
+BOOL SqlInitializer::CreateTables(CString& strError) {
+    for (int i = 0; i < SQL_CREATE_STATEMENT_COUNT; ++i) {
+        if (m_pSqlContext->Execute(g_arrCreateStatements[i], strError) == FALSE) {
+            return FALSE;
+        }
     }
 
     return TRUE;
 }
 
-BOOL SqlInitializer::MigrateSageUserColumns(CString& strError) {
-    BOOL bTableExists = FALSE;
-    BOOL bColumnExists = FALSE;
-
-    if (HasColumn(SAGE_TABLE_USER, SAGE_COLUMN_USER_LOGIN_ID, bTableExists, strError) == FALSE)
-        return FALSE;
-
-    if (bTableExists == FALSE)
-        return TRUE;
-
-    if (HasColumn(SAGE_TABLE_USER, SAGE_COLUMN_USER_MUST_CHANGE_PW, bColumnExists, strError) == FALSE)
-        return FALSE;
-
-    if (bColumnExists == TRUE)
-        return TRUE;
-
-    return m_pSqlContext->Execute(SAGE_MIGRATION_ADD_MUST_CHANGE_PW_SQL, strError);
-}
-
-BOOL SqlInitializer::CreateSageUserTable(CString& strInitialAdminPassword, CString& strError) {
-    CString strSql;
-
-    strSql =
-        _T("CREATE TABLE IF NOT EXISTS SageUser (")
-        _T("    user_id   INTEGER PRIMARY KEY AUTOINCREMENT,")
-        _T("    login_id  TEXT NOT NULL UNIQUE,")
-        _T("    pw_hash   TEXT NOT NULL,")
-        _T("    role      INTEGER NOT NULL DEFAULT 0,")
-        _T("    must_change_pw INTEGER NOT NULL DEFAULT 0,")
-        _T("    CHECK (role >= 0),")
-        _T("    CHECK (must_change_pw IN (0, 1))")
-        _T(");");
-
-    if (m_pSqlContext->Execute(strSql, strError) == FALSE)
-        return FALSE;
-
-    if (SeedDefaultAdmin(strInitialAdminPassword, strError) == FALSE)
-        return FALSE;
-
-    return TRUE;
-}
-
-BOOL SqlInitializer::SeedDefaultAdmin(CString& strInitialAdminPassword, CString& strError) {
-    strInitialAdminPassword.Empty();
-
-    sqlite3* pDb = m_pSqlContext->GetDb();
-    sqlite3_stmt* pStatement = NULL;
-
-    int nResult = sqlite3_prepare_v2(
-        pDb,
-        "SELECT COUNT(*) FROM SageUser WHERE login_id = ?;",
-        -1, &pStatement, NULL
-    );
-
-    if (nResult != SQLITE_OK) {
-        strError = _T("기본 관리자 계정 확인 실패");
-        return FALSE;
+BOOL SqlInitializer::TrimCustomerNames(CString& strError) {
+    for (int i = 0; i < SQL_TRIM_NAME_STATEMENT_COUNT; ++i) {
+        if (m_pSqlContext->Execute(g_arrTrimNameStatements[i], strError) == FALSE)
+            return FALSE;
     }
-
-    CStringA strAdminIdA(CT2A(SAGE_DEFAULT_ADMIN_ID, CP_UTF8));
-    sqlite3_bind_text(pStatement, 1, strAdminIdA.GetString(), -1, SQLITE_STATIC);
-
-    nResult = sqlite3_step(pStatement);
-    int nCount = (nResult == SQLITE_ROW) ? sqlite3_column_int(pStatement, 0) : 0;
-    sqlite3_finalize(pStatement);
-
-    if (nCount > 0)
-        return TRUE;
-
-    CString strGenerated;
-    if (GenerateInitialPassword(strGenerated, strError) == FALSE)
-        return FALSE;
-
-    SageUserRepository repo(m_pSqlContext);
-    SageUserDto adminDto;
-    adminDto.strLoginId = SAGE_DEFAULT_ADMIN_ID;
-    adminDto.strPwHash = SageUserService::HashPassword(strGenerated);
-    adminDto.nRole = USER_ROLE_ADMIN;
-    adminDto.nMustChangePw = SAGE_MUST_CHANGE_PW_REQUIRED;
-
-    int nNewId = 0;
-    if (repo.Insert(adminDto, nNewId, strError) == FALSE)
-        return FALSE;
-
-    strInitialAdminPassword = strGenerated;
     return TRUE;
 }
-

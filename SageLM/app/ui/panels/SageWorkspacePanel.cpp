@@ -79,6 +79,12 @@ BOOL SageWorkspacePanel::IsDetailTab() const {
 	return (m_nSelectedTaskTab == SAGE_TAB_INDEX_DOCUMENT_HISTORY) ? TRUE : FALSE;
 }
 
+BOOL SageWorkspacePanel::HasTabRow() const {
+	if (m_pHandler == NULL)
+		return TRUE;
+	return (m_pHandler->GetTabCount() > SAGE_TAB_ROW_MIN_TAB_COUNT) ? TRUE : FALSE;
+}
+
 int SageWorkspacePanel::GetTabVisualIndex(int nSemanticTabIndex) const {
 	if (m_pHandler == NULL)
 		return SAGE_TAB_INDEX_INPUT;
@@ -131,7 +137,7 @@ CRect SageWorkspacePanel::GetContentRect() const {
 	CRect rectClient;
 	GetClientRect(&rectClient);
 
-	int nTop = SAGE_TAB_HEIGHT;
+	int nTop = HasTabRow() ? SAGE_TAB_HEIGHT : 0;
 	return CRect(
 		SAGE_CONTENT_PAD_X,
 		nTop + SAGE_CONTENT_PAD_Y,
@@ -148,6 +154,11 @@ void SageWorkspacePanel::Layout(const CRect& rectPanel) {
 void SageWorkspacePanel::LayoutTabRow() {
 	if (!::IsWindow(m_wndTaskTabs.GetSafeHwnd()))
 		return;
+
+	if (!HasTabRow()) {
+		m_wndTaskTabs.ShowWindow(SW_HIDE);
+		return;
+	}
 
 	CRect rectClient;
 	GetClientRect(&rectClient);
@@ -212,6 +223,8 @@ BOOL SageWorkspacePanel::OnEraseBkgnd(CDC* pDC) {
 	CRect rectClient;
 	GetClientRect(&rectClient);
 	pDC->FillSolidRect(rectClient, SAGE_COLOR_APP_BACKGROUND);
+	if (!HasTabRow())
+		return TRUE;
 	pDC->FillSolidRect(0, 0, rectClient.Width(), SAGE_TAB_HEIGHT, SAGE_COLOR_PANEL);
 	pDC->FillSolidRect(
 		0,
@@ -461,11 +474,16 @@ void SageWorkspacePanel::RequestRun(int nTaskType) {
 	CString strOutputFolder;
 	if (!ValidateInputPath(strInputPath))
 		return;
-	if (nTaskType == SAGE_TASK_GENERATE && !ValidateOutputFolder(strOutputFolder))
+	if (nTaskType == SAGE_TASK_GENERATE && m_pHandler->RequiresOutputFolder() && !ValidateOutputFolder(strOutputFolder))
 		return;
 
 	CString strSelectedRowNums;
 	if (!BuildSelectedRowNums(nTaskType, strSelectedRowNums))
+		return;
+
+	CString strConfirmation;
+	if (m_pHandler->BuildRunConfirmation(nTaskType, strConfirmation) &&
+		ShowSageMessageBox(strConfirmation, MB_YESNO | MB_ICONWARNING) != IDYES)
 		return;
 
 	SageWorkflowRunRequest request;

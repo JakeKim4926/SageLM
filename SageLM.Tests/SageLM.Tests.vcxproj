@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{6B1F2C4E-8A3D-4E5F-9C71-2D4A6B8E0F13}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>SageLMTests</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectSubType>NativeUnitTestProject</ProjectSubType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Dynamic</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup>
+    <SageAppDir>$(MSBuildThisFileDirectory)..\SageLM\</SageAppDir>
+    <SagePlatformDir Condition="'$(Platform)'=='x64'">x64</SagePlatformDir>
+    <SagePlatformDir Condition="'$(Platform)'=='Win32'">x32</SagePlatformDir>
+    <OutDir>$(MSBuildThisFileDirectory)..\$(Configuration)_$(SagePlatformDir)\Tests\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)..\Intermediate\SageLM.Tests\$(Configuration)_$(SagePlatformDir)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SageAppDir)external\sqlite;$(SageAppDir);$(VCInstallDir)Auxiliary\VS\UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalLibraryDirectories>$(VCInstallDir)Auxiliary\VS\UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='Win32'">
+    <ClCompile>
+      <PreprocessorDefinitions>WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup Label="UnderTest">
+    <ClCompile Include="..\SageLM\app\core\export\SagePrepaymentExport.cpp" />
+    <ClCompile Include="..\SageLM\app\core\export\SagePriceExport.cpp" />
+    <ClCompile Include="..\SageLM\app\core\export\SageExportCells.cpp" />
+    <ClCompile Include="..\SageLM\app\core\export\SageLedgerExport.cpp" />
+    <ClCompile Include="..\SageLM\app\core\prepayment\SagePrepaymentEditor.cpp" />
+    <ClCompile Include="..\SageLM\app\core\prepayment\SagePrepaymentLedger.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementBoard.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementPublisher.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementDocument.cpp" />
+    <ClCompile Include="..\SageLM\app\core\customer\SageCustomerSettings.cpp" />
+    <ClCompile Include="..\SageLM\app\core\price\SagePriceItemEditor.cpp" />
+    <ClCompile Include="..\SageLM\app\core\price\SagePriceCatalog.cpp" />
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderNumberAssigner.cpp" />
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderPriceSuggest.cpp" />
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderEntry.cpp" />
+    <ClCompile Include="..\SageLM\app\core\order\SageOrderNumber.cpp" />
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerRowEditor.cpp" />
+    <ClCompile Include="..\SageLM\app\common\SageIsoDate.cpp" />
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerStatusUpdate.cpp" />
+    <ClCompile Include="..\SageLM\app\common\SageGridIdSelection.cpp" />
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryService.cpp" />
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerFormatter.cpp" />
+    <ClCompile Include="..\SageLM\app\core\ledger\SageLedgerColumns.cpp" />
+    <ClCompile Include="..\SageLM\app\common\SageGridSelection.cpp" />
+    <ClCompile Include="..\SageLM\app\common\SageGridLayout.cpp" />
+    <ClCompile Include="..\SageLM\app\common\SageNumberFormat.cpp" />
+    <ClCompile Include="..\SageLM\app\core\import\SageCellConverter.cpp" />
+    <ClCompile Include="..\SageLM\app\core\import\SageImportRowRule.cpp" />
+    <ClCompile Include="..\SageLM\app\core\import\SageLedgerImportSpec.cpp" />
+    <ClCompile Include="..\SageLM\app\core\import\SagePriceBookBuilder.cpp" />
+    <ClCompile Include="..\SageLM\app\core\import\SageLedgerImporter.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementAmount.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementRuleChecker.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementSupplySearch.cpp" />
+    <ClCompile Include="..\SageLM\app\core\statement\SageStatementSplitter.cpp" />
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryPlanner.cpp" />
+    <ClCompile Include="..\SageLM\app\core\delivery\SageDeliveryPriceCheck.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <ClCompile Include="core\export\SagePrepaymentExportTests.cpp" />
+    <ClCompile Include="core\export\SagePriceExportTests.cpp" />
+    <ClCompile Include="core\export\SageLedgerExportTests.cpp" />
+    <ClCompile Include="core\prepayment\SagePrepaymentEditorTests.cpp" />
+    <ClCompile Include="core\prepayment\SagePrepaymentLedgerTests.cpp" />
+    <ClCompile Include="core\statement\SageStatementBoardTests.cpp" />
+    <ClCompile Include="core\statement\SageStatementDocumentTests.cpp" />
+    <ClCompile Include="core\customer\SageCustomerSettingsTests.cpp" />
+    <ClCompile Include="core\price\SagePriceItemEditorTests.cpp" />
+    <ClCompile Include="core\price\SagePriceCatalogTests.cpp" />
+    <ClCompile Include="core\order\SageOrderNumberAssignerTests.cpp" />
+    <ClCompile Include="core\order\SageOrderPriceSuggestTests.cpp" />
+    <ClCompile Include="core\order\SageOrderEntryTests.cpp" />
+    <ClCompile Include="core\order\SageOrderNumberTests.cpp" />
+    <ClCompile Include="core\SageLedgerRowEditorTests.cpp" />
+    <ClCompile Include="core\SageLedgerStatusUpdateTests.cpp" />
+    <ClCompile Include="common\SageGridIdSelectionTests.cpp" />
+    <ClCompile Include="core\delivery\SageDeliveryServiceTests.cpp" />
+    <ClCompile Include="core\SageLedgerFormatterTests.cpp" />
+    <ClCompile Include="common\SageGridSelectionTests.cpp" />
+    <ClCompile Include="common\SageGridLayoutTests.cpp" />
+    <ClCompile Include="common\SageNumberFormatTests.cpp" />
+    <ClCompile Include="core\import\SageCellConverterTests.cpp" />
+    <ClCompile Include="core\import\SageImportRowRuleTests.cpp" />
+    <ClCompile Include="core\import\SagePriceBookBuilderTests.cpp" />
+    <ClCompile Include="core\import\SageLedgerImporterTests.cpp" />
+    <ClInclude Include="core\import\SageImportTestRows.h" />
+    <ClCompile Include="core\statement\SageStatementAmountTests.cpp" />
+    <ClCompile Include="core\statement\SageStatementRuleCheckerTests.cpp" />
+    <ClCompile Include="core\statement\SageStatementSplitterTests.cpp" />
+    <ClInclude Include="core\statement\SageSeptemberStatementFixture.h" />
+    <ClCompile Include="core\delivery\SageDeliveryPlannerTests.cpp" />
+    <ClCompile Include="core\delivery\SageDeliveryPriceCheckTests.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

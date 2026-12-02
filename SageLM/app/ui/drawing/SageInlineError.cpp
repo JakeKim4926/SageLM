@@ -36,11 +36,15 @@ BOOL CSageInlineError::HasMessage() const {
 }
 
 COLORREF CSageInlineError::GetIconColor() const {
+	if (m_nVariant == SAGE_INLINE_SUCCESS)
+		return SAGE_COLOR_SUCCESS;
 	return (m_nVariant == SAGE_INLINE_WARNING)
 		? SAGE_COLOR_WARNING : SAGE_COLOR_ERROR;
 }
 
 COLORREF CSageInlineError::GetTextColor() const {
+	if (m_nVariant == SAGE_INLINE_SUCCESS)
+		return SAGE_COLOR_STATUS_CARD_TEXT_SUCCESS;
 	return (m_nVariant == SAGE_INLINE_WARNING)
 		? SAGE_COLOR_INLINE_WARN_TEXT : SAGE_COLOR_INLINE_ERROR_TEXT;
 }
@@ -60,6 +64,15 @@ void CSageInlineError::DrawWarningBox(CDC* pDC, const CRect& rectClient) {
 
 void CSageInlineError::DrawMessageIcon(CDC* pDC, const CRect& rectIcon) {
 	COLORREF clrIcon = GetIconColor();
+	if (m_nVariant == SAGE_INLINE_SUCCESS) {
+		CPen penCheck(PS_SOLID, SAGE_ICON_STROKE, clrIcon);
+		CPen* pOldCheckPen = pDC->SelectObject(&penCheck);
+		pDC->MoveTo(rectIcon.left + SAGE_INLINE_CHECK_START_X, rectIcon.top + SAGE_INLINE_CHECK_START_Y);
+		pDC->LineTo(rectIcon.left + SAGE_INLINE_CHECK_MID_X, rectIcon.top + SAGE_INLINE_CHECK_MID_Y);
+		pDC->LineTo(rectIcon.left + SAGE_INLINE_CHECK_END_X, rectIcon.top + SAGE_INLINE_CHECK_END_Y);
+		pDC->SelectObject(pOldCheckPen);
+		return;
+	}
 	CPen penIcon(PS_SOLID, SAGE_BORDER_THICKNESS, clrIcon);
 	CPen* pOldPen = pDC->SelectObject(&penIcon);
 	CGdiObject* pOldBrush = pDC->SelectStockObject(NULL_BRUSH);

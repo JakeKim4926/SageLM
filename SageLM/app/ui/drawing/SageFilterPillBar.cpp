@@ -9,7 +9,14 @@ END_MESSAGE_MAP()
 
 CSageFilterPillBar::CSageFilterPillBar()
 	: m_nSelectedIndex(0)
-	, m_nCommandId(0) {
+	, m_nCommandId(0)
+	, m_clrSurface(SageUiResources::GetBackgroundColor(SAGE_BG_APP)) {
+}
+
+void CSageFilterPillBar::SetSurfaceColor(COLORREF clrSurface) {
+	m_clrSurface = clrSurface;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate();
 }
 
 void CSageFilterPillBar::SetCommand(UINT nCommandId) {
@@ -103,7 +110,7 @@ void CSageFilterPillBar::DrawPill(CDC* pDC, const CRect& rectPill, const CString
 void CSageFilterPillBar::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) {
 	CDC* pDC = CDC::FromHandle(lpDrawItemStruct->hDC);
 	CRect rectClient(lpDrawItemStruct->rcItem);
-	pDC->FillSolidRect(rectClient, SageUiResources::GetBackgroundColor(SAGE_BG_APP));
+	pDC->FillSolidRect(rectClient, m_clrSurface);
 	if (m_arrLabels.empty())
 		return;
 

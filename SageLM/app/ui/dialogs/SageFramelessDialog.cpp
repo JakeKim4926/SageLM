@@ -14,7 +14,7 @@ SageFramelessDialog::SageFramelessDialog(CWnd* pParent)
 
 BYTE* SageFramelessDialog::BuildFramelessTemplate(LPCWSTR pszTitle, int nTemplateCx, int nTemplateCy) {
     const WCHAR* szFont = SAGE_CONTROL_FONT_FACE;
-    const WORD wFontSize = SAGE_LOGIN_DLG_FONT_PT;
+    const WORD wFontSize = SAGE_DIALOG_FONT_PT;
 
     size_t nTitleLen = wcslen(pszTitle) + 1;
     size_t nFontLen = wcslen(szFont) + 1;

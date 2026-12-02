@@ -11,6 +11,7 @@ public:
 	void SetLabels(const std::vector<CString>& arrLabels);
 	void SetSelectedIndex(int nIndex);
 	int  GetSelectedIndex() const;
+	void SetSurfaceColor(COLORREF clrSurface);
 
 protected:
 	afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
@@ -25,4 +26,5 @@ private:
 	std::vector<CString> m_arrLabels;
 	int m_nSelectedIndex;
 	UINT m_nCommandId;
+	COLORREF m_clrSurface;
 };

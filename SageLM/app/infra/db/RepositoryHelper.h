@@ -50,6 +50,19 @@ public:
         return TRUE;
     }
 
+    static BOOL BindInt64(sqlite3_stmt* pStatement, int nIndex, __int64 nValue, CString& strError) {
+        int nResult;
+
+        nResult = sqlite3_bind_int64(pStatement, nIndex, nValue);
+
+        if (nResult != SQLITE_OK) {
+            strError.Format(_T("SQLite int64 바인딩 실패. Index=%d, ErrorCode=%d"), nIndex, nResult);
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
     static BOOL BindNull(sqlite3_stmt* pStatement, int nIndex, CString& strError) {
         int nResult;
 

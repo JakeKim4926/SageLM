@@ -8,6 +8,27 @@
 #include "afxdialogex.h"
 #include "SageLM.h"
 #include "app/infra/db/SageDBMgr.h"
+#include "app/infra/db/SageLedgerImportRepository.h"
+#include "app/infra/db/SageLedgerRepository.h"
+#include "app/core/ledger/SageLedgerAccess.h"
+#include "app/infra/db/SageDeliveryRepository.h"
+#include "app/infra/office/SageDeliveryExcelWriter.h"
+#include "app/core/delivery/SageDeliveryAccess.h"
+#include "app/infra/db/SageOrderRepository.h"
+#include "app/core/order/SageOrderAccess.h"
+#include "app/infra/db/SagePriceRepository.h"
+#include "app/core/price/SagePriceAccess.h"
+#include "app/infra/db/SageCustomerRepository.h"
+#include "app/core/customer/SageCustomerAccess.h"
+#include "app/infra/db/SageStatementRepository.h"
+#include "app/infra/office/SageStatementExcelWriter.h"
+#include "app/core/statement/SageStatementAccess.h"
+#include "app/infra/db/SagePrepaymentRepository.h"
+#include "app/core/prepayment/SagePrepaymentAccess.h"
+#include "app/infra/office/SageExcelWorkbookReader.h"
+#include "app/infra/office/SageExcelTableWriter.h"
+#include "app/core/export/SageExportAccess.h"
+#include "app/core/workflow/SageWorkflowRegistry.h"
 #include "app/ui/frame/MainFrm.h"
 
 #include "app/ui/frame/SageLMDoc.h"
@@ -31,7 +52,19 @@ END_MESSAGE_MAP()
 
 // CSageLMApp 생성
 
-CSageLMApp::CSageLMApp() noexcept {
+CSageLMApp::CSageLMApp() noexcept
+	: m_pWorkbookReader(NULL)
+	, m_pLedgerImportRepository(NULL)
+	, m_pLedgerRepository(NULL)
+	, m_pDeliveryRepository(NULL)
+	, m_pOrderRepository(NULL)
+	, m_pPriceRepository(NULL)
+	, m_pCustomerRepository(NULL)
+	, m_pDeliveryWriter(NULL)
+	, m_pStatementRepository(NULL)
+	, m_pStatementWriter(NULL)
+	, m_pPrepaymentRepository(NULL)
+	, m_pTableWriter(NULL) {
 	for (int i = 0; i < SAGE_PRIVATE_FONT_COUNT; ++i)
 		m_hPrivateFonts[i] = NULL;
 
@@ -94,16 +127,8 @@ BOOL CSageLMApp::InitInstance() {
 		AfxMessageBox(strError);
 		return FALSE;
 	}
-
-	if (!sageDBMgr.GetInitialAdminPassword().IsEmpty()) {
-		CString strNotice;
-		strNotice.Format(
-			SAGE_UI_INITIAL_ADMIN_PW_FORMAT,
-			SAGE_DEFAULT_ADMIN_ID,
-			sageDBMgr.GetInitialAdminPassword().GetString());
-		AfxMessageBox(strNotice, MB_ICONINFORMATION);
-		sageDBMgr.ClearInitialAdminPassword();
-	}
+	ConnectLedgerImport();
+	ConnectDelivery();
 
 	// 명령줄에 지정된 명령을 디스패치합니다.
 	// 응용 프로그램이 /RegServer, /Register, /Unregserver 또는 /Unregister로 시작된 경우 FALSE를 반환합니다.
@@ -111,7 +136,7 @@ BOOL CSageLMApp::InitInstance() {
 		return FALSE;
 
 	// 창 하나만 초기화되었으므로 이를 표시하고 업데이트합니다.
-	m_pMainWnd->ShowWindow(SW_SHOW);
+	m_pMainWnd->ShowWindow(SW_SHOWMAXIMIZED);
 	m_pMainWnd->UpdateWindow();
 	return TRUE;
 }
@@ -120,6 +145,8 @@ int CSageLMApp::ExitInstance() {
 	SageUiResources::Destroy();
 	ReleasePrivateFonts();
 
+	DisconnectDelivery();
+	DisconnectLedgerImport();
 	sageDBMgr.Finalize();
 
 	return CWinApp::ExitInstance();
@@ -151,7 +178,10 @@ void CSageLMApp::LoadPrivateFonts() {
 		IDR_GMARKET_SANS_TTF_MEDIUM,
 		IDR_PRETENDARD_TTF_REGULAR,
 		IDR_PRETENDARD_TTF_SEMIBOLD,
-		IDR_PRETENDARD_TTF_BOLD
+		IDR_PRETENDARD_TTF_BOLD,
+		IDR_SAGELM_NUMERIC_TTF_REGULAR,
+		IDR_SAGELM_NUMERIC_TTF_SEMIBOLD,
+		IDR_SAGELM_NUMERIC_TTF_BOLD
 	};
 	for (int i = 0; i < SAGE_PRIVATE_FONT_COUNT; ++i)
 		m_hPrivateFonts[i] = LoadPrivateFont(nFontResourceIds[i]);
@@ -163,6 +193,72 @@ void CSageLMApp::ReleasePrivateFonts() {
 			::RemoveFontMemResourceEx(m_hPrivateFonts[i]);
 		m_hPrivateFonts[i] = NULL;
 	}
+}
+
+void CSageLMApp::ConnectLedgerImport() {
+	m_pWorkbookReader = new SageExcelWorkbookReader();
+	m_pLedgerRepository = new SageLedgerRepository(sageDBMgr.GetSqlContext());
+	SageLedgerAccess::ConnectStore(m_pLedgerRepository);
+	m_pLedgerImportRepository = new SageLedgerImportRepository(sageDBMgr.GetSqlContext());
+	SageWorkflowRegistry::ConnectLedgerImport(m_pWorkbookReader, m_pLedgerImportRepository);
+	m_pTableWriter = new SageExcelTableWriter();
+	SageExportAccess::ConnectWriter(m_pTableWriter);
+}
+
+void CSageLMApp::DisconnectLedgerImport() {
+	SageExportAccess::DisconnectWriter();
+	delete m_pTableWriter;
+	m_pTableWriter = NULL;
+	SageWorkflowRegistry::ConnectLedgerImport(NULL, NULL);
+	SageLedgerAccess::DisconnectStore();
+	delete m_pLedgerRepository;
+	m_pLedgerRepository = NULL;
+	delete m_pLedgerImportRepository;
+	m_pLedgerImportRepository = NULL;
+	delete m_pWorkbookReader;
+	m_pWorkbookReader = NULL;
+}
+
+void CSageLMApp::ConnectDelivery() {
+	m_pDeliveryRepository = new SageDeliveryRepository(sageDBMgr.GetSqlContext());
+	m_pDeliveryWriter = new SageDeliveryExcelWriter();
+	SageDeliveryAccess::Connect(m_pDeliveryRepository, m_pDeliveryWriter);
+	m_pOrderRepository = new SageOrderRepository(sageDBMgr.GetSqlContext(), m_pLedgerRepository);
+	SageOrderAccess::ConnectStore(m_pOrderRepository);
+	m_pPriceRepository = new SagePriceRepository(sageDBMgr.GetSqlContext());
+	SagePriceAccess::ConnectStore(m_pPriceRepository);
+	m_pCustomerRepository = new SageCustomerRepository(sageDBMgr.GetSqlContext());
+	SageCustomerAccess::ConnectStore(m_pCustomerRepository);
+	m_pStatementRepository = new SageStatementRepository(sageDBMgr.GetSqlContext());
+	m_pStatementWriter = new SageStatementExcelWriter();
+	SageStatementAccess::Connect(m_pStatementRepository, m_pStatementWriter);
+	m_pPrepaymentRepository = new SagePrepaymentRepository(sageDBMgr.GetSqlContext());
+	SagePrepaymentAccess::ConnectStore(m_pPrepaymentRepository);
+}
+
+void CSageLMApp::DisconnectDelivery() {
+	SagePrepaymentAccess::DisconnectStore();
+	delete m_pPrepaymentRepository;
+	m_pPrepaymentRepository = NULL;
+	SageStatementAccess::Disconnect();
+	delete m_pStatementRepository;
+	m_pStatementRepository = NULL;
+	delete m_pStatementWriter;
+	m_pStatementWriter = NULL;
+	SageCustomerAccess::DisconnectStore();
+	delete m_pCustomerRepository;
+	m_pCustomerRepository = NULL;
+	SagePriceAccess::DisconnectStore();
+	delete m_pPriceRepository;
+	m_pPriceRepository = NULL;
+	SageOrderAccess::DisconnectStore();
+	delete m_pOrderRepository;
+	m_pOrderRepository = NULL;
+	SageDeliveryAccess::Disconnect();
+	delete m_pDeliveryRepository;
+	m_pDeliveryRepository = NULL;
+	delete m_pDeliveryWriter;
+	m_pDeliveryWriter = NULL;
 }
 
 // CSageLMApp 메시지 처리기

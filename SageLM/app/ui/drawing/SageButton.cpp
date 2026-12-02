@@ -144,6 +144,10 @@ void CSageButton::DrawIconAt(CDC& dc, const CPoint& ptCenter, COLORREF clrIcon) 
 		DrawArrowIcon(dc, ptCenter, clrIcon, TRUE);
 	else if (m_nIcon == SAGE_BUTTON_ICON_MOVE_DOWN)
 		DrawArrowIcon(dc, ptCenter, clrIcon, FALSE);
+	else if (m_nIcon == SAGE_BUTTON_ICON_DELETE)
+		DrawDeleteIcon(dc, ptCenter, clrIcon);
+	else if (m_nIcon == SAGE_BUTTON_ICON_EDIT)
+		DrawEditIcon(dc, ptCenter, clrIcon);
 	else
 		DrawResetIcon(dc, ptCenter, clrIcon);
 }
@@ -191,6 +195,43 @@ void CSageButton::DrawArrowIcon(CDC& dc, const CPoint& ptCenter, COLORREF clrIco
 	dc.LineTo(ptCenter.x, nTipY);
 	dc.LineTo(ptCenter.x + SAGE_ICON_ARROW_HALF_WIDTH, nTailY);
 
+	if (pOldPen)
+		dc.SelectObject(pOldPen);
+}
+
+void CSageButton::DrawDeleteIcon(CDC& dc, const CPoint& ptCenter, COLORREF clrIcon) {
+	CPen pen(PS_SOLID, SAGE_ICON_STROKE, clrIcon);
+	CPen* pOldPen = dc.SelectObject(&pen);
+	int nLidY = ptCenter.y - SAGE_ICON_DELETE_LID_OFFSET;
+	dc.MoveTo(ptCenter.x - SAGE_ICON_DELETE_LID_HALF, nLidY);
+	dc.LineTo(ptCenter.x + SAGE_ICON_DELETE_LID_HALF, nLidY);
+	dc.MoveTo(ptCenter.x - SAGE_ICON_DELETE_HANDLE_HALF, nLidY);
+	dc.LineTo(ptCenter.x - SAGE_ICON_DELETE_HANDLE_HALF, nLidY - SAGE_ICON_DELETE_HANDLE_HEIGHT);
+	dc.LineTo(ptCenter.x + SAGE_ICON_DELETE_HANDLE_HALF, nLidY - SAGE_ICON_DELETE_HANDLE_HEIGHT);
+	dc.LineTo(ptCenter.x + SAGE_ICON_DELETE_HANDLE_HALF, nLidY);
+	int nBottomY = ptCenter.y + SAGE_ICON_DELETE_BOTTOM_OFFSET;
+	dc.MoveTo(ptCenter.x - SAGE_ICON_DELETE_BODY_TOP_HALF, nLidY);
+	dc.LineTo(ptCenter.x - SAGE_ICON_DELETE_BODY_BOTTOM_HALF, nBottomY);
+	dc.LineTo(ptCenter.x + SAGE_ICON_DELETE_BODY_BOTTOM_HALF, nBottomY);
+	dc.LineTo(ptCenter.x + SAGE_ICON_DELETE_BODY_TOP_HALF, nLidY);
+	if (pOldPen)
+		dc.SelectObject(pOldPen);
+}
+
+void CSageButton::DrawEditIcon(CDC& dc, const CPoint& ptCenter, COLORREF clrIcon) {
+	CPen pen(PS_SOLID, SAGE_ICON_STROKE, clrIcon);
+	CPen* pOldPen = dc.SelectObject(&pen);
+	int cx = ptCenter.x;
+	int cy = ptCenter.y;
+	POINT outline[] = {
+		{cx - SAGE_ICON_EDIT_FAR,  cy + SAGE_ICON_EDIT_FAR},
+		{cx - SAGE_ICON_EDIT_NEAR, cy + SAGE_ICON_EDIT_FAR},
+		{cx + SAGE_ICON_EDIT_FAR,  cy - SAGE_ICON_EDIT_NEAR},
+		{cx + SAGE_ICON_EDIT_NEAR, cy - SAGE_ICON_EDIT_FAR},
+		{cx - SAGE_ICON_EDIT_FAR,  cy + SAGE_ICON_EDIT_NEAR},
+		{cx - SAGE_ICON_EDIT_FAR,  cy + SAGE_ICON_EDIT_FAR},
+	};
+	dc.Polyline(outline, sizeof(outline) / sizeof(outline[0]));
 	if (pOldPen)
 		dc.SelectObject(pOldPen);
 }

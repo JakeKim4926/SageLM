@@ -8,10 +8,11 @@
 #include "app/ui/frame/SageLMDoc.h"
 #include "app/ui/view/SageLMView.h"
 #include "app/ui/drawing/SageEdit.h"
+#include "app/ui/statement/SageStatementViewDefine.h"
+#include "app/ui/prepayment/SagePrepaymentViewDefine.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "app/core/workflow/ISageWorkflowHandler.h"
 #include "app/core/workflow/SageWorkflowRegistry.h"
-#include "app/ui/dialogs/SagePasswordChangeDlg.h"
 #include <uxtheme.h>
 #pragma comment(lib, "uxtheme.lib")
 
@@ -56,15 +57,21 @@ BEGIN_MESSAGE_MAP(CSageLMView, CView)
 	ON_WM_ERASEBKGND()
 	ON_WM_CTLCOLOR()
 	ON_MESSAGE(WM_SAGE_SIDEBAR_WORKFLOW, &CSageLMView::OnSidebarWorkflow)
-	ON_MESSAGE(WM_SAGE_SIDEBAR_ACTION, &CSageLMView::OnSidebarAction)
+	ON_MESSAGE(WM_SAGE_SIDEBAR_SCREEN, &CSageLMView::OnSidebarScreen)
+	ON_MESSAGE(WM_SAGE_DELIVERY_REQUESTED, &CSageLMView::OnDeliveryRequested)
+	ON_MESSAGE(WM_SAGE_SCREEN_REQUESTED, &CSageLMView::OnScreenRequested)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_TAB_CHANGED, &CSageLMView::OnWorkspaceTabChanged)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_STATUS, &CSageLMView::OnWorkspaceStatus)
 	ON_MESSAGE(WM_SAGE_WORKSPACE_STATE_CHANGED, &CSageLMView::OnWorkspaceStateChanged)
+	ON_MESSAGE(WM_SAGE_LEDGER_DATA_CHANGED, &CSageLMView::OnLedgerDataChanged)
+	ON_MESSAGE(WM_SAGE_SIDEBAR_SCREEN_CHANGING, &CSageLMView::OnSidebarScreenChanging)
+	ON_MESSAGE(WM_SAGE_LEAVE_READY, &CSageLMView::OnLeaveReady)
 	ON_WM_DROPFILES()
 END_MESSAGE_MAP()
 
 CSageLMView::CSageLMView() noexcept
-	: m_nCurrentWorkflow(SAGE_WORKFLOW_SAMPLE)
+	: m_nCurrentWorkflow(SAGE_WORKFLOW_LEDGER_IMPORT)
+	, m_nScreen(SAGE_SIDEBAR_ACTION_NONE)
 	{
 	m_brushListHeader.CreateSolidBrush(SAGE_COLOR_LIST_HEADER);
 }
@@ -107,10 +114,16 @@ void CSageLMView::CreateChildControls() {
 	m_panelWorkspace.Create(this, ID_SAGE_WORKSPACE_PANEL);
 	m_panelWorkspace.EnableFileDrop();
 	m_panelWorkspace.ShowWindow(SW_SHOW);
+	m_panelLedger.Create(this, ID_SAGE_LEDGER_PANEL);
+	m_panelDelivery.Create(this, ID_SAGE_DELIVERY_PANEL);
+	m_panelOrder.Create(this, ID_SAGE_ORDER_PANEL);
+	m_panelPrice.Create(this, ID_SAGE_PRICE_PANEL);
+	m_panelCustomer.Create(this, ID_SAGE_CUSTOMER_PANEL);
+	m_panelStatement.Create(this, ID_SAGE_STATEMENT_PANEL);
+	m_panelPrepayment.Create(this, ID_SAGE_PREPAYMENT_PANEL);
 
 	OnWorkflowChanged();
 	m_panelSidebar.BuildTree();
-	m_panelHeader.UpdateAuthState();
 }
 
 void CSageLMView::OnSize(UINT nType, int cx, int cy) {
@@ -134,12 +147,42 @@ void CSageLMView::LayoutChildControls() {
 
 	InvalidateContentArea();
 
-	m_panelWorkspace.Layout(CRect(
+	CRect rectContent(
 		SAGE_SIDEBAR_WIDTH + SAGE_BORDER_THICKNESS,
 		SAGE_HEADER_HEIGHT + SAGE_BORDER_THICKNESS,
 		rectClient.Width(),
-		rectClient.Height()));
+		rectClient.Height());
+	m_panelWorkspace.Layout(rectContent);
 	m_panelWorkspace.RefreshVisibility();
+	if (::IsWindow(m_panelLedger.GetSafeHwnd()))
+		m_panelLedger.Layout(rectContent);
+	if (::IsWindow(m_panelDelivery.GetSafeHwnd()))
+		m_panelDelivery.Layout(rectContent);
+	if (::IsWindow(m_panelOrder.GetSafeHwnd()))
+		m_panelOrder.Layout(rectContent);
+	if (::IsWindow(m_panelPrice.GetSafeHwnd()))
+		m_panelPrice.Layout(rectContent);
+	if (::IsWindow(m_panelCustomer.GetSafeHwnd()))
+		m_panelCustomer.Layout(rectContent);
+	if (::IsWindow(m_panelStatement.GetSafeHwnd()))
+		m_panelStatement.Layout(rectContent);
+	if (::IsWindow(m_panelPrepayment.GetSafeHwnd()))
+		m_panelPrepayment.Layout(rectContent);
+	m_panelWorkspace.ShowWindow((m_nScreen == SAGE_SIDEBAR_ACTION_NONE) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelLedger.GetSafeHwnd()))
+		m_panelLedger.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_LEDGER) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelDelivery.GetSafeHwnd()))
+		m_panelDelivery.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_DELIVERY) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelOrder.GetSafeHwnd()))
+		m_panelOrder.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_ORDER) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelPrice.GetSafeHwnd()))
+		m_panelPrice.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_PRICE) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelCustomer.GetSafeHwnd()))
+		m_panelCustomer.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_CUSTOMER) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelStatement.GetSafeHwnd()))
+		m_panelStatement.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_STATEMENT) ? SW_SHOW : SW_HIDE);
+	if (::IsWindow(m_panelPrepayment.GetSafeHwnd()))
+		m_panelPrepayment.ShowWindow((m_nScreen == SAGE_SIDEBAR_SCREEN_PREPAYMENT) ? SW_SHOW : SW_HIDE);
 }
 
 void CSageLMView::OnDraw(CDC* pDC) {
@@ -164,6 +207,12 @@ int CSageLMView::GetSelectedWorkflow() const {
 	return m_nCurrentWorkflow;
 }
 
+BOOL CSageLMView::IsWorkflowRunning() const {
+	return (m_panelWorkspace.IsRunning() || m_panelDelivery.IsBusy() || m_panelOrder.IsBusy()
+		|| m_panelPrice.IsBusy() || m_panelCustomer.IsBusy() || m_panelStatement.IsBusy()
+		|| m_panelPrepayment.IsBusy() || m_panelLedger.IsBusy()) ? TRUE : FALSE;
+}
+
 ISageWorkflowHandler* CSageLMView::FindCurrentHandler() const {
 	return SageWorkflowRegistry::FindHandler(GetSelectedWorkflow());
 }
@@ -184,19 +233,107 @@ void CSageLMView::OnWorkflowChanged() {
 		SetStatusText(SAGE_UI_READY);
 }
 
-LRESULT CSageLMView::OnSidebarWorkflow(WPARAM wParam, LPARAM lParam) {
+LPCWSTR CSageLMView::GetScreenTitle(DWORD_PTR nScreen) const {
+	if (nScreen == SAGE_SIDEBAR_SCREEN_DELIVERY)
+		return SAGE_UI_DELIVERY_SCREEN_TITLE;
+	if (nScreen == SAGE_SIDEBAR_SCREEN_ORDER)
+		return SAGE_UI_ORDER_SCREEN_TITLE;
+	if (nScreen == SAGE_SIDEBAR_SCREEN_PRICE)
+		return SAGE_UI_PRICE_SCREEN_TITLE;
+	if (nScreen == SAGE_SIDEBAR_SCREEN_CUSTOMER)
+		return SAGE_UI_CUSTOMER_SCREEN_TITLE;
+	if (nScreen == SAGE_SIDEBAR_SCREEN_STATEMENT)
+		return SAGE_UI_STATEMENT_SCREEN_TITLE;
+	if (nScreen == SAGE_SIDEBAR_SCREEN_PREPAYMENT)
+		return SAGE_UI_PREPAYMENT_SCREEN_TITLE;
+	return SAGE_UI_LEDGER_SCREEN_TITLE;
+}
+
+LRESULT CSageLMView::OnSidebarScreen(WPARAM wParam, LPARAM lParam) {
 	UNREFERENCED_PARAMETER(lParam);
 	m_panelWorkspace.SaveWorkflowState(m_nCurrentWorkflow);
-	m_nCurrentWorkflow = static_cast<int>(wParam);
-	OnWorkflowChanged();
+	m_nScreen = static_cast<DWORD_PTR>(wParam);
+	m_panelHeader.SetTitle(GetScreenTitle(m_nScreen));
+	m_panelHeader.SetCategory(m_panelSidebar.GetSelectedCategory());
+	LayoutChildControls();
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_LEDGER)
+		m_panelLedger.Activate();
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_ORDER)
+		m_panelOrder.Activate();
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_PRICE)
+		m_panelPrice.Activate();
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_CUSTOMER)
+		m_panelCustomer.Activate();
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_STATEMENT)
+		m_panelStatement.Activate();
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_PREPAYMENT)
+		m_panelPrepayment.Activate();
 	return 0;
 }
 
-LRESULT CSageLMView::OnSidebarAction(WPARAM wParam, LPARAM lParam) {
+BOOL CSageLMView::ConfirmClose() {
+	return (m_panelOrder.RequestLeave(SAGE_SIDEBAR_ACTION_NONE, TRUE)
+		&& m_panelPrice.RequestLeave(SAGE_SIDEBAR_ACTION_NONE, TRUE)
+		&& m_panelCustomer.RequestLeave(SAGE_SIDEBAR_ACTION_NONE, TRUE)
+		&& m_panelStatement.RequestLeave(SAGE_SIDEBAR_ACTION_NONE, TRUE)) ? TRUE : FALSE;
+}
+
+LRESULT CSageLMView::OnSidebarScreenChanging(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(lParam);
+	DWORD_PTR nTarget = static_cast<DWORD_PTR>(wParam);
+	if (nTarget == m_nScreen)
+		return FALSE;
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_ORDER)
+		return m_panelOrder.RequestLeave(nTarget, FALSE) ? FALSE : TRUE;
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_PRICE)
+		return m_panelPrice.RequestLeave(nTarget, FALSE) ? FALSE : TRUE;
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_CUSTOMER)
+		return m_panelCustomer.RequestLeave(nTarget, FALSE) ? FALSE : TRUE;
+	if (m_nScreen == SAGE_SIDEBAR_SCREEN_STATEMENT)
+		return m_panelStatement.RequestLeave(nTarget, FALSE) ? FALSE : TRUE;
+	return FALSE;
+}
+
+LRESULT CSageLMView::OnLeaveReady(WPARAM wParam, LPARAM lParam) {
+	if (lParam != 0) {
+		CFrameWnd* pFrame = GetParentFrame();
+		if (pFrame != NULL)
+			pFrame->PostMessage(WM_CLOSE);
+		return 0;
+	}
+	m_panelSidebar.SelectScreen(static_cast<DWORD_PTR>(wParam));
+	return 0;
+}
+
+LRESULT CSageLMView::OnLedgerDataChanged(WPARAM wParam, LPARAM lParam) {
 	UNREFERENCED_PARAMETER(wParam);
 	UNREFERENCED_PARAMETER(lParam);
-	SagePasswordChangeDlg dlg(this);
-	dlg.DoModal();
+	m_panelLedger.MarkDataChanged();
+	return 0;
+}
+
+LRESULT CSageLMView::OnDeliveryRequested(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(wParam);
+	const std::vector<__int64>* pIds = reinterpret_cast<const std::vector<__int64>*>(lParam);
+	if (pIds == NULL)
+		return 0;
+	m_panelSidebar.SelectScreen(SAGE_SIDEBAR_SCREEN_DELIVERY);
+	m_panelDelivery.StartWithItems(*pIds);
+	return 0;
+}
+
+LRESULT CSageLMView::OnScreenRequested(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(lParam);
+	m_panelSidebar.SelectScreen(static_cast<DWORD_PTR>(wParam));
+	return 0;
+}
+
+LRESULT CSageLMView::OnSidebarWorkflow(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(lParam);
+	m_nScreen = SAGE_SIDEBAR_ACTION_NONE;
+	m_panelWorkspace.SaveWorkflowState(m_nCurrentWorkflow);
+	m_nCurrentWorkflow = static_cast<int>(wParam);
+	OnWorkflowChanged();
 	return 0;
 }
 

@@ -1,10 +1,13 @@
 # SageLM
 
-SageLM는 반복되는 사무 업무(엑셀 데이터 확인, 문서 생성, 파일 검수 등)를 한 화면에서 처리하는 Windows MFC 기반 업무 자동화 프로그램의 **베이스 코드**입니다.
+SageLM은 **주식회사 랩마스터**(연구실 시약·소모품 납품)의 주문 원장을 SQLite로 관리하고, 거래명세서·납품서를 규칙대로 자동 작성하는 Windows MFC 프로그램입니다.
 
-의뢰가 들어오면 이 베이스에 **업무 모듈을 하나씩 추가**하는 방식으로 씁니다. 화면 골격(사이드바 · 헤더 · 탭 · 결과 표 · 실행 기록), 커스텀 컨트롤 세트, 로그인/권한, SQLite 연결, 워커 스레드 실행 구조는 이미 들어 있습니다.
+- 요구사항: [`docs/SPEC.md`](docs/SPEC.md)
+- 개발 계획: [`docs/decisions/REFACTORING_PLAN.md`](docs/decisions/REFACTORING_PLAN.md)
+- 디자인 요청서 (Claude Design): [`docs/design/DESIGN_BRIEF.md`](docs/design/DESIGN_BRIEF.md)
 
-현재 등록된 업무는 배선 확인용 **샘플 업무** 하나뿐입니다.
+SageSDI 베이스(화면 골격 · 커스텀 컨트롤 · SQLite 연결 · 워커 스레드 실행 구조) 위에 업무 모듈을 더해 만듭니다.
+화면은 사이드바 「원장 > 선납서」(원장 조회)와 「설정 > 엑셀 이관」(워크플로)이 있습니다.
 
 ## 업무 추가 방법
 
@@ -14,7 +17,7 @@ SageLM는 반복되는 사무 업무(엑셀 데이터 확인, 문서 생성, 파
 2. `app/core/workflow/SageWorkflowRegistry.cpp`의 핸들러 배열에 등록한다
 3. `app/ui/panels/SageSidebarPanel.cpp`의 `BuildTree()`에 트리 항목을 더한다
 
-`SageSampleWorkflowHandler`가 최소 구현 예시입니다. 핸들러가 답하는 것은 화면 라벨, 탭 구성, 결과 컬럼, 입력 정책, 로그인 필요 여부, 실제 작업 실행(`RunTask`)입니다. 화면 코드에 업무 타입 분기를 넣지 않습니다.
+`SageLedgerImportWorkflowHandler`(엑셀 이관)가 구현 예시입니다. 핸들러가 답하는 것은 화면 라벨, 탭 구성, 결과 컬럼, 입력 정책, 실제 작업 실행(`RunTask`)입니다. 화면 코드에 업무 타입 분기를 넣지 않습니다.
 
 신규 파일은 디스크 생성 · `SageLM.vcxproj` 등록 · `SageLM.vcxproj.filters` 등록 **3단계를 모두** 수행해야 합니다.
 
@@ -37,7 +40,6 @@ SageLM/
     core/                          MFC 비의존 — 업무 규칙과 흐름
       workflow/                    핸들러 인터페이스 · 레지스트리 · 결과 변환
         handlers/                  업무별 핸들러 (업무 1종 = 파일 1쌍)
-      auth/                        로그인 세션 · 사용자 서비스
     infra/                         외부 의존 격리
       db/                          SqlContext · SqlInitializer · SageDBMgr · Repository
       file/                        파일 유틸 · 앱 설정
@@ -51,6 +53,10 @@ SageLM/
 
   external/sqlite/                 SQLite 소스
   res/ · resources/                아이콘 · 폰트 등 리소스
+
+SageLM.Tests/                      core·common 단위 테스트 (CppUnitTestFramework)
+scripts/verify.ps1                 검증 루프 — 빌드 · 등록 검사 · 테스트
+docs/                              명세 · 계획 · 디자인 · 부채 · 머지 기록
 ```
 
 의존 방향은 `ui → core ← infra` 입니다. `ui`는 `infra`를 직접 부르지 않습니다.
@@ -76,6 +82,12 @@ MSBuild.exe SageLM.slnx /p:Configuration=Debug /p:Platform=x64 /m
 
 빌드 산출물은 `Debug_x64/` 등 구성별 폴더에 생성되며 git에서 제외됩니다.
 
+빌드 + 신규 파일 등록 검사 + 단위 테스트를 한 번에:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\verify.ps1
+```
+
 ## 개발 규칙
 
 프로젝트 규칙은 `.claude/skills/`에 스킬 문서로 들어 있습니다.
@@ -85,7 +97,7 @@ MSBuild.exe SageLM.slnx /p:Configuration=Debug /p:Platform=x64 /m
 | `coding-design` | 무엇을 어디에 만들지 — 폴더 배치, 계층 의존, 클래스 분할, vcxproj 등록 |
 | `coding-rules` | 정해진 자리에 어떻게 쓸지 — 네이밍, 타입, 반환 규약, 소유권, 하드코딩 금지 |
 | `sagelm-ui` | 화면 설계 — 레이아웃, 색상 팔레트, 커스텀 컨트롤 규격 |
-| `git-workflow` | 브랜치, 커밋, PR, 릴리스 |
+| `git-workflow` | 브랜치, 커밋, develop 머지, 릴리스 |
 | `sagelm-plan` | 다단계 작업 계획 (`docs/decisions/REFACTORING_PLAN.md`) |
 | `debt-log-guard` | 범위 밖으로 남긴 위험 기록 (`docs/DEBT_LOG.md`) |
 | `code-review-expert` | 변경사항 리뷰 |
@@ -93,13 +105,14 @@ MSBuild.exe SageLM.slnx /p:Configuration=Debug /p:Platform=x64 /m
 요약하면:
 
 - `main`과 `develop`에는 직접 커밋하지 않습니다.
-- 작업은 목적 하나짜리 브랜치에서 진행하고 `develop`으로 PR을 보냅니다.
-- PR 이력은 `docs/decisions/PR_LOG.md`에 기록합니다.
+- 작업은 목적 하나짜리 브랜치에서 진행하고, 검증이 통과하면 `develop`에 squash 머지합니다 (PR 없음).
+- 머지 이력은 `docs/decisions/MERGE_LOG.md`에 기록합니다.
 
 ## 이력
 
-이 저장소는 SageTaechang 프로젝트에서 복사해 의뢰처 전용 코드를 걷어낸 것입니다.
-제거된 업무 코드와 문서는 커밋 `a259f7e`에서 확인할 수 있습니다.
+이 저장소는 베이스 **SageSDI**(커밋 `2a6c179`)를 복사해 시작했습니다 (2026-11-27).
+SageSDI는 SageTaechang에서 의뢰처 전용 코드를 걷어낸 베이스이며, 제거된 업무 코드(단가·미수금·납품서·견적서)는 SageSDI 저장소 커밋 `a259f7e`에서 확인할 수 있습니다.
+납품서·단가 업무를 만들 때 참고할 수 있습니다.
 
 ## License
 

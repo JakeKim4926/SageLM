@@ -40,8 +40,14 @@ class CSageSummaryBar : public CStatic
 	DECLARE_MESSAGE_MAP()
 
 public:
+	CSageSummaryBar();
+
 	void SetItems(const std::vector<SageSummaryBarItem>& arrItems);
+	void SetSurfaceColor(COLORREF clrSurface);
+	void SetContentInset(int nInset);
+	void SetValueFontRole(SageFontRole nRole);
 	BOOL HasItems() const;
+	int  GetContentWidth();
 
 	virtual void DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct);
 
@@ -60,5 +66,8 @@ private:
 
 private:
 	std::vector<SageSummaryBarItem> m_arrItems;
+	COLORREF m_clrSurface;
+	int m_nContentInset;
+	SageFontRole m_nValueFontRole;
 	CSageBadge m_wndBadge;
 };

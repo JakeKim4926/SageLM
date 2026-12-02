@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(powershell -ExecutionPolicy Bypass -File scripts\\verify.ps1:*)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\verify.ps1:*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File scripts/verify.ps1:*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git branch --list:*)",
+      "Bash(git branch --show-current)",
+      "Bash(git checkout:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git merge --squash:*)",
+      "Bash(git reset --merge)",
+      "Bash(git pull origin develop)",
+      "Bash(git push origin develop)",
+      "Bash(git branch -D:*)"
+    ]
+  }
+}

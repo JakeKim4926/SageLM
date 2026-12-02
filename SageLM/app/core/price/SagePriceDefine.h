@@ -1,0 +1,34 @@
+#pragma once
+
+#include "SageDefine.h"
+
+enum SagePriceStock
+{
+    SAGE_PRICE_STOCK_UNKNOWN,
+    SAGE_PRICE_STOCK_YES,
+    SAGE_PRICE_STOCK_NO
+};
+
+enum SagePriceStockFilter
+{
+    SAGE_PRICE_STOCK_FILTER_ALL,
+    SAGE_PRICE_STOCK_FILTER_YES,
+    SAGE_PRICE_STOCK_FILTER_NO,
+    SAGE_PRICE_STOCK_FILTER_UNKNOWN,
+    SAGE_PRICE_STOCK_FILTER_COUNT
+};
+
+enum SagePriceSortColumn
+{
+    SAGE_PRICE_SORT_NAME,
+    SAGE_PRICE_SORT_SALE,
+    SAGE_PRICE_SORT_COST,
+    SAGE_PRICE_SORT_STOCK,
+    SAGE_PRICE_SORT_LEAD_TIME,
+    SAGE_PRICE_SORT_EXPECTED_DATE
+};
+
+constexpr int SAGE_PRICE_NO_ROW = -1;
+constexpr int SAGE_PRICE_DB_STOCK_YES = 1;
+constexpr int SAGE_PRICE_DB_STOCK_NO = 0;
+constexpr LPCWSTR SAGE_UI_PRICE_STORE_MISSING = L"단가 DB 저장소가 연결되지 않았습니다.";

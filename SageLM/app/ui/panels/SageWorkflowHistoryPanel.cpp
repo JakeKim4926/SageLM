@@ -10,16 +10,17 @@ namespace {
 struct SageHistoryColumn
 {
 	LPCWSTR pszLabel;
+	int nFormat;
 	int nWidth;
 	BOOL bStretch;
 };
 
 const SageHistoryColumn g_historyColumns[] = {
-	{ SAGE_UI_HISTORY_COL_TIME,   SAGE_HISTORY_TIME_WIDTH,   FALSE },
-	{ SAGE_UI_HISTORY_COL_RESULT, SAGE_HISTORY_RESULT_WIDTH, FALSE },
-	{ SAGE_UI_HISTORY_COL_INPUT,  SAGE_HISTORY_INPUT_WIDTH,  TRUE },
-	{ SAGE_UI_HISTORY_COL_OUTPUT, SAGE_HISTORY_OUTPUT_WIDTH, TRUE },
-	{ SAGE_UI_HISTORY_COL_REASON, SAGE_HISTORY_REASON_WIDTH, TRUE }
+	{ SAGE_UI_HISTORY_COL_TIME,   LVCFMT_CENTER, SAGE_HISTORY_TIME_WIDTH,   FALSE },
+	{ SAGE_UI_HISTORY_COL_RESULT, LVCFMT_CENTER, SAGE_HISTORY_RESULT_WIDTH, FALSE },
+	{ SAGE_UI_HISTORY_COL_INPUT,  LVCFMT_LEFT,   SAGE_HISTORY_INPUT_WIDTH,  TRUE },
+	{ SAGE_UI_HISTORY_COL_OUTPUT, LVCFMT_LEFT,   SAGE_HISTORY_OUTPUT_WIDTH, TRUE },
+	{ SAGE_UI_HISTORY_COL_REASON, LVCFMT_LEFT,   SAGE_HISTORY_REASON_WIDTH, TRUE }
 };
 
 constexpr int SAGE_HISTORY_COLUMN_COUNT = sizeof(g_historyColumns) / sizeof(g_historyColumns[0]);
@@ -62,6 +63,7 @@ int SageWorkflowHistoryPanel::OnCreate(LPCREATESTRUCT lpCreateStruct) {
 	if (pHeader != NULL && pHeader->GetSafeHwnd() != NULL) {
 		m_wndHeader.SubclassWindow(pHeader->GetSafeHwnd());
 		SetWindowTheme(m_wndHeader.GetSafeHwnd(), L"", L"");
+		m_wndHeader.SetFirstColumnFormat(HDF_CENTER);
 	}
 
 	m_wndEmpty.Create(L"", WS_CHILD | SS_OWNERDRAW, r, this, ID_SAGE_DETAIL_EMPTY);
@@ -124,7 +126,7 @@ void SageWorkflowHistoryPanel::OnFilterChanged() {
 
 void SageWorkflowHistoryPanel::CreateColumns() {
 	for (int i = 0; i < SAGE_HISTORY_COLUMN_COUNT; ++i)
-		m_wndList.InsertColumn(i, g_historyColumns[i].pszLabel, LVCFMT_CENTER, g_historyColumns[i].nWidth);
+		m_wndList.InsertColumn(i, g_historyColumns[i].pszLabel, g_historyColumns[i].nFormat, g_historyColumns[i].nWidth);
 }
 
 void SageWorkflowHistoryPanel::ApplyRowStyles() {

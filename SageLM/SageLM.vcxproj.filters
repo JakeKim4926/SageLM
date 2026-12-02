@@ -1,6 +1,18 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="소스 파일\app\core\ledger">
+      <UniqueIdentifier>{42D127D6-1EBE-4C98-8ECB-CC6ED5B268AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\ledger">
+      <UniqueIdentifier>{FB4AF401-F549-418E-A57C-4796D8E9A1FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\ledger">
+      <UniqueIdentifier>{65FE1E5B-4B05-4D7A-B952-08713A0C04AD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\ledger">
+      <UniqueIdentifier>{45B081C4-3943-4634-BE06-516D797A1841}</UniqueIdentifier>
+    </Filter>
     <Filter Include="리소스 파일">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
@@ -55,9 +67,6 @@
     <Filter Include="헤더 파일\external\sqlite">
       <UniqueIdentifier>{7fdfde01-7041-4a78-9195-eaec80e5e064}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\app\core\auth">
-      <UniqueIdentifier>{2B4718E1-FD76-5D0E-B42E-6B26D171B8EE}</UniqueIdentifier>
-    </Filter>
     <Filter Include="소스 파일\app\core\workflow">
       <UniqueIdentifier>{5D1E06CB-2208-5E08-A268-1AEFA7D32DDB}</UniqueIdentifier>
     </Filter>
@@ -84,9 +93,6 @@
     </Filter>
     <Filter Include="소스 파일\app\ui\workflow">
       <UniqueIdentifier>{7A4E1C93-2D68-4F05-B1C7-58E93A0D64B2}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\app\core\auth">
-      <UniqueIdentifier>{86DFE7B5-6A90-578E-8A66-C92D758ACE21}</UniqueIdentifier>
     </Filter>
     <Filter Include="헤더 파일\app\core\workflow">
       <UniqueIdentifier>{FA15CEFC-112B-59A2-869E-E417B7FF814B}</UniqueIdentifier>
@@ -121,8 +127,272 @@
     <Filter Include="헤더 파일\app\core\workflow\handlers">
       <UniqueIdentifier>{a1b2c3d4-0001-4001-9001-000000000002}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\app\core\import">
+      <UniqueIdentifier>{251f0016-8245-48a1-9a52-c17b6ec083b7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\import">
+      <UniqueIdentifier>{1c59c111-b629-494b-9ed2-c06e1154aaa3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\infra\office">
+      <UniqueIdentifier>{6cf2c7ab-811e-43fe-91d7-9d85ea5af249}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\infra\office">
+      <UniqueIdentifier>{40c480ef-596e-4f33-aa26-022f6693e829}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\statement">
+      <UniqueIdentifier>{4E7B2C91-6A3D-4F58-9B1E-2D8C5A7F3E61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\statement">
+      <UniqueIdentifier>{8F3A6D24-1C9E-4B7F-A5D2-7E4B9C1F6A83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\delivery">
+      <UniqueIdentifier>{E8C1DE98-AE78-4824-A5CD-2CFD0A777394}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\delivery">
+      <UniqueIdentifier>{DE0DF27F-92B6-4510-97DB-846DD78515F6}</UniqueIdentifier>
+    </Filter>
 </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="app\ui\export\SageExportFileDialog.cpp">
+      <Filter>소스 파일\app\ui\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\export\SageExportRunner.cpp">
+      <Filter>소스 파일\app\ui\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SagePrepaymentExport.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SagePriceExport.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SageExportCells.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageExcelTableWriter.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SageLedgerExport.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\export\SageExportAccess.cpp">
+      <Filter>소스 파일\app\core\export</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\dialogs\SagePrepaymentSettleDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\dialogs\SagePrepaymentDepositDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\prepayment\SagePrepaymentEditor.cpp">
+      <Filter>소스 파일\app\core\prepayment</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SagePrepaymentPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\prepayment\SagePrepaymentLoader.cpp">
+      <Filter>소스 파일\app\ui\prepayment</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SagePrepaymentRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\prepayment\SagePrepaymentLedger.cpp">
+      <Filter>소스 파일\app\core\prepayment</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\prepayment\SagePrepaymentAccess.cpp">
+      <Filter>소스 파일\app\core\prepayment</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\dialogs\SageStatementSplitDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SagePopupMenu.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageStatementPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageStatementBoardPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageStatementSheetCardPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageAmountBox.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageRuleCheckBar.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\statement\SageStatementLoader.cpp">
+      <Filter>소스 파일\app\ui\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementBoard.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageStatementExcelWriter.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageStatementRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementPublisher.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementDocument.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementAccess.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\dialogs\SageCompanyAddDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageCustomerPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageSplitRulePanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageCompanyNamesPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\customer\SageCustomerLoader.cpp">
+      <Filter>소스 파일\app\ui\customer</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageCustomerRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\customer\SageCustomerSettings.cpp">
+      <Filter>소스 파일\app\core\customer</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\customer\SageCustomerAccess.cpp">
+      <Filter>소스 파일\app\core\customer</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\price\SagePriceItemEditor.cpp">
+      <Filter>소스 파일\app\core\price</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SagePricePanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SagePriceDetailPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\price\SagePriceLoader.cpp">
+      <Filter>소스 파일\app\ui\price</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SagePriceRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\price\SagePriceCatalog.cpp">
+      <Filter>소스 파일\app\core\price</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\price\SagePriceAccess.cpp">
+      <Filter>소스 파일\app\core\price</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\order\SageOrderNumberAssigner.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageSuggestList.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\order\SageOrderPriceSuggest.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageOrderPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\order\SageOrderLoader.cpp">
+      <Filter>소스 파일\app\ui\order</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageOrderRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\order\SageOrderAccess.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\order\SageOrderEntry.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\order\SageOrderNumber.cpp">
+      <Filter>소스 파일\app\core\order</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\dialogs\SageLedgerRowDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\ledger\SageLedgerRowEditor.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\common\SageIsoDate.cpp">
+      <Filter>소스 파일\app\common</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageScrollBar.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\ledger\SageLedgerStatusUpdate.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\common\SageGridIdSelection.cpp">
+      <Filter>소스 파일\app\common</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\dialogs\SageDeliveryPriceDlg.cpp">
+      <Filter>소스 파일\app\ui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageDeliveryPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageDeliveryPreviewPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageDeliveryBlockPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\delivery\SageDeliveryLoader.cpp">
+      <Filter>소스 파일\app\ui\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageDeliveryExcelWriter.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageExcelApp.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageDeliveryRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\delivery\SageDeliveryService.cpp">
+      <Filter>소스 파일\app\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\delivery\SageDeliveryAccess.cpp">
+      <Filter>소스 파일\app\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\panels\SageLedgerPanel.cpp">
+      <Filter>소스 파일\app\ui\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageDetailLine.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\ledger\SageLedgerLoader.cpp">
+      <Filter>소스 파일\app\ui\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageLedgerRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\ledger\SageLedgerAccess.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\ledger\SageLedgerFormatter.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\ledger\SageLedgerColumns.cpp">
+      <Filter>소스 파일\app\core\ledger</Filter>
+    </ClCompile>
+    <ClCompile Include="app\ui\drawing\SageGridCtrl.cpp">
+      <Filter>소스 파일\app\ui\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="app\common\SageGridSelection.cpp">
+      <Filter>소스 파일\app\common</Filter>
+    </ClCompile>
+    <ClCompile Include="app\common\SageGridLayout.cpp">
+      <Filter>소스 파일\app\common</Filter>
+    </ClCompile>
     <ClCompile Include="external\sqlite\sqlite3.c">
       <Filter>소스 파일\external\sqlite</Filter>
     </ClCompile>
@@ -276,8 +546,50 @@
     <ClCompile Include="app\core\workflow\SageWorkflowRegistry.cpp">
       <Filter>소스 파일\app\core\workflow</Filter>
     </ClCompile>
-    <ClCompile Include="app\core\workflow\handlers\SageSampleWorkflowHandler.cpp">
+    <ClCompile Include="app\core\import\SageCellConverter.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\import\SageImportRowRule.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\import\SageLedgerImportSpec.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\import\SagePriceBookBuilder.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\import\SageLedgerImporter.cpp">
+      <Filter>소스 파일\app\core\import</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\workflow\handlers\SageLedgerImportWorkflowHandler.cpp">
       <Filter>소스 파일\app\core\workflow\handlers</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageComObject.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\office\SageExcelWorkbookReader.cpp">
+      <Filter>소스 파일\app\infra\office</Filter>
+    </ClCompile>
+    <ClCompile Include="app\infra\db\SageLedgerImportRepository.cpp">
+      <Filter>소스 파일\app\infra\db</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\delivery\SageDeliveryPlanner.cpp">
+      <Filter>소스 파일\app\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\delivery\SageDeliveryPriceCheck.cpp">
+      <Filter>소스 파일\app\core\delivery</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementAmount.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementRuleChecker.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementSupplySearch.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
+    </ClCompile>
+    <ClCompile Include="app\core\statement\SageStatementSplitter.cpp">
+      <Filter>소스 파일\app\core\statement</Filter>
     </ClCompile>
     <ClCompile Include="app\core\workflow\SageWorkflowResultPresenter.cpp">
       <Filter>소스 파일\app\core\workflow</Filter>
@@ -288,23 +600,398 @@
     <ClCompile Include="app\infra\db\SqlInitializer.cpp">
       <Filter>소스 파일\app\infra\db</Filter>
     </ClCompile>
-    <ClCompile Include="app\infra\db\SageUserRepository.cpp">
-      <Filter>소스 파일\app\infra\db</Filter>
-    </ClCompile>
-    <ClCompile Include="app\core\auth\SageUserService.cpp">
-      <Filter>소스 파일\app\core\auth</Filter>
-    </ClCompile>
-    <ClCompile Include="app\core\auth\SageAuthSession.cpp">
-      <Filter>소스 파일\app\core\auth</Filter>
-    </ClCompile>
-    <ClCompile Include="app\ui\dialogs\SageLoginDlg.cpp">
-      <Filter>소스 파일\app\ui\dialogs</Filter>
-    </ClCompile>
-    <ClCompile Include="app\ui\dialogs\SagePasswordChangeDlg.cpp">
-      <Filter>소스 파일\app\ui\dialogs</Filter>
-    </ClCompile>
+    <Filter Include="헤더 파일\app\ui\delivery">
+      <UniqueIdentifier>{46A592CD-96D7-44B2-B687-9A363884AC0D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\delivery">
+      <UniqueIdentifier>{B5CE6863-1793-48AC-A760-F2118ADF0952}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\order">
+      <UniqueIdentifier>{0AFE55AF-CA65-4F72-BA0C-C85CA92EFB69}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\order">
+      <UniqueIdentifier>{899868CC-59E0-4D5E-8D27-C9BCB24E874A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\order">
+      <UniqueIdentifier>{5B79F6FE-1CCE-4A31-8AF2-F612786F67CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\order">
+      <UniqueIdentifier>{80DC7579-B9FE-48D9-8DB7-8A9817E3168E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\price">
+      <UniqueIdentifier>{BDFA148E-3279-4784-B3EF-C094B3631B96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\price">
+      <UniqueIdentifier>{8F12C699-AFB6-49EA-9C8F-CA69DC8FDAB3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\price">
+      <UniqueIdentifier>{3DFA7FAC-2C96-4AC5-864E-2FCC1371A871}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\price">
+      <UniqueIdentifier>{86F0C81A-1B1C-47EF-A03A-ECD8FE1A2D5C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\customer">
+      <UniqueIdentifier>{31A172FC-6543-4A6B-B539-54B7C5A9DF69}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\customer">
+      <UniqueIdentifier>{F6697566-014A-466F-8626-96E0AEBB7F89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\customer">
+      <UniqueIdentifier>{11E4216C-063D-4CA1-88F3-86B656AD4370}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\customer">
+      <UniqueIdentifier>{F786C38A-F81F-42AE-ACBB-7F11201CCF43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\statement">
+      <UniqueIdentifier>{D3607154-39C6-4F53-9BBC-4E7E50A948B9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\statement">
+      <UniqueIdentifier>{C59B22CB-D5CF-40D1-A39D-B64A9126610C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\prepayment">
+      <UniqueIdentifier>{076EB44B-C2C3-40CB-8648-FBC9017A7D12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\prepayment">
+      <UniqueIdentifier>{BFA2829F-3D2B-44EA-BA67-CF690A08BF89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\prepayment">
+      <UniqueIdentifier>{A94595C6-E208-40AC-B44E-D387E23618B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\prepayment">
+      <UniqueIdentifier>{1D1F6DB6-052E-4A63-A8BA-34021CCF5E1B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\core\export">
+      <UniqueIdentifier>{E9BA9E73-E17A-4800-AE32-E99BE1546223}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\core\export">
+      <UniqueIdentifier>{1E076594-94DA-4BC3-9A41-B5292CEA35C7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\app\ui\export">
+      <UniqueIdentifier>{A5A090C6-0BE9-475C-A95E-6BC62D9C7A6D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\app\ui\export">
+      <UniqueIdentifier>{F257B825-396D-44E1-86FD-29A424B94B18}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="app\ui\export\SageExportFileDialog.h">
+      <Filter>헤더 파일\app\ui\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\export\SageExportRunner.h">
+      <Filter>헤더 파일\app\ui\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SagePrepaymentExport.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SagePriceExport.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageExportCells.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageExcelTableWriter.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageLedgerExport.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageExportDefine.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageExportAccess.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\ISageTableWriter.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\export\SageExportDto.h">
+      <Filter>헤더 파일\app\core\export</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\dialogs\SagePrepaymentSettleDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\dialogs\SagePrepaymentDepositDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentEditor.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SagePrepaymentPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\prepayment\SagePrepaymentLoader.h">
+      <Filter>헤더 파일\app\ui\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\prepayment\SagePrepaymentViewDefine.h">
+      <Filter>헤더 파일\app\ui\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SagePrepaymentRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentLedger.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentAccess.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\ISagePrepaymentStore.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentDefine.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\prepayment\SagePrepaymentDto.h">
+      <Filter>헤더 파일\app\core\prepayment</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\dialogs\SageStatementSplitDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SagePopupMenu.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageStatementPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageStatementBoardPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageStatementSheetCardPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SageAmountBox.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SageRuleCheckBar.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\statement\SageStatementLoader.h">
+      <Filter>헤더 파일\app\ui\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\statement\SageStatementViewDefine.h">
+      <Filter>헤더 파일\app\ui\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\ISageStatementPublishListener.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementBoard.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementBoardDto.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageStatementExcelWriter.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageStatementRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementPublisher.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementDocument.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementAccess.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\ISageStatementWriter.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\ISageStatementStore.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementPublishDto.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\dialogs\SageCompanyAddDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageCustomerPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageSplitRulePanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageCompanyNamesPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\customer\SageCustomerLoader.h">
+      <Filter>헤더 파일\app\ui\customer</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageCustomerRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\customer\SageCustomerSettings.h">
+      <Filter>헤더 파일\app\core\customer</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\customer\SageCustomerAccess.h">
+      <Filter>헤더 파일\app\core\customer</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\customer\ISageCustomerStore.h">
+      <Filter>헤더 파일\app\core\customer</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\customer\SageCustomerDto.h">
+      <Filter>헤더 파일\app\core\customer</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\SagePriceItemEditor.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SagePricePanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SagePriceDetailPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\price\SagePriceLoader.h">
+      <Filter>헤더 파일\app\ui\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SagePriceRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\SagePriceCatalog.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\SagePriceAccess.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\ISagePriceStore.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\SagePriceDto.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\price\SagePriceDefine.h">
+      <Filter>헤더 파일\app\core\price</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderNumberAssigner.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SageSuggestList.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderPriceSuggest.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageOrderPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\order\SageOrderLoader.h">
+      <Filter>헤더 파일\app\ui\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageOrderRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderAccess.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\ISageOrderStore.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderEntry.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderNumber.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderDto.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\order\SageOrderDefine.h">
+      <Filter>헤더 파일\app\core\order</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\dialogs\SageLedgerRowDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerRowEditor.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\common\SageIsoDate.h">
+      <Filter>헤더 파일\app\common</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SageScrollBar.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerStatusUpdate.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\common\SageGridIdSelection.h">
+      <Filter>헤더 파일\app\common</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\dialogs\SageDeliveryPriceDlg.h">
+      <Filter>헤더 파일\app\ui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageDeliveryPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageDeliveryPreviewPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageDeliveryBlockPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\delivery\SageDeliveryLoader.h">
+      <Filter>헤더 파일\app\ui\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageDeliveryExcelWriter.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageExcelApp.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageDeliveryRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryService.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryAccess.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\ISageDeliveryWriter.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\ISageDeliveryStore.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\panels\SageLedgerPanel.h">
+      <Filter>헤더 파일\app\ui\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SageDetailLine.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\ledger\SageLedgerLoader.h">
+      <Filter>헤더 파일\app\ui\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageLedgerRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerAccess.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerFormatter.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerColumns.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerDefine.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\ISageLedgerStore.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\ledger\SageLedgerTypes.h">
+      <Filter>헤더 파일\app\core\ledger</Filter>
+    </ClInclude>
+    <ClInclude Include="app\ui\drawing\SageGridCtrl.h">
+      <Filter>헤더 파일\app\ui\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="app\common\SageGridSelection.h">
+      <Filter>헤더 파일\app\common</Filter>
+    </ClInclude>
+    <ClInclude Include="app\common\SageGridLayout.h">
+      <Filter>헤더 파일\app\common</Filter>
+    </ClInclude>
     <ClInclude Include="external\sqlite\sqlite3.h">
       <Filter>헤더 파일\external\sqlite</Filter>
     </ClInclude>
@@ -422,24 +1109,6 @@
     <ClInclude Include="app\infra\db\SqlInitializer.h">
       <Filter>헤더 파일\app\infra\db</Filter>
     </ClInclude>
-    <ClInclude Include="app\core\auth\SageUserDto.h">
-      <Filter>헤더 파일\app\core\auth</Filter>
-    </ClInclude>
-    <ClInclude Include="app\infra\db\SageUserRepository.h">
-      <Filter>헤더 파일\app\infra\db</Filter>
-    </ClInclude>
-    <ClInclude Include="app\core\auth\SageUserService.h">
-      <Filter>헤더 파일\app\core\auth</Filter>
-    </ClInclude>
-    <ClInclude Include="app\core\auth\SageAuthSession.h">
-      <Filter>헤더 파일\app\core\auth</Filter>
-    </ClInclude>
-    <ClInclude Include="app\ui\dialogs\SageLoginDlg.h">
-      <Filter>헤더 파일\app\ui\dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="app\ui\dialogs\SagePasswordChangeDlg.h">
-      <Filter>헤더 파일\app\ui\dialogs</Filter>
-    </ClInclude>
     <ClInclude Include="targetver.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -503,8 +1172,77 @@
     <ClInclude Include="app\core\workflow\SageWorkflowRegistry.h">
       <Filter>헤더 파일\app\core\workflow</Filter>
     </ClInclude>
-    <ClInclude Include="app\core\workflow\handlers\SageSampleWorkflowHandler.h">
+    <ClInclude Include="app\core\import\SageImportDefine.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageImportTypes.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\ISageWorkbookReader.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\ISageLedgerImportStore.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageCellConverter.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageImportRowRule.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageLedgerImportSpec.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SagePriceBookBuilder.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\import\SageLedgerImporter.h">
+      <Filter>헤더 파일\app\core\import</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\workflow\handlers\SageLedgerImportWorkflowHandler.h">
       <Filter>헤더 파일\app\core\workflow\handlers</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageOfficeDefine.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageComObject.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\office\SageExcelWorkbookReader.h">
+      <Filter>헤더 파일\app\infra\office</Filter>
+    </ClInclude>
+    <ClInclude Include="app\infra\db\SageLedgerImportRepository.h">
+      <Filter>헤더 파일\app\infra\db</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementDefine.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementDto.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryDefine.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryDto.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryPlanner.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\delivery\SageDeliveryPriceCheck.h">
+      <Filter>헤더 파일\app\core\delivery</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementAmount.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementRuleChecker.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementSupplySearch.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
+    </ClInclude>
+    <ClInclude Include="app\core\statement\SageStatementSplitter.h">
+      <Filter>헤더 파일\app\core\statement</Filter>
     </ClInclude>
     <ClInclude Include="app\core\workflow\SageWorkflowResultPresenter.h">
       <Filter>헤더 파일\app\core\workflow</Filter>
@@ -535,6 +1273,15 @@
     <Filter>리소스 파일</Filter>
     </None>
     <None Include="resources\PretendardBold.ttf">
+    <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="resources\SageLMNumericRegular.ttf">
+    <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="resources\SageLMNumericSemiBold.ttf">
+    <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="resources\SageLMNumericBold.ttf">
     <Filter>리소스 파일</Filter>
     </None>
     <None Include="resources\PretendardLicense.txt">

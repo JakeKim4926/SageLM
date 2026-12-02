@@ -7,6 +7,9 @@
 #include "SageLM.h"
 
 #include "app/ui/frame/MainFrm.h"
+#include "app/ui/frame/SageLMDoc.h"
+#include "app/ui/view/SageLMView.h"
+#include "app/ui/dialogs/SageMessageBoxDlg.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -18,6 +21,8 @@ IMPLEMENT_DYNCREATE(CMainFrame, CFrameWnd)
 
 BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
 	ON_WM_CREATE()
+	ON_WM_CLOSE()
+	ON_WM_QUERYENDSESSION()
 END_MESSAGE_MAP()
 
 static UINT indicators[] =
@@ -60,9 +65,31 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
 	if( !CFrameWnd::PreCreateWindow(cs) )
 		return FALSE;
-	cs.style &= ~FWS_ADDTOTITLE;
+	cs.style &= ~(FWS_ADDTOTITLE | WS_THICKFRAME | WS_MAXIMIZEBOX);
 	cs.lpszName = L"SageLM";
 	return TRUE;
+}
+
+BOOL CMainFrame::IsWorkflowRunning() const {
+	CSageLMView* pView = DYNAMIC_DOWNCAST(CSageLMView, GetActiveView());
+	return (pView != NULL && pView->IsWorkflowRunning()) ? TRUE : FALSE;
+}
+
+void CMainFrame::OnClose() {
+	if (IsWorkflowRunning()) {
+		ShowSageMessageBox(SAGE_UI_CLOSE_BLOCKED_WHILE_RUNNING, MB_ICONWARNING);
+		return;
+	}
+	CSageLMView* pView = DYNAMIC_DOWNCAST(CSageLMView, GetActiveView());
+	if (pView != NULL && !pView->ConfirmClose())
+		return;
+	CFrameWnd::OnClose();
+}
+
+BOOL CMainFrame::OnQueryEndSession() {
+	if (IsWorkflowRunning())
+		return FALSE;
+	return CFrameWnd::OnQueryEndSession();
 }
 
 // CMainFrame 진단

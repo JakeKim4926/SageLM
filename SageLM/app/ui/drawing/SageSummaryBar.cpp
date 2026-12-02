@@ -6,6 +6,32 @@ BEGIN_MESSAGE_MAP(CSageSummaryBar, CStatic)
 	ON_WM_SIZE()
 END_MESSAGE_MAP()
 
+CSageSummaryBar::CSageSummaryBar()
+	: m_clrSurface(SAGE_COLOR_APP_BACKGROUND)
+	, m_nContentInset(0)
+	, m_nValueFontRole(SAGE_FONT_SUMMARY) {
+}
+
+void CSageSummaryBar::SetValueFontRole(SageFontRole nRole) {
+	m_nValueFontRole = nRole;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate();
+}
+
+void CSageSummaryBar::SetContentInset(int nInset) {
+	m_nContentInset = nInset;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate();
+}
+
+void CSageSummaryBar::SetSurfaceColor(COLORREF clrSurface) {
+	m_clrSurface = clrSurface;
+	if (::IsWindow(m_wndBadge.GetSafeHwnd()))
+		m_wndBadge.SetSurfaceColor(clrSurface);
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate();
+}
+
 void CSageSummaryBar::SetItems(const std::vector<SageSummaryBarItem>& arrItems) {
 	m_arrItems = arrItems;
 	if (!::IsWindow(GetSafeHwnd()))
@@ -17,6 +43,17 @@ void CSageSummaryBar::SetItems(const std::vector<SageSummaryBarItem>& arrItems) 
 
 BOOL CSageSummaryBar::HasItems() const {
 	return m_arrItems.empty() ? FALSE : TRUE;
+}
+
+int CSageSummaryBar::GetContentWidth() {
+	CClientDC dc(this);
+	int nWidth = 0;
+	for (size_t i = 0; i < m_arrItems.size(); ++i) {
+		if (i > 0)
+			nWidth += SAGE_SUMMARY_ITEM_GAP + SAGE_BORDER_THICKNESS + SAGE_SUMMARY_ITEM_GAP;
+		nWidth += MeasureItemWidth(&dc, m_arrItems[i]);
+	}
+	return nWidth;
 }
 
 int CSageSummaryBar::FindBadgeItemIndex() const {
@@ -48,7 +85,7 @@ void CSageSummaryBar::ApplyBadgeItem() {
 		ModifyStyle(0, WS_CLIPCHILDREN);
 		m_wndBadge.Create(L"", WS_CHILD | SS_OWNERDRAW, CRect(0, 0, 0, 0), this, ID_SAGE_SUMMARY_BADGE);
 		m_wndBadge.SetCornerRadius(SAGE_BADGE_RADIUS);
-		m_wndBadge.SetSurfaceColor(SAGE_COLOR_APP_BACKGROUND);
+		m_wndBadge.SetSurfaceColor(m_clrSurface);
 	}
 
 	const SageSummaryBarItem& item = m_arrItems[nIndex];
@@ -67,7 +104,7 @@ void CSageSummaryBar::LayoutBadge() {
 	GetClientRect(&rectClient);
 
 	CClientDC dc(this);
-	int nLeft = rectClient.left;
+	int nLeft = rectClient.left + m_nContentInset;
 	for (int i = 0; i < nIndex; ++i) {
 		if (i > 0)
 			nLeft += SAGE_SUMMARY_ITEM_GAP + SAGE_BORDER_THICKNESS + SAGE_SUMMARY_ITEM_GAP;
@@ -101,7 +138,7 @@ int CSageSummaryBar::MeasureItemWidth(CDC* pDC, const SageSummaryBarItem& item) 
 	int nWidth = MeasureTextWidth(pDC, item.strLabel, SAGE_FONT_CAPTION);
 	if (nWidth > 0)
 		nWidth += SAGE_SUMMARY_TEXT_GAP;
-	nWidth += MeasureTextWidth(pDC, item.strValue, SAGE_FONT_SUMMARY);
+	nWidth += MeasureTextWidth(pDC, item.strValue, m_nValueFontRole);
 	int nUnitWidth = MeasureTextWidth(pDC, item.strUnit, SAGE_FONT_CAPTION);
 	if (nUnitWidth > 0)
 		nWidth += SAGE_SUMMARY_TEXT_GAP + nUnitWidth;
@@ -130,10 +167,10 @@ void CSageSummaryBar::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) {
 	CDC* pDC = CDC::FromHandle(lpDrawItemStruct->hDC);
 	CRect rectClient(lpDrawItemStruct->rcItem);
 
-	pDC->FillSolidRect(rectClient, SAGE_COLOR_APP_BACKGROUND);
+	pDC->FillSolidRect(rectClient, m_clrSurface);
 
 	pDC->SetBkMode(TRANSPARENT);
-	int nLeft = rectClient.left;
+	int nLeft = rectClient.left + m_nContentInset;
 	for (int i = 0; i < static_cast<int>(m_arrItems.size()); ++i) {
 		if (i > 0) {
 			nLeft += SAGE_SUMMARY_ITEM_GAP;
@@ -156,7 +193,7 @@ void CSageSummaryBar::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) {
 			nLeft += SAGE_SUMMARY_TEXT_GAP;
 
 		COLORREF colorValue = item.bHighlight ? SAGE_COLOR_PRIMARY : SAGE_COLOR_TEXT;
-		nLeft = DrawTextSegment(pDC, nLeft, rectClient, item.strValue, SAGE_FONT_SUMMARY, colorValue);
+		nLeft = DrawTextSegment(pDC, nLeft, rectClient, item.strValue, m_nValueFontRole, colorValue);
 		if (item.strUnit.IsEmpty())
 			continue;
 
