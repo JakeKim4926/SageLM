@@ -313,3 +313,8 @@
 - **목적**: README 개발 루프를 참조 Loop Design 스타일 이미지로 교체 (사용자 지시)
 - **변경 내용**: `docs/images/loop-design.svg` 추가 — 사람·Main·스크립트 구분, 착수·구현·테스트·기록·통합·릴리스 그룹, 실패 복귀 경로. README의 Mermaid 루프를 이 이미지로 교체
 - **검증**: 문서만 바꿈 — 브라우저에서 SVG 렌더링 확인
+
+## [2026-12-03] docs/readme-screenshots
+- **목적**: README에 앱 화면 캡처 추가 (사용자 지시)
+- **변경 내용**: `docs/images/screen-ledger.png`(원장), `screen-statement.png`(거래명세서 장 나누기·규칙 위반) 추가, 개요 아래에 배치. 고객 데이터 노출을 막으려고 같은 스키마의 가상 데이터 DB로 띄워 캡처
+- **검증**: 문서만 바꿈 — 캡처 이미지에 실제 거래처·품목이 없는지 육안 확인
