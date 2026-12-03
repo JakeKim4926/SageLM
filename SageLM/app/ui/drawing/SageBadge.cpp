@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "app/ui/drawing/SageBadge.h"
+#include "app/ui/drawing/SageUiStyle.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
@@ -59,13 +60,7 @@ void CSageBadge::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) {
 	rectBadge.top += (rectClient.Height() - SAGE_BADGE_HEIGHT) / 2;
 	rectBadge.bottom = rectBadge.top + SAGE_BADGE_HEIGHT;
 
-	CBrush brushFill(m_clrBackground);
-	CPen penBorder(PS_SOLID, SAGE_BORDER_THICKNESS, m_clrBorder);
-	CBrush* pOldBrush = pDC->SelectObject(&brushFill);
-	CPen* pOldPen = pDC->SelectObject(&penBorder);
-	pDC->RoundRect(rectBadge, CPoint(m_nCornerRadius, m_nCornerRadius));
-	pDC->SelectObject(pOldPen);
-	pDC->SelectObject(pOldBrush);
+	SageUiStyle::DrawRoundRect(*pDC, rectBadge, m_nCornerRadius, m_clrBackground, m_clrBorder, SAGE_BORDER_THICKNESS);
 
 	CFont* pOldFont = pDC->SelectObject(SageUiResources::GetFont(SAGE_FONT_CAPTION));
 	int nOldBkMode = pDC->SetBkMode(TRANSPARENT);

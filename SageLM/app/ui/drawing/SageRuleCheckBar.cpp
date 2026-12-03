@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "app/ui/drawing/SageRuleCheckBar.h"
+#include "app/ui/drawing/SageUiStyle.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
@@ -64,11 +65,7 @@ void CSageRuleCheckBar::DrawCheckCell(CDC& dc, const SageRuleCheckItem& item, co
     int nBadgeWidth = dc.GetTextExtent(item.strStatus).cx + SAGE_BADGE_PAD_X * 2;
     CRect rectBadge(rectCell.right - SAGE_RULE_BAR_PAD_RIGHT - nBadgeWidth, nCenterY - SAGE_BADGE_HEIGHT / 2,
                     rectCell.right - SAGE_RULE_BAR_PAD_RIGHT, nCenterY + SAGE_BADGE_HEIGHT / 2);
-    CBrush brushBadge(clrBadgeBack);
-    CPen penBadge(PS_SOLID, SAGE_BORDER_THICKNESS, clrBadgeBorder);
-    dc.SelectObject(&brushBadge);
-    dc.SelectObject(&penBadge);
-    dc.RoundRect(rectBadge, CPoint(SAGE_BADGE_RADIUS * 2, SAGE_BADGE_RADIUS * 2));
+    SageUiStyle::DrawRoundRect(dc, rectBadge, SAGE_BADGE_RADIUS * 2, clrBadgeBack, clrBadgeBorder, SAGE_BORDER_THICKNESS);
     dc.SetTextColor(clrBadgeText);
     dc.DrawText(item.strStatus, rectBadge, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 
@@ -85,13 +82,12 @@ void CSageRuleCheckBar::DrawStateIcon(CDC& dc, SageRuleCheckState nState, const 
         clrIcon = SAGE_COLOR_SECONDARY_TEXT;
     else if (nState == SAGE_RULE_CHECK_OFF)
         clrIcon = SAGE_COLOR_TEXT_PLACEHOLDER;
+    CRect rectCircle(rectIcon);
+    rectCircle.DeflateRect(SAGE_RULE_BAR_ICON_INSET, SAGE_RULE_BAR_ICON_INSET);
+    SageUiStyle::DrawEllipse(dc, rectCircle, CLR_NONE, clrIcon, SAGE_RULE_BAR_ICON_STROKE);
     int nSaved = dc.SaveDC();
     CPen pen(PS_SOLID, SAGE_RULE_BAR_ICON_STROKE, clrIcon);
     dc.SelectObject(&pen);
-    dc.SelectStockObject(NULL_BRUSH);
-    CRect rectCircle(rectIcon);
-    rectCircle.DeflateRect(SAGE_RULE_BAR_ICON_INSET, SAGE_RULE_BAR_ICON_INSET);
-    dc.Ellipse(rectCircle);
     int nCenterX = rectIcon.left + rectIcon.Width() / 2;
     if (nState == SAGE_RULE_CHECK_INFO) {
         dc.MoveTo(nCenterX, rectIcon.top + SAGE_RULE_BAR_INFO_LINE_TOP);

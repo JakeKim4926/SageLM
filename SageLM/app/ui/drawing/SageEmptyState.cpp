@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "app/ui/drawing/SageEmptyState.h"
+#include "app/ui/drawing/SageUiStyle.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
@@ -100,14 +101,7 @@ void CSageEmptyState::LayoutActionButton() {
 }
 
 void CSageEmptyState::DrawIconBox(CDC* pDC, const CRect& rectBox) {
-	CBrush brushBox(SAGE_COLOR_LIST_HEADER);
-	CPen penBox(PS_NULL, 0, SAGE_COLOR_LIST_HEADER);
-	CBrush* pOldBrush = pDC->SelectObject(&brushBox);
-	CPen* pOldPen = pDC->SelectObject(&penBox);
-	pDC->RoundRect(rectBox,
-		CPoint(SAGE_EMPTY_ICON_BOX_RADIUS * 2, SAGE_EMPTY_ICON_BOX_RADIUS * 2));
-	pDC->SelectObject(pOldPen);
-	pDC->SelectObject(pOldBrush);
+	SageUiStyle::DrawRoundRect(*pDC, rectBox, SAGE_EMPTY_ICON_BOX_RADIUS * 2, SAGE_COLOR_LIST_HEADER, CLR_NONE, 0);
 
 	CRect rectIcon(0, 0, SAGE_EMPTY_ICON_SIZE, SAGE_EMPTY_ICON_SIZE);
 	rectIcon.OffsetRect(
@@ -121,7 +115,7 @@ void CSageEmptyState::DrawIconBox(CDC* pDC, const CRect& rectBox) {
 		rectIcon.bottom - SAGE_EMPTY_ICON_INSET_Y);
 
 	CPen penIcon(PS_SOLID, SAGE_BORDER_THICKNESS, SAGE_COLOR_PRIMARY);
-	pOldPen = pDC->SelectObject(&penIcon);
+	CPen* pOldPen = pDC->SelectObject(&penIcon);
 	CGdiObject* pOldIconBrush = pDC->SelectStockObject(NULL_BRUSH);
 
 	pDC->Rectangle(rectGrid);

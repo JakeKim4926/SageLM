@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "app/ui/drawing/SageStatusCard.h"
+#include "app/ui/drawing/SageUiStyle.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
@@ -150,30 +151,20 @@ void CSageStatusCard::DrawCardSurface(CDC* pDC, const CRect& rectClient) {
 }
 
 void CSageStatusCard::DrawStatusDot(CDC* pDC, const CRect& rectDot) {
-	COLORREF clrDot = GetAccentColor();
-	CBrush brushDot(clrDot);
-	CPen penDot(PS_SOLID, SAGE_BORDER_THICKNESS, clrDot);
-	CBrush* pOldBrush = pDC->SelectObject(&brushDot);
-	CPen* pOldPen = pDC->SelectObject(&penDot);
-
-	pDC->Ellipse(rectDot);
-
-	pDC->SelectObject(pOldPen);
-	pDC->SelectObject(pOldBrush);
+	SageUiStyle::DrawEllipse(*pDC, rectDot, GetAccentColor(), CLR_NONE, 0);
 }
 
 void CSageStatusCard::DrawResultIcon(CDC* pDC, const CRect& rectIcon) {
 	COLORREF clrIcon = GetAccentColor();
-	CPen penIcon(PS_SOLID, SAGE_STATUS_CARD_ICON_THICKNESS, clrIcon);
-	CPen* pOldPen = pDC->SelectObject(&penIcon);
-	CGdiObject* pOldBrush = pDC->SelectStockObject(NULL_BRUSH);
-
 	CPoint ptCenter = rectIcon.CenterPoint();
-	pDC->Ellipse(
+	SageUiStyle::DrawEllipse(*pDC, CRect(
 		ptCenter.x - SAGE_STATUS_CARD_ICON_RADIUS,
 		ptCenter.y - SAGE_STATUS_CARD_ICON_RADIUS,
 		ptCenter.x + SAGE_STATUS_CARD_ICON_RADIUS,
-		ptCenter.y + SAGE_STATUS_CARD_ICON_RADIUS);
+		ptCenter.y + SAGE_STATUS_CARD_ICON_RADIUS), CLR_NONE, clrIcon, SAGE_STATUS_CARD_ICON_THICKNESS);
+
+	CPen penIcon(PS_SOLID, SAGE_STATUS_CARD_ICON_THICKNESS, clrIcon);
+	CPen* pOldPen = pDC->SelectObject(&penIcon);
 
 	if (m_nState == SAGE_STATUS_CARD_COMPLETED) {
 		pDC->MoveTo(
@@ -193,7 +184,6 @@ void CSageStatusCard::DrawResultIcon(CDC* pDC, const CRect& rectIcon) {
 			SAGE_STATUS_CARD_ALERT_DOT_SIZE, SAGE_STATUS_CARD_ALERT_DOT_SIZE, clrIcon);
 	}
 
-	pDC->SelectObject(pOldBrush);
 	pDC->SelectObject(pOldPen);
 }
 
