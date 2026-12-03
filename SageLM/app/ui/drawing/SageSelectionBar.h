@@ -42,6 +42,7 @@ public:
 	void SetActionsVisible(BOOL bVisible);
 	void EnableControls(BOOL bEnable);
 	int  GetContentWidth() const;
+	int  GetAllSelectedContentWidth() const;
 
 	virtual void DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct);
 
@@ -59,8 +60,9 @@ private:
 	int  MeasureTextWidth(CDC* pDC, const CString& strText, SageFontRole nRole) const;
 	int  GetCheckWidth(CDC* pDC) const;
 	int  GetCountLeft(CDC* pDC) const;
-	int  GetCountWidth(CDC* pDC) const;
-	int  GetActionLeft(CDC* pDC) const;
+	int  GetCountWidth(CDC* pDC, int nSelectedCount) const;
+	int  GetActionLeft(CDC* pDC, int nSelectedCount) const;
+	int  MeasureContentWidth(int nSelectedCount) const;
 	int  GetClearWidth(CDC* pDC) const;
 	int  GetActionWidth(CDC* pDC, size_t nIndex) const;
 	int  GetActionsWidth(CDC* pDC) const;

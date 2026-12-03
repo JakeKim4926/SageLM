@@ -446,6 +446,12 @@ void CSageGridCtrl::DrawGroupRow(CDC& dc) {
 		return;
 	int nGroupCount = static_cast<int>(m_arrGroupLabels.size());
 	CRect rectBody = GetBodyRect();
+	if (nGroupCount > 0) {
+		CRect rectClient;
+		GetClientRect(&rectClient);
+		dc.FillSolidRect(0, SAGE_GRID_GROUP_HEADER_HEIGHT - SAGE_LIST_GRID_THICKNESS,
+			rectClient.Width(), SAGE_LIST_GRID_THICKNESS, SAGE_COLOR_GRID_GROUP_LINE);
+	}
 	for (int nGroup = 0; nGroup < nGroupCount; ++nGroup) {
 		int nLeft = INT_MAX;
 		int nRight = INT_MIN;
@@ -510,8 +516,6 @@ void CSageGridCtrl::DrawGroupLabel(CDC& dc, int nGroup, int nLeft, int nRight) {
 		nRight - SAGE_GRID_GROUP_INSET_X, SAGE_GRID_GROUP_HEADER_HEIGHT);
 	if (rectLabel.Width() <= 0)
 		return;
-	dc.FillSolidRect(rectLabel.left, rectLabel.bottom - SAGE_LIST_GRID_THICKNESS,
-		rectLabel.Width(), SAGE_LIST_GRID_THICKNESS, SAGE_COLOR_GRID_GROUP_LINE);
 
 	CRect rectText(rectLabel);
 	rectText.left += SAGE_GRID_GROUP_LABEL_PAD_X;

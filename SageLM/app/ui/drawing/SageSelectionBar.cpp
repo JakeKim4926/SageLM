@@ -204,20 +204,20 @@ int CSageSelectionBar::GetCountLeft(CDC* pDC) const {
 	return GetCheckWidth(pDC) + SAGE_SELECTION_BAR_GAP;
 }
 
-int CSageSelectionBar::GetActionLeft(CDC* pDC) const {
+int CSageSelectionBar::GetActionLeft(CDC* pDC, int nSelectedCount) const {
 	int nLeft = GetCountLeft(pDC);
 	if (m_bCountVisible)
-		nLeft += GetCountWidth(pDC) + SAGE_SELECTION_BAR_GAP;
+		nLeft += GetCountWidth(pDC, nSelectedCount) + SAGE_SELECTION_BAR_GAP;
 	return nLeft;
 }
 
-int CSageSelectionBar::GetCountWidth(CDC* pDC) const {
+int CSageSelectionBar::GetCountWidth(CDC* pDC, int nSelectedCount) const {
 	if (!m_bCountVisible)
 		return 0;
 	CString strTotal;
 	strTotal.Format(SAGE_UI_SELECTION_TOTAL_FORMAT, m_nTotalCount);
 	CString strSelected;
-	strSelected.Format(SAGE_UI_SELECTION_SELECTED_FORMAT, m_nSelectedCount);
+	strSelected.Format(SAGE_UI_SELECTION_SELECTED_FORMAT, nSelectedCount);
 
 	return MeasureTextWidth(pDC, strTotal, SAGE_FONT_CONTENT)
 		+ SAGE_ICON_TEXT_GAP + MeasureTextWidth(pDC, strSelected, SAGE_FONT_CONTENT_SEMIBOLD)
@@ -241,12 +241,20 @@ int CSageSelectionBar::GetActionsWidth(CDC* pDC) const {
 }
 
 int CSageSelectionBar::GetContentWidth() const {
+	return MeasureContentWidth(m_nSelectedCount);
+}
+
+int CSageSelectionBar::GetAllSelectedContentWidth() const {
+	return MeasureContentWidth(m_nTotalCount);
+}
+
+int CSageSelectionBar::MeasureContentWidth(int nSelectedCount) const {
 	if (!::IsWindow(GetSafeHwnd()))
 		return 0;
 	CClientDC dc(const_cast<CSageSelectionBar*>(this));
 	if (!m_bActionsVisible)
-		return GetCountLeft(&dc) + GetCountWidth(&dc);
-	return GetActionLeft(&dc) + GetActionsWidth(&dc) + GetClearWidth(&dc);
+		return GetCountLeft(&dc) + GetCountWidth(&dc, nSelectedCount);
+	return GetActionLeft(&dc, nSelectedCount) + GetActionsWidth(&dc) + GetClearWidth(&dc);
 }
 
 void CSageSelectionBar::LayoutChildren() {
@@ -262,7 +270,7 @@ void CSageSelectionBar::LayoutChildren() {
 	int nCheckWidth = GetCheckWidth(&dc);
 	m_wndSelectAll.MoveWindow(0, 0, nCheckWidth, rectClient.Height());
 
-	int nActionLeft = GetActionLeft(&dc);
+	int nActionLeft = GetActionLeft(&dc, m_nSelectedCount);
 	for (size_t i = 0; i < m_arrActionButtons.size(); ++i) {
 		int nActionWidth = GetActionWidth(&dc, i);
 		m_arrActionButtons[i]->MoveWindow(nActionLeft, 0, nActionWidth, rectClient.Height());

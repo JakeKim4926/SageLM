@@ -336,8 +336,8 @@ void SageLedgerPanel::LayoutGroupChecks(int nRight, int nTop) {
 }
 
 BOOL SageLedgerPanel::NeedsSelectionRow(int nAreaWidth) {
-	int nNeededWidth = m_wndSummary.GetContentWidth() + SAGE_SELECTION_BAR_GAP + m_wndSelectionCount.GetContentWidth()
-		+ SAGE_SELECTION_BAR_GAP + m_wndSelection.GetContentWidth();
+	int nNeededWidth = m_wndSummary.GetContentWidth() + SAGE_SELECTION_BAR_GAP + m_wndSelectionCount.GetAllSelectedContentWidth()
+		+ SAGE_SELECTION_BAR_GAP + m_wndSelection.GetAllSelectedContentWidth();
 	return (nNeededWidth > nAreaWidth) ? TRUE : FALSE;
 }
 
