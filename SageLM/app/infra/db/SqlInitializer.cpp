@@ -161,15 +161,6 @@ const TCHAR* const g_arrTrimNameStatements[] = {
 
 constexpr int SQL_TRIM_NAME_STATEMENT_COUNT = sizeof(g_arrTrimNameStatements) / sizeof(g_arrTrimNameStatements[0]);
 
-const TCHAR* const g_arrDefaultSplitRuleStatements[] = {
-    _T("INSERT INTO SageCompany (ledger_name) VALUES ('고대구로병원') ON CONFLICT(ledger_name) DO NOTHING;"),
-    _T("INSERT INTO SageCustomer (company_id, professor, split_rule_enabled) ")
-    _T("SELECT id, '최은서', 1 FROM SageCompany WHERE ledger_name = '고대구로병원' ")
-    _T("ON CONFLICT(company_id, professor) DO NOTHING;")
-};
-
-constexpr int SQL_DEFAULT_SPLIT_RULE_STATEMENT_COUNT = sizeof(g_arrDefaultSplitRuleStatements) / sizeof(g_arrDefaultSplitRuleStatements[0]);
-
 }
 
 SqlInitializer::SqlInitializer(SqlContext* pSqlContext) {
@@ -195,7 +186,7 @@ BOOL SqlInitializer::Initialize(CString& strError) {
         return FALSE;
     }
 
-    if (CreateTables(strError) == FALSE || TrimCustomerNames(strError) == FALSE || SeedDefaultSplitRules(strError) == FALSE) {
+    if (CreateTables(strError) == FALSE || TrimCustomerNames(strError) == FALSE) {
         m_pSqlContext->Rollback(strRollbackError);
         return FALSE;
     }
@@ -221,14 +212,6 @@ BOOL SqlInitializer::CreateTables(CString& strError) {
 BOOL SqlInitializer::TrimCustomerNames(CString& strError) {
     for (int i = 0; i < SQL_TRIM_NAME_STATEMENT_COUNT; ++i) {
         if (m_pSqlContext->Execute(g_arrTrimNameStatements[i], strError) == FALSE)
-            return FALSE;
-    }
-    return TRUE;
-}
-
-BOOL SqlInitializer::SeedDefaultSplitRules(CString& strError) {
-    for (int i = 0; i < SQL_DEFAULT_SPLIT_RULE_STATEMENT_COUNT; ++i) {
-        if (m_pSqlContext->Execute(g_arrDefaultSplitRuleStatements[i], strError) == FALSE)
             return FALSE;
     }
     return TRUE;

@@ -14,7 +14,6 @@ public:
 private:
     BOOL CreateTables(CString& strError);
     BOOL TrimCustomerNames(CString& strError);
-    BOOL SeedDefaultSplitRules(CString& strError);
 
 private:
     SqlContext* m_pSqlContext;
