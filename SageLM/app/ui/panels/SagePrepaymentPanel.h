@@ -64,6 +64,7 @@ public:
     BOOL Create(CWnd* pParent, UINT nId);
     void Layout(const CRect& rectPanel);
     void Activate();
+    void MarkDataChanged();
     BOOL IsBusy() const;
 
 protected:

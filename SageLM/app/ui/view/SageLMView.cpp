@@ -309,6 +309,8 @@ LRESULT CSageLMView::OnLedgerDataChanged(WPARAM wParam, LPARAM lParam) {
 	UNREFERENCED_PARAMETER(wParam);
 	UNREFERENCED_PARAMETER(lParam);
 	m_panelLedger.MarkDataChanged();
+	m_panelStatement.MarkDataChanged();
+	m_panelPrepayment.MarkDataChanged();
 	return 0;
 }
 

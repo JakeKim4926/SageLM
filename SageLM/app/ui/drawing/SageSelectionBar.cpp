@@ -17,6 +17,9 @@ CSageSelectionBar::CSageSelectionBar()
 	: m_nSelectAllCommandId(0)
 	, m_nClearCommandId(0)
 	, m_bControlsEnabled(TRUE)
+	, m_bSelectAllVisible(TRUE)
+	, m_bCountVisible(TRUE)
+	, m_bActionsVisible(TRUE)
 	, m_nTotalCount(0)
 	, m_nSelectedCount(0) {
 }
@@ -26,9 +29,11 @@ int CSageSelectionBar::OnCreate(LPCREATESTRUCT lpCreateStruct) {
 		return -1;
 
 	CRect rectEmpty(0, 0, 0, 0);
-	m_wndSelectAll.Create(SAGE_UI_SELECT_ALL_BUTTON, WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX,
+	m_wndSelectAll.Create(SAGE_UI_SELECT_ALL_BUTTON, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
 		rectEmpty, this, ID_SAGE_SELECTION_CHECK);
 	m_wndSelectAll.SetFont(SageUiResources::GetFont(SAGE_FONT_CONTENT));
+	m_wndSelectAll.SetFrameVisible(FALSE);
+	m_wndSelectAll.SetSurfaceColor(SAGE_COLOR_APP_BACKGROUND);
 
 	m_wndClearBtn.Create(SAGE_UI_SELECTION_CLEAR_BUTTON, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
 		rectEmpty, this, ID_SAGE_SELECTION_CLEAR);
@@ -107,7 +112,36 @@ void CSageSelectionBar::SetCounts(int nTotalCount, int nSelectedCount) {
 
 void CSageSelectionBar::SetAllChecked(BOOL bChecked) {
 	if (::IsWindow(m_wndSelectAll.GetSafeHwnd()))
-		m_wndSelectAll.SetCheck(bChecked ? BST_CHECKED : BST_UNCHECKED);
+		m_wndSelectAll.SetChecked(bChecked);
+}
+
+void CSageSelectionBar::SetSelectAllVisible(BOOL bVisible) {
+	m_bSelectAllVisible = bVisible;
+	if (!::IsWindow(GetSafeHwnd()))
+		return;
+	m_wndSelectAll.ShowWindow(bVisible ? SW_SHOW : SW_HIDE);
+	LayoutChildren();
+	Invalidate();
+}
+
+void CSageSelectionBar::SetCountVisible(BOOL bVisible) {
+	m_bCountVisible = bVisible;
+	if (!::IsWindow(GetSafeHwnd()))
+		return;
+	LayoutChildren();
+	Invalidate();
+}
+
+void CSageSelectionBar::SetActionsVisible(BOOL bVisible) {
+	m_bActionsVisible = bVisible;
+	if (!::IsWindow(GetSafeHwnd()))
+		return;
+	int nShow = bVisible ? SW_SHOW : SW_HIDE;
+	for (CSageButton* pButton : m_arrActionButtons)
+		pButton->ShowWindow(nShow);
+	m_wndClearBtn.ShowWindow(nShow);
+	LayoutChildren();
+	Invalidate();
 }
 
 void CSageSelectionBar::EnableControls(BOOL bEnable) {
@@ -164,7 +198,22 @@ int CSageSelectionBar::GetCheckWidth(CDC* pDC) const {
 		+ MeasureTextWidth(pDC, SAGE_UI_SELECT_ALL_BUTTON, SAGE_FONT_CONTENT);
 }
 
+int CSageSelectionBar::GetCountLeft(CDC* pDC) const {
+	if (!m_bSelectAllVisible)
+		return 0;
+	return GetCheckWidth(pDC) + SAGE_SELECTION_BAR_GAP;
+}
+
+int CSageSelectionBar::GetActionLeft(CDC* pDC) const {
+	int nLeft = GetCountLeft(pDC);
+	if (m_bCountVisible)
+		nLeft += GetCountWidth(pDC) + SAGE_SELECTION_BAR_GAP;
+	return nLeft;
+}
+
 int CSageSelectionBar::GetCountWidth(CDC* pDC) const {
+	if (!m_bCountVisible)
+		return 0;
 	CString strTotal;
 	strTotal.Format(SAGE_UI_SELECTION_TOTAL_FORMAT, m_nTotalCount);
 	CString strSelected;
@@ -195,8 +244,9 @@ int CSageSelectionBar::GetContentWidth() const {
 	if (!::IsWindow(GetSafeHwnd()))
 		return 0;
 	CClientDC dc(const_cast<CSageSelectionBar*>(this));
-	return GetCheckWidth(&dc) + SAGE_SELECTION_BAR_GAP + GetCountWidth(&dc)
-		+ SAGE_SELECTION_BAR_GAP + GetActionsWidth(&dc) + GetClearWidth(&dc);
+	if (!m_bActionsVisible)
+		return GetCountLeft(&dc) + GetCountWidth(&dc);
+	return GetActionLeft(&dc) + GetActionsWidth(&dc) + GetClearWidth(&dc);
 }
 
 void CSageSelectionBar::LayoutChildren() {
@@ -212,7 +262,7 @@ void CSageSelectionBar::LayoutChildren() {
 	int nCheckWidth = GetCheckWidth(&dc);
 	m_wndSelectAll.MoveWindow(0, 0, nCheckWidth, rectClient.Height());
 
-	int nActionLeft = nCheckWidth + SAGE_SELECTION_BAR_GAP + GetCountWidth(&dc) + SAGE_SELECTION_BAR_GAP;
+	int nActionLeft = GetActionLeft(&dc);
 	for (size_t i = 0; i < m_arrActionButtons.size(); ++i) {
 		int nActionWidth = GetActionWidth(&dc, i);
 		m_arrActionButtons[i]->MoveWindow(nActionLeft, 0, nActionWidth, rectClient.Height());
@@ -241,13 +291,15 @@ void CSageSelectionBar::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) {
 
 	pDC->FillSolidRect(rectClient, SAGE_COLOR_APP_BACKGROUND);
 	pDC->SetBkMode(TRANSPARENT);
+	if (!m_bCountVisible)
+		return;
 
 	CString strTotal;
 	strTotal.Format(SAGE_UI_SELECTION_TOTAL_FORMAT, m_nTotalCount);
 	CString strSelected;
 	strSelected.Format(SAGE_UI_SELECTION_SELECTED_FORMAT, m_nSelectedCount);
 
-	int nLeft = GetCheckWidth(pDC) + SAGE_SELECTION_BAR_GAP;
+	int nLeft = GetCountLeft(pDC);
 	nLeft = DrawTextSegment(pDC, nLeft, rectClient, strTotal, SAGE_FONT_CONTENT, SAGE_COLOR_SECONDARY_TEXT);
 	nLeft += SAGE_ICON_TEXT_GAP;
 	nLeft = DrawTextSegment(pDC, nLeft, rectClient, strSelected, SAGE_FONT_CONTENT_SEMIBOLD, SAGE_COLOR_PRIMARY);

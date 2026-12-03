@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "app/ui/drawing/SageMessageBody.h"
+#include "app/ui/drawing/SageUiStyle.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
@@ -68,20 +69,18 @@ void CSageMessageBody::DrawInfoGlyph(CDC* pDC, const CRect& rectIcon, COLORREF c
 
 void CSageMessageBody::DrawMessageIcon(CDC* pDC, const CRect& rectIcon) {
 	COLORREF clrIcon = GetIconColor();
+	CPoint ptCenter = rectIcon.CenterPoint();
+	SageUiStyle::DrawEllipse(*pDC, CRect(ptCenter.x - SAGE_MSGBOX_ICON_RADIUS, ptCenter.y - SAGE_MSGBOX_ICON_RADIUS,
+		ptCenter.x + SAGE_MSGBOX_ICON_RADIUS, ptCenter.y + SAGE_MSGBOX_ICON_RADIUS), CLR_NONE, clrIcon, SAGE_ICON_STROKE);
+
 	CPen penIcon(PS_SOLID, SAGE_ICON_STROKE, clrIcon);
 	CPen* pOldPen = pDC->SelectObject(&penIcon);
-	CGdiObject* pOldBrush = pDC->SelectStockObject(NULL_BRUSH);
-
-	CPoint ptCenter = rectIcon.CenterPoint();
-	pDC->Ellipse(ptCenter.x - SAGE_MSGBOX_ICON_RADIUS, ptCenter.y - SAGE_MSGBOX_ICON_RADIUS,
-		ptCenter.x + SAGE_MSGBOX_ICON_RADIUS, ptCenter.y + SAGE_MSGBOX_ICON_RADIUS);
 
 	if (m_nIcon == SAGE_MESSAGE_ICON_INFO)
 		DrawInfoGlyph(pDC, rectIcon, clrIcon);
 	else
 		DrawAlertGlyph(pDC, rectIcon, clrIcon);
 
-	pDC->SelectObject(pOldBrush);
 	pDC->SelectObject(pOldPen);
 }
 

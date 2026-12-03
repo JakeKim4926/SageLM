@@ -543,6 +543,10 @@ BOOL SagePrepaymentPanel::PreTranslateMessage(MSG* pMsg) {
     return CWnd::PreTranslateMessage(pMsg);
 }
 
+void SagePrepaymentPanel::MarkDataChanged() {
+    m_bCandidatesReady = FALSE;
+}
+
 void SagePrepaymentPanel::Activate() {
     if (IsBusy())
         return;

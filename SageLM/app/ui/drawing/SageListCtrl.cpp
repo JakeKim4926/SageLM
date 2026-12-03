@@ -280,14 +280,7 @@ void CSageListCtrl::DrawBadgeColumn(int nItem, BOOL bSelected, NMLVCUSTOMDRAW* p
 	rectBadge.top += (rcContent.Height() - SAGE_LIST_BADGE_HEIGHT) / 2;
 	rectBadge.bottom = rectBadge.top + SAGE_LIST_BADGE_HEIGHT;
 
-	CBrush brushBadge(pStyle->clrBadgeBackground);
-	CPen penBadge(PS_SOLID, SAGE_BORDER_THICKNESS, pStyle->clrBadgeBackground);
-	CBrush* pOldBrush = pDC->SelectObject(&brushBadge);
-	CPen* pOldPen = pDC->SelectObject(&penBadge);
-	pDC->RoundRect(rectBadge,
-		CPoint(SAGE_LIST_BADGE_RADIUS * 2, SAGE_LIST_BADGE_RADIUS * 2));
-	pDC->SelectObject(pOldPen);
-	pDC->SelectObject(pOldBrush);
+	SageUiStyle::DrawRoundRect(*pDC, rectBadge, SAGE_LIST_BADGE_RADIUS * 2, pStyle->clrBadgeBackground, CLR_NONE, 0);
 
 	int nOldBkMode = pDC->SetBkMode(TRANSPARENT);
 	COLORREF clrOldText = pDC->SetTextColor(pStyle->clrBadgeText);

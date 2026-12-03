@@ -10,6 +10,7 @@ public:
 	void SetHint(LPCWSTR pszHint);
 	void SetChecked(BOOL bChecked);
 	void SetFrameVisible(BOOL bVisible);
+	void SetSurfaceColor(COLORREF clrSurface);
 	BOOL IsChecked() const;
 	int  GetContentWidth() const;
 
@@ -25,4 +26,5 @@ private:
 	CString m_strHint;
 	BOOL m_bChecked;
 	BOOL m_bFrameVisible;
+	COLORREF m_clrSurface;
 };

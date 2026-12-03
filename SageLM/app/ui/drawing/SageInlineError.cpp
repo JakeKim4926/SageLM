@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "app/ui/drawing/SageInlineError.h"
+#include "app/ui/drawing/SageUiStyle.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
 
@@ -50,16 +51,8 @@ COLORREF CSageInlineError::GetTextColor() const {
 }
 
 void CSageInlineError::DrawWarningBox(CDC* pDC, const CRect& rectClient) {
-	CBrush brushFill(SAGE_COLOR_INLINE_WARN_BG);
-	CPen penBorder(PS_SOLID, SAGE_BORDER_THICKNESS, SAGE_COLOR_INLINE_WARN_BORDER);
-	CBrush* pOldBrush = pDC->SelectObject(&brushFill);
-	CPen* pOldPen = pDC->SelectObject(&penBorder);
-
-	pDC->RoundRect(rectClient,
-		CPoint(SAGE_INLINE_MSG_BOX_RADIUS * 2, SAGE_INLINE_MSG_BOX_RADIUS * 2));
-
-	pDC->SelectObject(pOldPen);
-	pDC->SelectObject(pOldBrush);
+	SageUiStyle::DrawRoundRect(*pDC, rectClient, SAGE_INLINE_MSG_BOX_RADIUS * 2, SAGE_COLOR_INLINE_WARN_BG,
+		SAGE_COLOR_INLINE_WARN_BORDER, SAGE_BORDER_THICKNESS);
 }
 
 void CSageInlineError::DrawMessageIcon(CDC* pDC, const CRect& rectIcon) {
@@ -73,19 +66,17 @@ void CSageInlineError::DrawMessageIcon(CDC* pDC, const CRect& rectIcon) {
 		pDC->SelectObject(pOldCheckPen);
 		return;
 	}
+	CPoint ptCenter = rectIcon.CenterPoint();
+	SageUiStyle::DrawEllipse(*pDC, CRect(ptCenter.x - SAGE_INLINE_ICON_RADIUS, ptCenter.y - SAGE_INLINE_ICON_RADIUS,
+		ptCenter.x + SAGE_INLINE_ICON_RADIUS, ptCenter.y + SAGE_INLINE_ICON_RADIUS), CLR_NONE, clrIcon, SAGE_BORDER_THICKNESS);
+
 	CPen penIcon(PS_SOLID, SAGE_BORDER_THICKNESS, clrIcon);
 	CPen* pOldPen = pDC->SelectObject(&penIcon);
-	CGdiObject* pOldBrush = pDC->SelectStockObject(NULL_BRUSH);
-
-	CPoint ptCenter = rectIcon.CenterPoint();
-	pDC->Ellipse(ptCenter.x - SAGE_INLINE_ICON_RADIUS, ptCenter.y - SAGE_INLINE_ICON_RADIUS,
-		ptCenter.x + SAGE_INLINE_ICON_RADIUS, ptCenter.y + SAGE_INLINE_ICON_RADIUS);
 	pDC->MoveTo(ptCenter.x, rectIcon.top + SAGE_INLINE_ICON_STEM_TOP);
 	pDC->LineTo(ptCenter.x, rectIcon.top + SAGE_INLINE_ICON_STEM_BOTTOM);
 	pDC->FillSolidRect(ptCenter.x, rectIcon.top + SAGE_INLINE_ICON_DOT_TOP,
 		SAGE_INLINE_ICON_DOT_SIZE, SAGE_INLINE_ICON_DOT_SIZE, clrIcon);
 
-	pDC->SelectObject(pOldBrush);
 	pDC->SelectObject(pOldPen);
 }
 

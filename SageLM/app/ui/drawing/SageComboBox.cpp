@@ -7,6 +7,9 @@ BEGIN_MESSAGE_MAP(CSageComboBox, CComboBox)
 	ON_WM_PAINT()
 	ON_WM_SIZE()
 	ON_MESSAGE(WM_SETFONT, &CSageComboBox::OnSetFontMessage)
+	ON_CONTROL_REFLECT_EX(CBN_SELCHANGE, &CSageComboBox::OnNativeStateChanged)
+	ON_CONTROL_REFLECT_EX(CBN_CLOSEUP, &CSageComboBox::OnNativeStateChanged)
+	ON_CONTROL_REFLECT_EX(CBN_DROPDOWN, &CSageComboBox::OnDropDown)
 END_MESSAGE_MAP()
 
 CSageComboBox::CSageComboBox()
@@ -129,6 +132,60 @@ LRESULT CSageComboBox::OnSetFontMessage(WPARAM wParam, LPARAM lParam) {
 	ApplyFieldHeight();
 	ApplyTextRect();
 	return lResult;
+}
+
+BOOL CSageComboBox::IsNativeDrawMessage(UINT message) {
+	switch (message) {
+	case CB_SETCURSEL:
+	case CB_SELECTSTRING:
+	case CB_RESETCONTENT:
+	case CB_SHOWDROPDOWN:
+	case WM_SETFOCUS:
+	case WM_KILLFOCUS:
+	case WM_ENABLE:
+	case WM_MOUSEMOVE:
+	case WM_MOUSELEAVE:
+	case WM_LBUTTONDOWN:
+	case WM_LBUTTONUP:
+	case WM_CAPTURECHANGED:
+	case WM_KEYDOWN:
+	case WM_CHAR:
+	case WM_MOUSEWHEEL:
+	case WM_TIMER:
+		return TRUE;
+	default:
+		return FALSE;
+	}
+}
+
+LRESULT CSageComboBox::WindowProc(UINT message, WPARAM wParam, LPARAM lParam) {
+	LRESULT lResult = CComboBox::WindowProc(message, wParam, lParam);
+	if (IsNativeDrawMessage(message) && ::IsWindow(GetSafeHwnd()))
+		Invalidate(FALSE);
+	return lResult;
+}
+
+BOOL CSageComboBox::OnNativeStateChanged() {
+	Invalidate(FALSE);
+	return FALSE;
+}
+
+BOOL CSageComboBox::OnDropDown() {
+	ApplyDroppedHeight();
+	Invalidate(FALSE);
+	return FALSE;
+}
+
+void CSageComboBox::ApplyDroppedHeight() {
+	int nCount = GetCount();
+	if (nCount <= 0)
+		return;
+	int nVisible = (nCount < SAGE_COMBO_MAX_VISIBLE_ITEMS) ? nCount : SAGE_COMBO_MAX_VISIBLE_ITEMS;
+	int nListHeight = GetItemHeight(0) * nVisible + SAGE_BORDER_THICKNESS * 2;
+	CRect rectWindow;
+	GetWindowRect(&rectWindow);
+	SetWindowPos(NULL, 0, 0, rectWindow.Width(), rectWindow.Height() + nListHeight,
+		SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
 void CSageComboBox::OnPaint() {

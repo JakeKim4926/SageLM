@@ -46,6 +46,7 @@ public:
     virtual LPCWSTR GetInputDialogTitle() const;
     virtual BOOL UsesInputTable() const;
     virtual BOOL RequiresOutputFolder() const;
+    virtual BOOL ChangesStoredData() const;
     virtual LPCWSTR FindGenerateCompletedMessage() const;
 
     virtual BOOL ValidateSelectedRows(int nSelectedCount, BOOL bHasSelectedRowNums, CString& strError) const;

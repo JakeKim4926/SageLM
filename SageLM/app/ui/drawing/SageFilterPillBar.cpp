@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "app/ui/drawing/SageFilterPillBar.h"
 #include "app/ui/drawing/SageUiResources.h"
+#include "app/ui/drawing/SageUiStyle.h"
 #include "SageDefine.h"
 
 BEGIN_MESSAGE_MAP(CSageFilterPillBar, CStatic)
@@ -95,13 +96,7 @@ void CSageFilterPillBar::DrawPill(CDC* pDC, const CRect& rectPill, const CString
 	COLORREF clrBorder = bSelected ? SAGE_COLOR_PRIMARY : SAGE_COLOR_BORDER;
 	COLORREF clrText = bSelected ? SAGE_COLOR_PRIMARY : SAGE_COLOR_TEXT_MUTED;
 
-	CBrush brushFill(clrFill);
-	CPen penBorder(PS_SOLID, SAGE_BORDER_THICKNESS, clrBorder);
-	CBrush* pOldBrush = pDC->SelectObject(&brushFill);
-	CPen* pOldPen = pDC->SelectObject(&penBorder);
-	pDC->RoundRect(rectPill, CPoint(SAGE_PILL_RADIUS * 2, SAGE_PILL_RADIUS * 2));
-	pDC->SelectObject(pOldPen);
-	pDC->SelectObject(pOldBrush);
+	SageUiStyle::DrawRoundRect(*pDC, rectPill, SAGE_PILL_RADIUS * 2, clrFill, clrBorder, SAGE_BORDER_THICKNESS);
 
 	pDC->SetTextColor(clrText);
 	pDC->DrawText(strLabel, const_cast<CRect*>(&rectPill), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
