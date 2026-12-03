@@ -580,6 +580,7 @@ void SageStatementPanel::OnCompanyChanged() {
     FillProfessors(strCompany);
     m_board.Clear();
     SetViewState(SAGE_STATEMENT_VIEW_EMPTY);
+    NotifyStatus(SAGE_UI_READY);
     if (m_wndProfessor.GetCount() == 1) {
         m_wndProfessor.SetCurSel(0);
         OnProfessorChanged();
