@@ -96,6 +96,7 @@ public:
     void SetOutlineVisible(BOOL bVisible);
     void SetSelectionVisible(BOOL bVisible);
     void SetHeaderChecked(BOOL bChecked);
+    void SetGroupRowCheckLabel(const CString& strLabel);
     int  CalcHeightForRows(int nRowCount) const;
     void InvalidateRows(int nFirstRow, int nLastRow);
     void ClearSelection();
@@ -142,6 +143,8 @@ private:
 
     void DrawGroupRow(CDC& dc);
     void DrawGroupLabel(CDC& dc, int nGroup, int nLeft, int nRight);
+    BOOL FindGroupRowCheckRect(CRect& rectCheck) const;
+    void DrawGroupRowCheck(CDC& dc);
     void DrawHeaderRow(CDC& dc);
     void DrawHeaderCell(CDC& dc, int nColumn, const CRect& rectCell);
     void DrawSortArrow(CDC& dc, int nX, int nCenterY, BOOL bAscending);
@@ -178,5 +181,6 @@ private:
     BOOL m_bOutlineVisible;
     BOOL m_bSelectionVisible;
     BOOL m_bHeaderChecked;
+    CString m_strGroupRowCheckLabel;
     SageGridRowRange m_lastNotifiedRows;
 };

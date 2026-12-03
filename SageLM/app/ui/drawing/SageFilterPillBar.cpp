@@ -2,6 +2,7 @@
 #include "app/ui/drawing/SageFilterPillBar.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
+#include <gdiplus.h>
 
 BEGIN_MESSAGE_MAP(CSageFilterPillBar, CStatic)
 	ON_WM_LBUTTONDOWN()
@@ -90,18 +91,36 @@ void CSageFilterPillBar::OnLButtonDown(UINT nFlags, CPoint point) {
 	GetParent()->SendMessage(WM_COMMAND, MAKEWPARAM(m_nCommandId, BN_CLICKED), 0);
 }
 
+void CSageFilterPillBar::DrawPillShape(CDC* pDC, const CRect& rectPill, COLORREF clrFill, COLORREF clrBorder) {
+	Gdiplus::REAL fInset = SAGE_BORDER_THICKNESS / 2.0f;
+	Gdiplus::REAL fLeft = rectPill.left + fInset;
+	Gdiplus::REAL fTop = rectPill.top + fInset;
+	Gdiplus::REAL fWidth = static_cast<Gdiplus::REAL>(rectPill.Width() - SAGE_BORDER_THICKNESS);
+	Gdiplus::REAL fHeight = static_cast<Gdiplus::REAL>(rectPill.Height() - SAGE_BORDER_THICKNESS);
+	Gdiplus::REAL fDiameter = static_cast<Gdiplus::REAL>(SAGE_PILL_RADIUS * 2);
+	if (fDiameter > fHeight)
+		fDiameter = fHeight;
+
+	Gdiplus::GraphicsPath path;
+	path.AddArc(fLeft, fTop, fDiameter, fDiameter, SAGE_PILL_ARC_LEFT_START, SAGE_PILL_ARC_SWEEP);
+	path.AddArc(fLeft + fWidth - fDiameter, fTop, fDiameter, fDiameter, SAGE_PILL_ARC_RIGHT_START, SAGE_PILL_ARC_SWEEP);
+	path.CloseFigure();
+
+	Gdiplus::Graphics graphics(pDC->GetSafeHdc());
+	graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+	Gdiplus::SolidBrush brushFill(Gdiplus::Color(GetRValue(clrFill), GetGValue(clrFill), GetBValue(clrFill)));
+	graphics.FillPath(&brushFill, &path);
+	Gdiplus::Pen penBorder(Gdiplus::Color(GetRValue(clrBorder), GetGValue(clrBorder), GetBValue(clrBorder)),
+		static_cast<Gdiplus::REAL>(SAGE_BORDER_THICKNESS));
+	graphics.DrawPath(&penBorder, &path);
+}
+
 void CSageFilterPillBar::DrawPill(CDC* pDC, const CRect& rectPill, const CString& strLabel, BOOL bSelected) {
 	COLORREF clrFill = bSelected ? SAGE_COLOR_ACCENT_SURFACE : SAGE_COLOR_PANEL;
 	COLORREF clrBorder = bSelected ? SAGE_COLOR_PRIMARY : SAGE_COLOR_BORDER;
 	COLORREF clrText = bSelected ? SAGE_COLOR_PRIMARY : SAGE_COLOR_TEXT_MUTED;
 
-	CBrush brushFill(clrFill);
-	CPen penBorder(PS_SOLID, SAGE_BORDER_THICKNESS, clrBorder);
-	CBrush* pOldBrush = pDC->SelectObject(&brushFill);
-	CPen* pOldPen = pDC->SelectObject(&penBorder);
-	pDC->RoundRect(rectPill, CPoint(SAGE_PILL_RADIUS * 2, SAGE_PILL_RADIUS * 2));
-	pDC->SelectObject(pOldPen);
-	pDC->SelectObject(pOldBrush);
+	DrawPillShape(pDC, rectPill, clrFill, clrBorder);
 
 	pDC->SetTextColor(clrText);
 	pDC->DrawText(strLabel, const_cast<CRect*>(&rectPill), DT_CENTER | DT_VCENTER | DT_SINGLELINE);

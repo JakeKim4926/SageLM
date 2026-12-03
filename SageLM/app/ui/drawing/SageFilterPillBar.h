@@ -21,6 +21,7 @@ private:
 	void BuildPillRects(CDC* pDC, const CRect& rectClient, std::vector<CRect>& outRects) const;
 	int  FindPillAt(CPoint point) const;
 	void DrawPill(CDC* pDC, const CRect& rectPill, const CString& strLabel, BOOL bSelected);
+	void DrawPillShape(CDC* pDC, const CRect& rectPill, COLORREF clrFill, COLORREF clrBorder);
 
 private:
 	std::vector<CString> m_arrLabels;

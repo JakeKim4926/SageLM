@@ -9,7 +9,13 @@ BEGIN_MESSAGE_MAP(CSageOptionCheck, CButton)
 END_MESSAGE_MAP()
 
 CSageOptionCheck::CSageOptionCheck()
-	: m_bChecked(FALSE), m_bFrameVisible(TRUE) {
+	: m_bChecked(FALSE), m_bFrameVisible(TRUE), m_clrSurface(SAGE_COLOR_PANEL) {
+}
+
+void CSageOptionCheck::SetSurfaceColor(COLORREF clrSurface) {
+	m_clrSurface = clrSurface;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate();
 }
 
 void CSageOptionCheck::SetFrameVisible(BOOL bVisible) {
@@ -67,7 +73,7 @@ void CSageOptionCheck::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) {
 	CRect rectClient(lpDrawItemStruct->rcItem);
 	BOOL bDisabled = (lpDrawItemStruct->itemState & ODS_DISABLED) ? TRUE : FALSE;
 
-	pDC->FillSolidRect(rectClient, SAGE_COLOR_PANEL);
+	pDC->FillSolidRect(rectClient, m_clrSurface);
 	if (m_bFrameVisible) {
 		CBrush brushBorder(SAGE_COLOR_BUTTON_BORDER);
 		pDC->FrameRect(rectClient, &brushBorder);

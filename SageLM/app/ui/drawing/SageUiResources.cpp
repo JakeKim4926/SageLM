@@ -1,8 +1,13 @@
 ﻿#include "pch.h"
 #include "app/ui/drawing/SageUiResources.h"
 #include "SageDefine.h"
+#include <gdiplus.h>
+
+#pragma comment(lib, "gdiplus.lib")
 
 namespace {
+
+ULONG_PTR g_gdiplusToken = 0;
 
 CFont g_fontControl;
 CFont g_fontContent;
@@ -60,6 +65,8 @@ void CreateBoldVariant(CFont& fontBase, CFont& fontBold) {
 namespace SageUiResources {
 
 void Create() {
+	Gdiplus::GdiplusStartupInput gdiplusInput;
+	Gdiplus::GdiplusStartup(&g_gdiplusToken, &gdiplusInput, NULL);
 	g_fontControl.CreatePointFont(SAGE_CONTROL_FONT_POINT_SIZE, SAGE_CONTROL_FONT_FACE);
 	g_fontContent.CreatePointFont(SAGE_CONTENT_FONT_POINT_SIZE, SAGE_CONTROL_FONT_FACE);
 	g_fontTitle.CreatePointFont(SAGE_TITLE_FONT_POINT_SIZE, SAGE_TITLE_FONT_FACE);
@@ -78,6 +85,10 @@ void Create() {
 }
 
 void Destroy() {
+	if (g_gdiplusToken != 0) {
+		Gdiplus::GdiplusShutdown(g_gdiplusToken);
+		g_gdiplusToken = 0;
+	}
 	g_fontControl.DeleteObject();
 	g_fontContent.DeleteObject();
 	g_fontContentSemiBold.DeleteObject();

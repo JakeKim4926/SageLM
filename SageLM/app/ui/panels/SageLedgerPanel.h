@@ -49,6 +49,7 @@ protected:
     afx_msg LRESULT OnOptionsDone(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnGridSortRequested(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnGridSelectionChanged(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnGridGroupCheckClicked(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnGridVisibleRowsChanged(WPARAM wParam, LPARAM lParam);
     afx_msg void OnCompanyChanged();
     afx_msg void OnProfessorChanged();
@@ -87,6 +88,7 @@ private:
     void LayoutEdit(CEdit& wndEdit, const CRect& rectBox);
     void LayoutGroupChecks(int nRight, int nTop);
     void LayoutResultArea(const CRect& rectArea);
+    BOOL NeedsSelectionRow(int nAreaWidth);
     void DrawEditBorder(CDC* pDC, const CRect& rectBox);
     int  MeasureLabel(const CString& strText);
 
@@ -159,6 +161,7 @@ private:
 
     CSageSummaryBar m_wndSummary;
     CSageSelectionBar m_wndSelection;
+    CSageSelectionBar m_wndSelectionCount;
     CSageGridCtrl m_wndGrid;
     CSageDetailLine m_wndDetail;
     CSageEmptyState m_wndState;
@@ -166,5 +169,7 @@ private:
     CRect m_rectFilterCard;
     CRect m_rectTableCard;
     CRect m_rectDivider;
+    CRect m_rectResultArea;
+    BOOL m_bSelectionRowWrapped;
     std::vector<CRect> m_arrEditBoxes;
 };

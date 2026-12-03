@@ -217,6 +217,12 @@ void CSageGridCtrl::SetHeaderChecked(BOOL bChecked) {
 		Invalidate(FALSE);
 }
 
+void CSageGridCtrl::SetGroupRowCheckLabel(const CString& strLabel) {
+	m_strGroupRowCheckLabel = strLabel;
+	if (::IsWindow(GetSafeHwnd()))
+		Invalidate(FALSE);
+}
+
 void CSageGridCtrl::OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS* lpncsp) {
 	CWnd::OnNcCalcSize(bCalcValidRects, lpncsp);
 	if (m_bOutlineVisible)
@@ -463,6 +469,39 @@ void CSageGridCtrl::DrawGroupRow(CDC& dc) {
 		DrawGroupLabel(dc, nGroup, nLeft, nRight);
 		dc.RestoreDC(nSaved);
 	}
+	DrawGroupRowCheck(dc);
+}
+
+BOOL CSageGridCtrl::FindGroupRowCheckRect(CRect& rectCheck) const {
+	if (m_strGroupRowCheckLabel.IsEmpty() || !m_bGroupRowVisible)
+		return FALSE;
+	int nRight = 0;
+	for (int nColumn = 0; nColumn < m_layout.GetColumnCount(); ++nColumn) {
+		if (!m_layout.IsFrozenColumn(nColumn) || m_layout.GetColumnGroup(nColumn) != SAGE_GRID_NO_GROUP)
+			break;
+		CRect rectColumn;
+		if (FindColumnRect(nColumn, 0, 0, rectColumn))
+			nRight = rectColumn.right;
+	}
+	rectCheck.SetRect(SAGE_GRID_GROUP_INSET_X, SAGE_GRID_GROUP_HEADER_HEIGHT - SAGE_GRID_GROUP_LABEL_HEIGHT,
+		nRight - SAGE_GRID_GROUP_INSET_X, SAGE_GRID_GROUP_HEADER_HEIGHT - SAGE_LIST_GRID_THICKNESS);
+	return (rectCheck.Width() > SAGE_LIST_CHECK_BOX_SIZE) ? TRUE : FALSE;
+}
+
+void CSageGridCtrl::DrawGroupRowCheck(CDC& dc) {
+	CRect rectCheck;
+	if (!FindGroupRowCheckRect(rectCheck))
+		return;
+	CRect rectBox(0, 0, SAGE_LIST_CHECK_BOX_SIZE, SAGE_LIST_CHECK_BOX_SIZE);
+	rectBox.OffsetRect(rectCheck.left, rectCheck.top + (rectCheck.Height() - SAGE_LIST_CHECK_BOX_SIZE) / 2);
+	SageUiStyle::DrawCheckBox(dc, rectBox, m_bHeaderChecked);
+
+	CRect rectText(rectBox.right + SAGE_ICON_TEXT_GAP, rectCheck.top, rectCheck.right, rectCheck.bottom);
+	CFont* pOldFont = dc.SelectObject(SageUiResources::GetFont(SAGE_FONT_CAPTION));
+	COLORREF clrOld = dc.SetTextColor(SAGE_COLOR_TEXT);
+	dc.DrawText(m_strGroupRowCheckLabel, rectText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+	dc.SetTextColor(clrOld);
+	dc.SelectObject(pOldFont);
 }
 
 void CSageGridCtrl::DrawGroupLabel(CDC& dc, int nGroup, int nLeft, int nRight) {
@@ -869,6 +908,12 @@ void CSageGridCtrl::OnLButtonDown(UINT nFlags, CPoint point) {
 	CRect rectBody = GetBodyRect();
 	if (point.x >= rectBody.right)
 		return;
+
+	CRect rectGroupCheck;
+	if (FindGroupRowCheckRect(rectGroupCheck) && rectGroupCheck.PtInRect(point)) {
+		NotifyParent(WM_SAGE_GRID_GROUP_CHECK_CLICKED, 0, 0);
+		return;
+	}
 
 	int nColumn = m_layout.HitTestColumn(point.x, m_nScrollOffset);
 	if (point.y >= GetGroupRowHeight() && point.y < GetHeaderBottom()) {

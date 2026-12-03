@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "app/ui/drawing/SageButton.h"
+#include "app/ui/drawing/SageOptionCheck.h"
 #include "app/ui/drawing/SageUiResources.h"
 
 enum SageSelectionActionEnable
@@ -36,6 +37,9 @@ public:
 	void AddAction(const CString& strLabel, UINT nCommandId, SageButtonVariant nVariant, SageSelectionActionEnable nEnable);
 	void SetCounts(int nTotalCount, int nSelectedCount);
 	void SetAllChecked(BOOL bChecked);
+	void SetSelectAllVisible(BOOL bVisible);
+	void SetCountVisible(BOOL bVisible);
+	void SetActionsVisible(BOOL bVisible);
 	void EnableControls(BOOL bEnable);
 	int  GetContentWidth() const;
 
@@ -54,7 +58,9 @@ private:
 	void LayoutChildren();
 	int  MeasureTextWidth(CDC* pDC, const CString& strText, SageFontRole nRole) const;
 	int  GetCheckWidth(CDC* pDC) const;
+	int  GetCountLeft(CDC* pDC) const;
 	int  GetCountWidth(CDC* pDC) const;
+	int  GetActionLeft(CDC* pDC) const;
 	int  GetClearWidth(CDC* pDC) const;
 	int  GetActionWidth(CDC* pDC, size_t nIndex) const;
 	int  GetActionsWidth(CDC* pDC) const;
@@ -63,11 +69,14 @@ private:
 	int  DrawTextSegment(CDC* pDC, int nLeft, const CRect& rectClient, const CString& strText, SageFontRole nRole, COLORREF color);
 
 private:
-	CButton m_wndSelectAll;
+	CSageOptionCheck m_wndSelectAll;
 	CSageButton m_wndClearBtn;
 	std::vector<SageSelectionAction> m_arrActions;
 	std::vector<CSageButton*> m_arrActionButtons;
 	BOOL m_bControlsEnabled;
+	BOOL m_bSelectAllVisible;
+	BOOL m_bCountVisible;
+	BOOL m_bActionsVisible;
 	UINT m_nSelectAllCommandId;
 	UINT m_nClearCommandId;
 	int m_nTotalCount;

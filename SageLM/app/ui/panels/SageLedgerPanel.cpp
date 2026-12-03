@@ -53,6 +53,7 @@ BEGIN_MESSAGE_MAP(SageLedgerPanel, CWnd)
 	ON_MESSAGE(WM_SAGE_LEDGER_OPTIONS_DONE, &SageLedgerPanel::OnOptionsDone)
 	ON_MESSAGE(WM_SAGE_GRID_SORT_REQUESTED, &SageLedgerPanel::OnGridSortRequested)
 	ON_MESSAGE(WM_SAGE_GRID_SELECTION_CHANGED, &SageLedgerPanel::OnGridSelectionChanged)
+	ON_MESSAGE(WM_SAGE_GRID_GROUP_CHECK_CLICKED, &SageLedgerPanel::OnGridGroupCheckClicked)
 	ON_MESSAGE(WM_SAGE_GRID_VISIBLE_ROWS_CHANGED, &SageLedgerPanel::OnGridVisibleRowsChanged)
 	ON_CBN_SELCHANGE(ID_SAGE_LEDGER_COMPANY, &SageLedgerPanel::OnCompanyChanged)
 	ON_CBN_SELCHANGE(ID_SAGE_LEDGER_PROFESSOR, &SageLedgerPanel::OnProfessorChanged)
@@ -87,7 +88,8 @@ SageLedgerPanel::SageLedgerPanel()
 	, m_nQueryStartTick(0)
 	, m_nViewState(SAGE_LEDGER_VIEW_LOADING)
 	, m_bUpdating(FALSE)
-	, m_bDataChanged(FALSE) {
+	, m_bDataChanged(FALSE)
+	, m_bSelectionRowWrapped(FALSE) {
 }
 
 BOOL SageLedgerPanel::Create(CWnd* pParent, UINT nId) {
@@ -120,6 +122,8 @@ void SageLedgerPanel::CreateFilterControls() {
 	m_wndCompany.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST, r, this, ID_SAGE_LEDGER_COMPANY);
 	m_wndProfessorLabel.Create(SAGE_UI_LEDGER_LABEL_PROFESSOR, WS_CHILD | WS_VISIBLE | SS_LEFT | SS_CENTERIMAGE, r, this);
 	m_wndProfessor.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST, r, this, ID_SAGE_LEDGER_PROFESSOR);
+	m_wndCompany.SetFrameVisible(TRUE);
+	m_wndProfessor.SetFrameVisible(TRUE);
 	m_wndItemLabel.Create(SAGE_UI_LEDGER_LABEL_ITEM_NAME, WS_CHILD | WS_VISIBLE | SS_LEFT | SS_CENTERIMAGE, r, this);
 	m_wndItemSearch.CreateBox(this, ID_SAGE_LEDGER_ITEM_BOX, ID_SAGE_LEDGER_ITEM_EDIT);
 	m_wndItemSearch.SetCommand(ID_SAGE_LEDGER_ITEM_SEARCH);
@@ -153,6 +157,11 @@ void SageLedgerPanel::CreateResultControls() {
 	m_wndSummary.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_SUMMARY);
 	m_wndSelection.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_SELECTION);
 	m_wndSelection.SetCommands(ID_SAGE_LEDGER_SELECT_ALL_CMD, ID_SAGE_LEDGER_CLEAR_CMD);
+	m_wndSelection.SetSelectAllVisible(FALSE);
+	m_wndSelection.SetCountVisible(FALSE);
+	m_wndSelectionCount.Create(L"", WS_CHILD | WS_VISIBLE | SS_OWNERDRAW, r, this, ID_SAGE_LEDGER_SELECTION_COUNT);
+	m_wndSelectionCount.SetSelectAllVisible(FALSE);
+	m_wndSelectionCount.SetActionsVisible(FALSE);
 	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_RECEIVE, ID_SAGE_LEDGER_RECEIVE_CMD, SAGE_BUTTON_PRIMARY, SAGE_SELECTION_ENABLE_ANY);
 	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_UNRECEIVE, ID_SAGE_LEDGER_UNRECEIVE_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ANY);
 	m_wndSelection.AddAction(SAGE_UI_LEDGER_ACTION_CONFIRM, ID_SAGE_LEDGER_CONFIRM_CMD, SAGE_BUTTON_SECONDARY, SAGE_SELECTION_ENABLE_ANY);
@@ -187,6 +196,7 @@ void SageLedgerPanel::ConfigureGrid() {
 	for (int nGroup = 0; nGroup < SAGE_LEDGER_GROUP_COUNT; ++nGroup)
 		arrGroups.push_back(SageLedgerColumns::GetGroupLabel(nGroup));
 	m_wndGrid.SetColumns(arrColumns, arrGroups, SageLedgerColumns::GetFrozenCount());
+	m_wndGrid.SetGroupRowCheckLabel(SAGE_UI_SELECT_ALL_BUTTON);
 
 	SageGridBadgeStyle confirmed;
 	confirmed.clrBackground = SAGE_COLOR_BADGE_BG_SUCCESS;
@@ -325,11 +335,20 @@ void SageLedgerPanel::LayoutGroupChecks(int nRight, int nTop) {
 	m_wndGroupLabel.MoveWindow(nX - nLabelWidth, nTop, nLabelWidth, SAGE_LEDGER_PILL_HEIGHT);
 }
 
-void SageLedgerPanel::LayoutResultArea(const CRect& rectArea) {
-	m_wndSummary.MoveWindow(rectArea.left, rectArea.top, rectArea.Width() / 2, SAGE_LEDGER_BAR_HEIGHT);
+BOOL SageLedgerPanel::NeedsSelectionRow(int nAreaWidth) {
+	int nNeededWidth = m_wndSummary.GetContentWidth() + SAGE_SELECTION_BAR_GAP + m_wndSelectionCount.GetContentWidth()
+		+ SAGE_SELECTION_BAR_GAP + m_wndSelection.GetContentWidth();
+	return (nNeededWidth > nAreaWidth) ? TRUE : FALSE;
+}
 
-	m_rectTableCard.SetRect(rectArea.left, rectArea.top + SAGE_LEDGER_BAR_HEIGHT + SAGE_LEDGER_TABLE_GAP,
-		rectArea.right, rectArea.bottom);
+void SageLedgerPanel::LayoutResultArea(const CRect& rectArea) {
+	m_rectResultArea = rectArea;
+	m_bSelectionRowWrapped = NeedsSelectionRow(rectArea.Width());
+	int nTableTop = rectArea.top + SAGE_LEDGER_BAR_HEIGHT + SAGE_LEDGER_TABLE_GAP;
+	if (m_bSelectionRowWrapped)
+		nTableTop += SAGE_LEDGER_BAR_HEIGHT + SAGE_LEDGER_TABLE_GAP;
+
+	m_rectTableCard.SetRect(rectArea.left, nTableTop, rectArea.right, rectArea.bottom);
 	CRect rectInner(m_rectTableCard);
 	rectInner.DeflateRect(SAGE_BORDER_THICKNESS, SAGE_BORDER_THICKNESS);
 	CRect rectGrid(rectInner.left, rectInner.top, rectInner.right, rectInner.bottom - SAGE_LEDGER_DETAIL_HEIGHT);
@@ -721,6 +740,19 @@ void SageLedgerPanel::OnSelectAll() {
 	m_wndGrid.SelectAll();
 }
 
+LRESULT SageLedgerPanel::OnGridGroupCheckClicked(WPARAM wParam, LPARAM lParam) {
+	UNREFERENCED_PARAMETER(wParam);
+	UNREFERENCED_PARAMETER(lParam);
+	if (m_bUpdating)
+		return 0;
+	int nRowCount = m_wndGrid.GetRowCount();
+	if (nRowCount > 0 && m_wndGrid.GetSelection().GetSelectedCount() == nRowCount)
+		OnClearSelection();
+	else
+		OnSelectAll();
+	return 0;
+}
+
 void SageLedgerPanel::OnClearSelection() {
 	m_wndGrid.ClearSelection();
 }
@@ -1043,11 +1075,26 @@ void SageLedgerPanel::UpdatePills() {
 
 void SageLedgerPanel::UpdateSelectionBar() {
 	m_wndSelection.SetCounts(m_wndGrid.GetRowCount(), m_wndGrid.GetSelection().GetSelectedCount());
+	m_wndSelectionCount.SetCounts(m_wndGrid.GetRowCount(), m_wndGrid.GetSelection().GetSelectedCount());
 	if (m_rectTableCard.IsRectEmpty())
 		return;
-	int nSelectionWidth = m_wndSelection.GetContentWidth();
-	int nTop = m_rectTableCard.top - SAGE_LEDGER_TABLE_GAP - SAGE_LEDGER_BAR_HEIGHT;
-	m_wndSelection.MoveWindow(m_rectTableCard.right - nSelectionWidth, nTop, nSelectionWidth, SAGE_LEDGER_BAR_HEIGHT);
+	int nRowCount = m_wndGrid.GetRowCount();
+	m_wndGrid.SetHeaderChecked((nRowCount > 0 && m_wndGrid.GetSelection().GetSelectedCount() == nRowCount) ? TRUE : FALSE);
+	if (NeedsSelectionRow(m_rectResultArea.Width()) != m_bSelectionRowWrapped) {
+		LayoutResultArea(m_rectResultArea);
+		Invalidate();
+		return;
+	}
+	int nActionsWidth = m_wndSelection.GetContentWidth();
+	int nActionsTop = m_rectTableCard.top - SAGE_LEDGER_TABLE_GAP - SAGE_LEDGER_BAR_HEIGHT;
+	m_wndSelection.MoveWindow(m_rectTableCard.right - nActionsWidth, nActionsTop, nActionsWidth, SAGE_LEDGER_BAR_HEIGHT);
+
+	int nCountWidth = m_wndSelectionCount.GetContentWidth();
+	int nCountRight = m_bSelectionRowWrapped ? m_rectTableCard.right : m_rectTableCard.right - nActionsWidth - SAGE_SELECTION_BAR_GAP;
+	int nCountLeft = nCountRight - nCountWidth;
+	m_wndSelectionCount.MoveWindow(nCountLeft, m_rectResultArea.top, nCountWidth, SAGE_LEDGER_BAR_HEIGHT);
+	m_wndSummary.MoveWindow(m_rectResultArea.left, m_rectResultArea.top,
+		nCountLeft - SAGE_SELECTION_BAR_GAP - m_rectResultArea.left, SAGE_LEDGER_BAR_HEIGHT);
 }
 
 void SageLedgerPanel::UpdateDetailLine() {
