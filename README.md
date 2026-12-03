@@ -45,14 +45,36 @@ flowchart LR
 
 Claude Code로 개발했으며, [`CLAUDE.md`](CLAUDE.md)에 정한 루프를 따릅니다.
 
-`계획 Step 확인 → 사람 승인 → 브랜치 → 코드·테스트 → verify.ps1 → 리뷰 → 부채 기록 → develop 머지`
+```mermaid
+flowchart LR
+    A("계획 Step 확인") --> B(["범위 승인<br/>미결 질문 결정"])
+    B --> C("구현 · core 테스트")
+    C --> D["verify.ps1<br/>빌드 · 등록 · 테스트"]
+    D -- 통과 --> E("리뷰 · 부채 기록")
+    E --> F("develop squash 머지<br/>재검증 → push")
+    F --> G(["릴리스 지시<br/>main · 태그"])
+    G --> H["package.ps1<br/>Release 검증 → zip"]
+
+    D -. 실패 .-> C
+    E -. 리뷰 지적 .-> C
+    F -. 재검증 실패 · 되돌림 .-> C
+    H -. 검증 실패 · 묶음 중단 .-> C
+
+    classDef human stroke-width:3px
+    classDef tool stroke-dasharray:5 5
+    class B,G human
+    class D,H tool
+    linkStyle 7,8,9,10 stroke:#c0504d,stroke-dasharray:4 4
+```
+
+굵은 테두리는 사람, 점선 테두리는 스크립트, 나머지는 메인 에이전트가 맡습니다. 실패는 모두 구현 단계로 돌아갑니다.
 
 - **요구사항 ID 추적 (지침 + 사람 승인):** 규칙 ID를 테스트 이름에 넣고, 미결 질문이 걸린 단계는 시작하지 않습니다. → [`SPEC.md`](docs/SPEC.md)
 - **코딩 전 승인 (수동 통제):** 만들 파일과 테스트를 먼저 제시하고 승인을 받습니다.
 - **검증 스크립트 (자동 검사):** 빌드, 프로젝트 파일 등록 누락, 단위 테스트를 검사하고 실패하면 exit 1을 반환합니다. → [`verify.ps1`](scripts/verify.ps1)
 - **기술부채 기록 (지침):** 범위 밖으로 남긴 위험을 기록합니다. → [`DEBT_LOG.md`](docs/DEBT_LOG.md)
 
-hook과 CI가 없어 검증 실패가 머지를 기술적으로 막지 않으며, 에이전트가 절차를 지키는 데 의존합니다.
+실제로 차단하는 게이트는 `package.ps1` 하나로, Release 검증이 실패하면 배포 묶음을 만들지 않습니다. hook과 CI가 없어 develop 머지는 에이전트가 절차를 지키는 데 의존합니다.
 
 ## 테스트와 검증
 
