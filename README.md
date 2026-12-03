@@ -45,29 +45,7 @@ flowchart LR
 
 Claude Code로 개발했으며, [`CLAUDE.md`](CLAUDE.md)에 정한 루프를 따릅니다.
 
-```mermaid
-flowchart LR
-    A("계획 Step 확인") --> B(["범위 승인<br/>미결 질문 결정"])
-    B --> C("구현 · core 테스트")
-    C --> D["verify.ps1<br/>빌드 · 등록 · 테스트"]
-    D -- 통과 --> E("리뷰 · 부채 기록")
-    E --> F("develop squash 머지<br/>재검증 → push")
-    F --> G(["릴리스 지시<br/>main · 태그"])
-    G --> H["package.ps1<br/>Release 검증 → zip"]
-
-    D -. 실패 .-> C
-    E -. 리뷰 지적 .-> C
-    F -. 재검증 실패 · 되돌림 .-> C
-    H -. 검증 실패 · 묶음 중단 .-> C
-
-    classDef human stroke-width:3px
-    classDef tool stroke-dasharray:5 5
-    class B,G human
-    class D,H tool
-    linkStyle 7,8,9,10 stroke:#c0504d,stroke-dasharray:4 4
-```
-
-굵은 테두리는 사람, 점선 테두리는 스크립트, 나머지는 메인 에이전트가 맡습니다. 실패는 모두 구현 단계로 돌아갑니다.
+![SageLM 개발 루프](docs/images/loop-design.svg)
 
 - **요구사항 ID 추적 (지침 + 사람 승인):** 규칙 ID를 테스트 이름에 넣고, 미결 질문이 걸린 단계는 시작하지 않습니다. → [`SPEC.md`](docs/SPEC.md)
 - **코딩 전 승인 (수동 통제):** 만들 파일과 테스트를 먼저 제시하고 승인을 받습니다.
