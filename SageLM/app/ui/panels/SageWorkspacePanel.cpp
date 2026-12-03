@@ -280,11 +280,16 @@ LRESULT SageWorkspacePanel::OnWorkflowInputReset(WPARAM wParam, LPARAM lParam) {
 LRESULT SageWorkspacePanel::OnWorkflowComplete(WPARAM wParam, LPARAM lParam) {
 	UNREFERENCED_PARAMETER(wParam);
 	SageWorkflowResult* pResult = reinterpret_cast<SageWorkflowResult*>(lParam);
+	BOOL bDataChanged = FALSE;
 	if (pResult != NULL) {
+		ISageWorkflowHandler* pDoneHandler = SageWorkflowRegistry::FindHandler(pResult->m_nWorkflowType);
+		bDataChanged = (pDoneHandler != NULL && pDoneHandler->ChangesStoredData()) ? TRUE : FALSE;
 		DisplayResponse(pResult->m_nWorkflowType, pResult->m_nTaskType, pResult->m_strResponseJson);
 		delete pResult;
 	}
 	SetRunningState(FALSE);
+	if (bDataChanged)
+		ForwardToParent(WM_SAGE_LEDGER_DATA_CHANGED, 0, 0);
 	return 0;
 }
 

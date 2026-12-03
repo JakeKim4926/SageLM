@@ -131,14 +131,14 @@ constexpr LPCWSTR SAGE_JSON_FIELD_SEPARATOR = L",";
 constexpr LPCWSTR SAGE_JSON_OBJECT_OPEN = L"{";
 constexpr LPCWSTR SAGE_JSON_OBJECT_CLOSE = L"}";
 
-constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_NAME = L"엑셀 이관";
-constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_ACTION_BUTTON = L"이관 실행";
+constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_NAME = L"엑셀 불러오기";
+constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_ACTION_BUTTON = L"불러오기 실행";
 constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_INPUT_DIALOG_TITLE = L"원장 엑셀 파일 선택";
-constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_COMPLETED = L"엑셀 이관이 완료되었습니다.";
+constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_COMPLETED = L"엑셀 불러오기가 완료되었습니다.";
 constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_CONFIRM_REPLACE =
-    L"이미 이관된 데이터가 있습니다.\n계속하면 주문 품목·선수금·단가·셀 메모를 지우고 다시 넣습니다.\n진행할까요?";
-constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_NOT_CONNECTED = L"이관 기능이 초기화되지 않았습니다.";
-constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_FIELD_MISMATCH = L"이관 레코드의 열 수가 스키마와 다릅니다.";
+    L"이미 불러온 데이터가 있습니다.\n계속하면 주문 품목·선수금·단가·셀 메모를 지우고 다시 넣습니다.\n진행할까요?";
+constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_NOT_CONNECTED = L"불러오기 기능이 초기화되지 않았습니다.";
+constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_FIELD_MISMATCH = L"불러온 레코드의 열 수가 스키마와 다릅니다.";
 constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_SHEET_MISSING = L"선납서·선수금현황 시트를 읽지 못했습니다.";
 constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_SHEET_LEDGER = L"선납서";
 constexpr LPCWSTR SAGE_UI_LEDGER_IMPORT_SHEET_PREPAYMENT = L"선수금현황";

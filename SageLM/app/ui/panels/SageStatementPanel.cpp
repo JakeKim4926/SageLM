@@ -480,6 +480,10 @@ HBRUSH SageStatementPanel::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor) {
     return SageUiResources::GetBrush(SAGE_BG_PANEL);
 }
 
+void SageStatementPanel::MarkDataChanged() {
+    m_bActivated = FALSE;
+}
+
 void SageStatementPanel::Activate() {
     if (m_bActivated)
         return;

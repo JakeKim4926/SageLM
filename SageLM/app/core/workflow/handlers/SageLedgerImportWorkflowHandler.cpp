@@ -233,6 +233,10 @@ BOOL SageLedgerImportWorkflowHandler::RequiresOutputFolder() const {
 	return FALSE;
 }
 
+BOOL SageLedgerImportWorkflowHandler::ChangesStoredData() const {
+	return TRUE;
+}
+
 LPCWSTR SageLedgerImportWorkflowHandler::FindGenerateCompletedMessage() const {
 	return SAGE_UI_LEDGER_IMPORT_COMPLETED;
 }
